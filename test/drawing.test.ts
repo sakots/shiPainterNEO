@@ -89,8 +89,8 @@ describe("鉛筆の手書きで描く", () => {
     expect(pixel(299, 100)).toEqual(gray(0));
   });
 
-  it("手書・曲線・直線以外の描画方法では描かない", () => {
-    chooseDraw("Bz曲");
+  it("手書・曲線・直線・Bz曲以外の描画方法では描かない", () => {
+    chooseDraw("楕円");
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -138,6 +138,76 @@ describe("直線で描く", () => {
     expect(pixel(120, 110)).toEqual(gray(255));
     document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
     expect(pixel(30, 20)).toEqual(gray(255));
+  });
+});
+
+describe("Bz曲で描く", () => {
+  /** ボタンを押さずに動かしてから、その位置でクリックする */
+  const click = (x: number, y: number) => {
+    pointer(canvas(), "pointermove", x, y);
+    pointer(canvas(), "pointerdown", x, y);
+    pointer(canvas(), "pointerup", x, y);
+  };
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+  const previewAt = (x: number, y: number) => preview!.data[(y * 300 + x) * 4 + 3];
+  // Java 版で同じ操作をしたときの曲線上のドット
+  const onCurve = [[100, 129], [140, 149], [180, 170], [220, 178]] as const;
+
+  it("ドラッグで始点・終点、2 回のクリックで制御点を決めて描き、1 回で取り消せる", () => {
+    stroke([20, 20], [40, 20]);
+    chooseDraw("Bz曲");
+    stroke([30, 150], [250, 150]);
+    click(90, 60);
+    expect(pixel(140, 149)).toEqual(gray(255));
+    click(210, 250);
+    for (const [x, y] of onCurve) expect(pixel(x, y)).toEqual(gray(0));
+    for (const [x, y] of [[90, 60], [210, 250], [250, 150]] as const) expect(pixel(x, y)).toEqual(gray(255));
+    undo();
+    expect(pixel(140, 149)).toEqual(gray(255));
+    expect(pixel(30, 20)).toEqual(gray(0));
+  });
+
+  it("確定するまでは、曲線と制御点への線を重ねて示すだけ", () => {
+    chooseDraw("Bz曲");
+    stroke([30, 150], [250, 150]);
+    // 1 つ目を決める前は、始点からポインタまでの線
+    pointer(canvas(), "pointermove", 100, 50);
+    expect(previewAt(65, 100)).toBe(255);
+    click(90, 60);
+    pointer(canvas(), "pointermove", 210, 250);
+    // 始点から 1 つ目の制御点、終点からポインタまでの線と、曲線
+    expect(previewAt(60, 105)).toBe(255);
+    expect(previewAt(228, 205)).toBe(255);
+    expect(previewAt(140, 149)).toBe(255);
+    expect(pixel(140, 149)).toEqual(gray(255));
+    expect((document.getElementById("neo-line-preview") as HTMLCanvasElement).hidden).toBe(false);
+    click(210, 250);
+    expect((document.getElementById("neo-line-preview") as HTMLCanvasElement).hidden).toBe(true);
+  });
+
+  it("始点で離すと何も描かず、次のドラッグを始点の指定にする", () => {
+    stroke([20, 20], [40, 20]);
+    chooseDraw("Bz曲");
+    stroke([100, 100]);
+    expect(pixel(100, 100)).toEqual(gray(255));
+    stroke([30, 150], [250, 150]);
+    click(90, 60);
+    click(210, 250);
+    expect(pixel(140, 149)).toEqual(gray(0));
+    undo();
+    undo();
+    expect(pixel(30, 20)).toEqual(gray(255));
+  });
+
+  it("ツールを切り替えると途中の指定を捨てる", () => {
+    chooseDraw("Bz曲");
+    stroke([30, 150], [250, 150]);
+    click(90, 60);
+    document.getElementById("neo-tool1")!.click();
+    document.getElementById("neo-tool0")!.click();
+    click(210, 250);
+    expect((document.getElementById("neo-line-preview") as HTMLCanvasElement).hidden).toBe(true);
+    for (const [x, y] of onCurve) expect(pixel(x, y)).toEqual(gray(255));
   });
 });
 
