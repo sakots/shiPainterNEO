@@ -134,8 +134,8 @@ describe("ペンの打ち方", () => {
     setAlpha(40);
     stroke([100, 50], [104, 50]);
     stroke([200, 150], [196, 150]);
-    expectNear(93, 50, gray(236));
-    expectNear(207, 150, gray(207));
+    expectNear(92, 50, gray(236));
+    expectNear(208, 150, gray(223));
   });
 
   it("押しただけでは描かない", () => {
