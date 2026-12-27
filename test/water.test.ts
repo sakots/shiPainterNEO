@@ -5,6 +5,7 @@ import { Neo } from "../src/neo";
 let shown: ImageData | null = null;
 
 const canvas = () => document.getElementById("neo-canvas") as HTMLCanvasElement;
+const byId = (id: string) => document.getElementById(id) as HTMLElement;
 
 beforeEach(() => {
   shown = null;
@@ -23,8 +24,6 @@ beforeEach(() => {
   Neo.start();
   // spyOn は継承元の HTMLElement.prototype を置き換えてしまうため、要素に直接持たせる
   canvas().getBoundingClientRect = () => new DOMRect(0, 0, 300, 300);
-  // 水彩（A180・サイズ 12）
-  document.getElementById("neo-tool0")!.click();
 });
 
 const pointer = (target: EventTarget, type: string, x: number, y: number) =>
@@ -40,58 +39,72 @@ const pixel = (x: number, y: number) => {
   return shown ? [...shown.data.slice(index, index + 3)] : [255, 255, 255];
 };
 const gray = (value: number) => [value, value, value];
-const setAlpha = (value: 255) => {
+/** 選択中のツールの A を value にする（A スライダーの地は幅 100） */
+const setAlpha = (value: number) => {
   const bar = document.querySelector<HTMLElement>("#neo-slider-a .neo-slider-bar")!;
-  pointer(bar, "pointerdown", value === 255 ? 100 : 0, 5);
-  pointer(bar, "pointerup", value === 255 ? 100 : 0, 5);
+  const x = value === 180 ? 70.6 : (value / 255) * 100;
+  pointer(bar, "pointerdown", x, 5);
+  pointer(bar, "pointerup", x, 5);
+};
+const palette = (index: number) => document.querySelectorAll<HTMLElement>("#neo-palette > .neo-color-tip")[index]!.click();
+/** サイズを 22 にした鉛筆で、y0〜y1 の帯を塗る */
+const paintBand = (paletteIndex: number, x0: number, x1: number, y0: number, y1: number) => {
+  palette(paletteIndex);
+  for (let i = 0; i < 22; i++) document.querySelector<HTMLElement>(".neo-size-down")!.click();
+  for (let y = y0; y <= y1; y += 10) stroke([x0, y], [x1, y]);
+};
+const water = () => {
+  byId("neo-tool0").click();
+  palette(0);
 };
 
-describe("水彩の手書きで描く", () => {
-  it("A255 で押すと直径 12 の丸を打つ", () => {
+describe("水彩で描く", () => {
+  it("A255 で不透明な白の上を 1 回押すと、中心は Java 版と同じ 174", () => {
+    paintBand(1, 0, 299, 20, 80);
+    water();
     setAlpha(255);
-    stroke([50, 50]);
-    for (const [x, y] of [
-      [44, 50],
-      [55, 50],
-      [50, 44],
-      [50, 55],
-    ] as const) {
-      expect(pixel(x, y)).toEqual(gray(0));
-    }
-    for (const [x, y] of [
-      [43, 50],
-      [56, 50],
-      [44, 44],
-    ] as const) {
-      expect(pixel(x, y)).toEqual(gray(255));
-    }
+    stroke([150, 50]);
+    expect(pixel(150, 50)).toEqual(gray(174));
   });
 
-  it("A255 未満で押しただけでは描かない", () => {
-    stroke([50, 50]);
-    expect(pixel(50, 50)).toEqual(gray(255));
+  it("何も描いていない所を A180 で 1 回押すと、中心は Java 版と同じ 249", () => {
+    water();
+    stroke([150, 50]);
+    expect(pixel(150, 50)).toEqual(gray(249));
   });
 
-  it("サイズ 1・A180 の線は 1 回ずつ重ねて 252", () => {
-    const up = document.querySelector<HTMLElement>(".neo-size-up")!;
-    for (let i = 0; i < 11; i++) up.click();
-    stroke([10, 20], [30, 20]);
-    for (let x = 10; x <= 30; x++) expect(pixel(x, 20)).toEqual(gray(252));
-    expect(pixel(10, 19)).toEqual(gray(255));
-    expect(pixel(10, 21)).toEqual(gray(255));
+  it("縦横 3 ドット以内の動きは無視する", () => {
+    water();
+    stroke([150, 50]);
+    const single = [...shown!.data];
+    water();
+    // 取り消してから同じ所で動かす
+    [...document.querySelectorAll<HTMLElement>("#neo-topbar button")].find((b) => b.textContent === "戻る")!.click();
+    stroke([150, 50], [153, 53]);
+    expect([...shown!.data]).toEqual(single);
   });
 
-  it("重なると濃くなり、往復するとさらに濃くなる", () => {
-    stroke([50, 100], [150, 100]);
-    const center = pixel(100, 100)[0]!;
-    const edge = pixel(100, 95)[0]!;
-    expect(center).toBeLessThan(edge);
-    expect(edge).toBeLessThan(255);
-    stroke([150, 100], [50, 100]);
-    expect(pixel(100, 100)[0]).toBeLessThan(center);
+  it.each([
+    [180, 184],
+    [255, 131],
+  ])("A%i で 100 ドットの線を一度に引くと、中ほどは Java 版の %i から 6 段階以内", (alpha, expected) => {
+    water();
+    setAlpha(alpha);
+    stroke([100, 150], [200, 150]);
+    expect(Math.abs(pixel(150, 150)[0]! - expected)).toBeLessThanOrEqual(6);
+  });
+
+  it("下の赤を白い所まで引きずる", () => {
+    paintBand(4, 20, 100, 140, 160);
+    water();
+    stroke([60, 150], [200, 150]);
+    const [r, g] = pixel(170, 150);
+    expect(r).toBeLessThan(255);
+    expect(r!).toBeGreaterThan(g!);
   });
 
   it("線を取り消せる", () => {
+    water();
     stroke([50, 100], [150, 100]);
     [...document.querySelectorAll<HTMLElement>("#neo-topbar button")].find((b) => b.textContent === "戻る")!.click();
     expect(pixel(100, 100)).toEqual(gray(255));
