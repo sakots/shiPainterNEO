@@ -22,6 +22,18 @@
   pointer-events: none;
 }
 
+.neo-copy-preview {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.neo-copy-preview canvas {
+  display: block;
+  outline: 1px solid #773333;
+  outline-offset: -1px;
+}
+
 #neo-text-input {
   position: absolute;
   box-sizing: border-box;
