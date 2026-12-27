@@ -28,8 +28,8 @@ const kernelOf = (size: number): Kernel => {
   return kernel;
 };
 
-/** 筆を (x, y) に打つ処理。範囲（キャンバスの内側）は x0〜x1, y0〜y1、重みは kernel から引く。 */
-export type Paint = (x: number, y: number, kernel: Kernel, x0: number, y0: number, x1: number, y1: number) => void;
+/** 筆を (x, y) に打つ処理。範囲はキャンバス内に収めてある。画素を変更しなければ false を返せる。 */
+export type Paint = (x: number, y: number, kernel: Kernel, x0: number, y0: number, x1: number, y1: number) => void | false;
 
 /**
  * Java 版の水彩・エアブラシに共通の打ち方。押した位置に打ち、直前に処理した位置から縦横 4 ドット以上
@@ -52,7 +52,7 @@ export function createSoftBrush(target: StrokeTarget, spacing: number, paint: Pa
     const x1 = Math.min(width, left + kernel.width);
     const y1 = Math.min(height, top + kernel.height);
     if (x0 >= x1 || y0 >= y1) return;
-    paint(x, y, kernel, x0, y0, x1, y1);
+    if (paint(x, y, kernel, x0, y0, x1, y1) === false) return;
     area.left = Math.min(area.left, x0);
     area.top = Math.min(area.top, y0);
     area.right = Math.max(area.right, x1);
