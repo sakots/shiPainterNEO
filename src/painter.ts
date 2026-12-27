@@ -4,7 +4,7 @@ import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
-import { createEraser } from "./eraser";
+import { createEraser, eraseRectangle } from "./eraser";
 import type { History } from "./history";
 import type { Layer } from "./layer";
 import { mergeRectangle, type MergeLayer } from "./merge";
@@ -149,6 +149,15 @@ export function createPainter(
   };
 
   let selection: RectangleSelection | undefined;
+  const commitRectangleErase = (rect: Rect, alpha: number, border: number) => {
+    const data = pixelsOf(toolbar.layers.current());
+    let before: Uint8ClampedArray | undefined;
+    eraseRectangle(data, width, rect, alpha, border, () => { before = cut(data, rect); });
+    if (!before) return;
+    show(rect);
+    record(rect, [{ data, before }]);
+  };
+
   const commitMerge = (rect: Rect) => {
     const destination = toolbar.layers.current();
     if (destination.alpha === 0) return;
@@ -318,12 +327,13 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    if (tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け") {
+    if (tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
       if (tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
-          const { name } = toolbar.tool();
+          const { name, draw, alpha, size } = toolbar.tool();
           if (name === "結合") commitMerge(rect);
           else if (name === "傾け") commitRotate(rect);
+          else if (name === "四角消") commitRectangleErase(rect, alpha, draw === RECT_OUTLINE ? size + 1 : 0);
           else commitFlip(rect, name === "上下");
         });
         selection.start(event);
