@@ -80,8 +80,8 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 四角消
-    for (let i = 0; i < 3; i++) document.getElementById("neo-tool3")!.click();
+    // 全消
+    for (let i = 0; i < 4; i++) document.getElementById("neo-tool3")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -229,6 +229,93 @@ describe("薄消", () => {
     select();
     setAlpha(alpha);
     stroke([alpha === 0 ? 20 : 100, 30]);
+    historyButton(2);
+    expect(pixel(20, 30)).toEqual(gray(255));
+  });
+});
+
+describe("四角消", () => {
+  const select = () => {
+    for (let i = 0; i < 3; i++) document.getElementById("neo-tool3")!.click();
+  };
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+
+  it("逆向きの四角は離してから選択中のレイヤーだけを消し、範囲を一度に戻せる", () => {
+    const swatch = (n: number) => document.querySelector<HTMLElement>(`#neo-palette .neo-color-tip:nth-child(${n})`)!.click();
+    swatch(5);
+    stroke([10, 30], [60, 30]);
+    row().click();
+    row().click();
+    swatch(1);
+    stroke([10, 30], [60, 30]);
+    setAlpha(125);
+    stroke([10, 31], [60, 31]);
+
+    select();
+    setAlpha(125);
+    pointer(canvas(), "pointerdown", 50, 32);
+    pointer(canvas(), "pointermove", 20, 30);
+    expect(pixel(20, 30)).toEqual(gray(0));
+    pointer(canvas(), "pointerup", 20, 30);
+
+    const checkErased = () => {
+      expect(pixel(20, 30)).toEqual([122, 73, 73]);
+      expect(pixel(49, 31)).toEqual(gray(191));
+      expect(pixel(19, 30)).toEqual(gray(0));
+      expect(pixel(50, 31)).toEqual(gray(130));
+    };
+    checkErased();
+    historyButton(2);
+    expect(pixel(20, 30)).toEqual(gray(0));
+    expect(pixel(49, 31)).toEqual(gray(130));
+    historyButton(1);
+    checkErased();
+    document.querySelectorAll<HTMLElement>(".neo-layer-visible")[0]!.click();
+    expect(pixel(20, 30)).toEqual([250, 150, 150]);
+  });
+
+  it("線四はサイズに合った枠線だけを消し、細い範囲や角で重ねて消さない", () => {
+    for (let y = 19; y <= 30; y++) stroke([19, y], [50, y]);
+    select();
+    pointer(document.getElementById("neo-draw")!, "pointerdown", 0, 0);
+    const outline = [...document.querySelectorAll(".neo-list > *")].find((item) => item.textContent === "線四")!;
+    pointer(outline, "pointerup", 0, 0);
+    document.querySelector<HTMLElement>(".neo-size-down")!.click();
+    setAlpha(125);
+    stroke([20, 20], [30, 30]);
+    expect([19, 20, 21, 22, 25, 27, 28, 29, 30].map((x) => pixel(x, 25)[0]))
+      .toEqual([0, 125, 125, 0, 0, 0, 125, 125, 0]);
+    expect([19, 20, 21, 22, 27, 28, 29, 30].map((y) => pixel(25, y)[0]))
+      .toEqual([0, 125, 125, 0, 0, 125, 125, 0]);
+    expect(pixel(20, 20)).toEqual(gray(125));
+    stroke([34, 20], [37, 30]);
+    expect(pixel(35, 25)).toEqual(gray(125));
+  });
+
+  it("キャンバス端で切り取って消し、右端・下端の外まで回り込まない", () => {
+    stroke([287, 299], [302, 299]);
+    stroke([0, 299]);
+    stroke([295, 285]);
+    select();
+    stroke([293, 292], [312, 305]);
+    expect(pixel(292, 299)).toEqual(gray(0));
+    expect(pixel(293, 299)).toEqual(gray(255));
+    expect(pixel(299, 299)).toEqual(gray(255));
+    expect(pixel(0, 299)).toEqual(gray(0));
+    expect(pixel(295, 285)).toEqual(gray(0));
+  });
+
+  it.each(["A0", "透明", "幅ゼロ", "高さゼロ", "中止"])("%s では画素も履歴も変えない", (reason) => {
+    stroke([20, 30]);
+    select();
+    if (reason === "A0") setAlpha(0);
+    const [x, y] = reason === "透明" ? [60, 60] : [20, 30];
+    const endX = reason === "幅ゼロ" ? x : x + 4;
+    const endY = reason === "高さゼロ" ? y : y + 4;
+    pointer(canvas(), "pointerdown", x, y);
+    pointer(canvas(), "pointermove", endX, endY);
+    pointer(canvas(), reason === "中止" ? "pointercancel" : "pointerup", endX, endY);
+    expect(pixel(20, 30)).toEqual(gray(0));
     historyButton(2);
     expect(pixel(20, 30)).toEqual(gray(255));
   });
