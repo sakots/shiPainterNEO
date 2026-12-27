@@ -80,8 +80,8 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 消し
-    document.getElementById("neo-tool3")!.click();
+    // 薄消
+    for (let i = 0; i < 2; i++) document.getElementById("neo-tool3")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -109,6 +109,59 @@ it("上下は枠内の行だけを入れ替え、取り消し・やり直しで�
   expect(samples()).toEqual([0, 0, 255, 255, 255]);
   document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
   expect(samples()).toEqual([0, 255, 0, 255, 255]);
+});
+
+describe("消し", () => {
+  const select = () => document.getElementById("neo-tool3")!.click();
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+
+  it("A255で下のレイヤーが見え、1本の消しを取り消し・やり直しできる", () => {
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    stroke([10, 30], [60, 30]);
+    row().click();
+    row().click();
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:first-child")!.click();
+    stroke([10, 30], [60, 30]);
+    select();
+    stroke([25, 30], [40, 30]);
+    expect(pixel(30, 30)).toEqual([250, 150, 150]);
+    expect(pixel(55, 30)).toEqual(gray(0));
+    historyButton(2);
+    expect(pixel(30, 30)).toEqual(gray(0));
+    historyButton(1);
+    expect(pixel(30, 30)).toEqual([250, 150, 150]);
+  });
+
+  it("A125で半透明の黒を薄くし、同じ線で往復しても重ねて消さない", () => {
+    setAlpha(125);
+    stroke([20, 30], [70, 30]);
+    select();
+    setAlpha(125);
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    stroke([25, 30], [52, 30], [30, 30]);
+    expect(pixel(40, 30)).toEqual(gray(191));
+    stroke([40, 30]);
+    expect(pixel(40, 30)).toEqual(gray(222));
+  });
+
+  it("キャンバスの外まで消しても反対側に回り込まない", () => {
+    stroke([0, 30]);
+    stroke([299, 29]);
+    select();
+    stroke([1, 30], [-15, 30]);
+    expect(pixel(0, 30)).toEqual(gray(255));
+    expect(pixel(299, 29)).toEqual(gray(0));
+  });
+
+  it.each([0, 255])("変わらない消し（A%i）で取り消し履歴を増やさない", (alpha) => {
+    stroke([20, 30]);
+    select();
+    setAlpha(alpha);
+    stroke([alpha === 0 ? 20 : 100, 30]);
+    expect(pixel(20, 30)).toEqual(gray(0));
+    historyButton(2);
+    expect(pixel(20, 30)).toEqual(gray(255));
+  });
 });
 
 describe("傾け", () => {
