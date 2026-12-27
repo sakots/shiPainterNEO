@@ -1,6 +1,7 @@
 import { version } from "../package.json";
 import { readParams, type BootParams } from "./config";
 import { createContainer } from "./container";
+import { createToolbar } from "./toolbar";
 
 export interface NeoApi {
   version: string;
@@ -46,7 +47,7 @@ export const Neo: NeoApi = {
 
   start() {
     if (!Neo.applet) return;
-    createContainer(Neo.applet, Neo.config);
+    createToolbar(createContainer(Neo.applet, Neo.config), Neo.config);
     Neo.applet = null;
     document.paintbbs = Neo;
     window.paintBBSCallback?.("start");
