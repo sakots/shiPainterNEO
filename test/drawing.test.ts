@@ -80,12 +80,23 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 左右
-    document.getElementById("neo-tool2")!.click();
-    document.getElementById("neo-tool2")!.click();
+    // 上下
+    for (let i = 0; i < 3; i++) document.getElementById("neo-tool2")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
+});
+
+it("左右は逆向きに囲った範囲だけを反転し、取り消し・やり直しできる", () => {
+  stroke([10, 20], [13, 20]);
+  for (let i = 0; i < 2; i++) document.getElementById("neo-tool2")!.click();
+  stroke([16, 22], [11, 19]);
+  const row = () => [10, 11, 12, 13, 14, 15, 16].map((x) => pixel(x, 20)[0]);
+  expect(row()).toEqual([0, 255, 255, 255, 0, 0, 255]);
+  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+  expect(row()).toEqual([0, 0, 0, 255, 255, 255, 255]);
+  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
+  expect(row()).toEqual([0, 255, 255, 255, 0, 0, 255]);
 });
 
 describe("コピ", () => {
