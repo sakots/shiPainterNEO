@@ -74,6 +74,10 @@ export interface Toolbar {
   color(): string;
   layers: Layers;
   onToolChange?: () => void;
+  /** 上端の「塗潰し」で、ツールを切り替えるか描画方法を選ぶまで塗りつぶす状態にする */
+  startFill(): void;
+  /** 上端の「塗潰し」で塗りつぶす状態か */
+  filling(): boolean;
 }
 
 /** 描画画面にツールバーウインドウを置く。 */
@@ -83,6 +87,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const shown = groups.map(() => 0);
   let selected = 0;
   let mask = 0;
+  let filling = false;
   const currentTool = (): Tool => groups[selected]![shown[selected]!]!;
 
   const textColor = config["tool_color_text"] ?? "#773333";
@@ -153,18 +158,28 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       setContent(button, name, TOOL_ICONS[name]);
       button.classList.toggle("neo-selected", group === selected);
     });
-    const draw = currentTool().draw;
+    const draw = filling ? FILL : currentTool().draw;
     setContent(drawButton, draw === null ? "" : DRAW_METHODS[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
     maskButton.textContent = MASK_MODES[mask]!;
     alphaSlider.setValue(currentTool().alpha);
     size.setValue(currentTool().size, currentTool().maxSize);
   };
 
-  const controls: Toolbar = { tool: currentTool, color: toHex, layers };
+  const controls: Toolbar = {
+    tool: currentTool,
+    color: toHex,
+    layers,
+    startFill() {
+      filling = true;
+      render();
+    },
+    filling: () => filling,
+  };
   toolButtons.forEach((button, group) => {
     button.addEventListener("click", () => {
       if (group === selected) shown[group] = (shown[group]! + 1) % groups[group]!.length;
       selected = group;
+      filling = false;
       render();
       controls.onToolChange?.();
     });
@@ -208,6 +223,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     if (tool.draw === null) return;
     openList(event, drawButton, DRAW_METHODS, DRAW_ICONS, (index) => {
       tool.draw = index;
+      filling = false;
     });
   });
   maskButton.addEventListener("pointerdown", (event) => {

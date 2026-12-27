@@ -1,7 +1,12 @@
 import type { History } from "./history";
 
-/** 描画画面の上端に「進む」「戻る」のバーを置き、取り消し・やり直しのショートカットを受ける。 */
-export function createTopbar(container: HTMLElement, config: Record<string, string>, history: History): void {
+/**
+ * 描画画面の上端に「進む」「戻る」「塗潰し」のバーを置き、取り消し・やり直しのショートカットを受ける。
+ * 「塗潰し」が押されたら `fill` を呼ぶ。
+ */
+export function createTopbar(
+  container: HTMLElement, config: Record<string, string>, history: History, fill: () => void,
+): void {
   const bar = document.createElement("div");
   bar.id = "neo-topbar";
   bar.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
@@ -10,6 +15,7 @@ export function createTopbar(container: HTMLElement, config: Record<string, stri
   for (const [label, action] of [
     ["進む", history.redo],
     ["戻る", history.undo],
+    ["塗潰し", fill],
   ] as const) {
     const button = document.createElement("button");
     button.type = "button";

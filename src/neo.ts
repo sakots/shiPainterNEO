@@ -52,7 +52,8 @@ export const Neo: NeoApi = {
     if (!Neo.applet) return;
     const container = createContainer(Neo.applet, Neo.config);
     const history = createHistory(Neo.config);
-    createTopbar(container, Neo.config, history);
+    // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
+    createTopbar(container, Neo.config, history, () => toolbar.startFill());
     const toolbar = createToolbar(container, Neo.config, history);
     createPainter(container.querySelector("canvas")!, Neo.config, toolbar, history);
     Neo.applet = null;

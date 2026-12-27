@@ -236,6 +236,29 @@ export function createPainter(
     show(rect);
     record(rect, [{ data, before }]);
   };
+  /** 上端の「塗潰し」で、押した画素と同じ色がつながる範囲を、下の色と混ぜずに現在の色と A に置き換える */
+  const commitReplaceFill = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    const data = pixelsOf(toolbar.layers.current());
+    const words = new Uint32Array(data.buffer);
+    const { spans, rect } = findFloodRegion(words, width, height, x, y);
+    const before = cut(data, rect);
+    const [red, green, blue] = rgb(toolbar.color());
+    const { alpha } = toolbar.tool();
+    let changed = false;
+    for (let i = 0; i < spans.length; i += 2) {
+      for (let index = spans[i]! * 4; index < spans[i + 1]! * 4; index += 4) {
+        changed ||= data[index] !== red || data[index + 1] !== green || data[index + 2] !== blue || data[index + 3] !== alpha;
+        data[index] = red!;
+        data[index + 1] = green!;
+        data[index + 2] = blue!;
+        data[index + 3] = alpha;
+      }
+    }
+    if (!changed) return;
+    show(rect);
+    record(rect, [{ data, before }]);
+  };
   const commitErase = (rect: Rect, alpha: number, spans: SpanVisitor) => {
     const data = pixelsOf(toolbar.layers.current());
     let before: Uint8ClampedArray | undefined;
@@ -470,6 +493,11 @@ export function createPainter(
     if (toolbar.tool().name === "コピ") event.preventDefault();
   });
   canvas.addEventListener("pointerdown", (event) => {
+    if (toolbar.filling()) {
+      bezierTool?.cancel();
+      if (event.button === 0) commitReplaceFill(...position(event));
+      return;
+    }
     const tool = toolbar.tool();
     if (BRUSHES[tool.name] && tool.draw === BEZIER) {
       bezierTool ??= createBezierTool(
