@@ -1,0 +1,87 @@
+# Spec Delta
+
+## Purpose
+
+掲示板の HTML に neo と同じ書き方で組み込まれた ShiPainterNEO を検出し、起動パラメータに従って描画画面を表示する。
+
+## ADDED Requirements
+
+### Requirement: 起動対象の検出
+システムは、文書順で最初に見つかった `name="paintbbs"` の `applet` 要素、`name="paintbbs"` の `applet-dummy` 要素、または `neo-applet-paintbbs` クラスを持つ要素を起動対象としなければならない（SHALL）。`Neo.init()` は起動対象が見つかれば `true`、無ければ `false` を返さなければならない（SHALL）。
+
+#### Scenario: applet-dummy タグを検出する
+- **WHEN** ページに `<applet-dummy name="paintbbs">` があり `Neo.init()` を呼ぶ
+- **THEN** `true` が返る
+
+#### Scenario: クラス指定の要素を検出する
+- **WHEN** ページに `<div class="neo-applet-paintbbs">` があり `Neo.init()` を呼ぶ
+- **THEN** `true` が返る
+
+#### Scenario: 起動対象が無い
+- **WHEN** ページに起動対象が無いか、`name="pch"` の要素しか無い状態で `Neo.init()` を呼ぶ
+- **THEN** `false` が返り、ページは変更されない
+
+### Requirement: 起動パラメータの読み込み
+システムは、`Neo.params`（未設定なら `Neo.param`）が空でないオブジェクトの場合は、その `paintbbs` プロパティを起動パラメータとして使わなければならない（SHALL）。それ以外の場合は起動対象の子要素の `param` タグの `name` と `value` を使わなければならない（SHALL）。読み込んだパラメータは `Neo.config` に文字列として格納しなければならない（SHALL）。
+
+#### Scenario: param タグから読み込む
+- **WHEN** 起動対象に `<param name="image_width" value="400">` があり `Neo.params` が未設定
+- **THEN** `Neo.config.image_width` は `"400"` になる
+
+#### Scenario: Neo.params を優先する
+- **WHEN** `Neo.params = { paintbbs: { image_width: 200 } }` で、起動対象に `<param name="image_width" value="400">` がある
+- **THEN** `Neo.config.image_width` は `"200"` になる
+
+### Requirement: パラメータ値の正規化
+システムは、パラメータ値が `#` と 16 進 5 桁の場合は `#0` と残り 5 桁に変換しなければならない（SHALL）。大文字小文字を問わず `true` / `false` の場合は小文字に変換しなければならない（SHALL）。
+
+#### Scenario: 5 桁の色指定
+- **WHEN** パラメータ `color_bk` の値が `#12345`
+- **THEN** `Neo.config.color_bk` は `#012345` になる
+
+#### Scenario: 真偽値の大文字
+- **WHEN** パラメータ `neo_confirm_unload` の値が `TRUE`
+- **THEN** `Neo.config.neo_confirm_unload` は `true` になる
+
+### Requirement: アプレットサイズ
+システムは、起動対象の `data-width` / `data-height` 属性、無ければ `width` / `height` 属性を、描画画面全体の幅と高さ（px）としなければならない（SHALL）。どちらも無い場合は幅 450、高さ 470 としなければならない（SHALL）。
+
+#### Scenario: 属性からサイズを決める
+- **WHEN** 起動対象が `<applet-dummy name="paintbbs" width="520" height="460">`
+- **THEN** 描画画面全体の大きさは 520×460px になる
+
+#### Scenario: data 属性を優先する
+- **WHEN** 起動対象に `width="520"` と `data-width="600"` がある
+- **THEN** 描画画面全体の幅は 600px になる
+
+### Requirement: キャンバスの生成
+システムは、`image_width` × `image_height`（どちらも未指定なら 300）の大きさのキャンバスを描画画面の中央に表示しなければならない（SHALL）。キャンバスは `image_bkcolor`（未指定なら `#ffffff`）で塗りつぶさなければならない（SHALL）。
+
+#### Scenario: 指定サイズのキャンバス
+- **WHEN** `image_width` が `400`、`image_height` が `250` で起動する
+- **THEN** 幅 400、高さ 250 のキャンバスが表示される
+
+#### Scenario: 既定のキャンバス
+- **WHEN** `image_width`、`image_height`、`image_bkcolor` を指定せずに起動する
+- **THEN** 白で塗られた 300×300 のキャンバスが表示される
+
+### Requirement: 起動対象の置き換え
+システムは、`Neo.start()` で起動対象のあった位置に描画画面を挿入し、起動対象を文書から取り除かなければならない（SHALL）。描画画面の背景色は `color_bk`（未指定なら `#ccccff`）でなければならない（SHALL）。
+
+#### Scenario: 起動対象が描画画面に置き換わる
+- **WHEN** `Neo.init()` が `true` を返した後に `Neo.start()` を呼ぶ
+- **THEN** 起動対象は文書から無くなり、同じ位置に描画画面が表示される
+
+### Requirement: 自動起動と開始通知
+システムは、`DOMContentLoaded` 時に `Neo.init()` が `true` を返した場合は `Neo.start()` を実行しなければならない（SHALL）。`Neo.start()` は `document.paintbbs` に `Neo` を設定し、ページに関数 `paintBBSCallback` があれば引数 `"start"` で呼ばなければならない（SHALL）。
+
+#### Scenario: 開始通知
+- **WHEN** ページに `paintBBSCallback` 関数がある状態で `Neo.start()` を呼ぶ
+- **THEN** `paintBBSCallback("start")` が 1 回呼ばれ、`document.paintbbs` は `Neo` になる
+
+### Requirement: グローバル API
+システムは、`neo.js` の読み込み時に `window.Neo` と `document.neo` に同じオブジェクトを公開しなければならない（SHALL）。このオブジェクトは `version`、`config`、`params`、`init()`、`start()` を持たなければならない（SHALL）。
+
+#### Scenario: 読み込み直後に設定できる
+- **WHEN** `neo.js` を読み込んだ直後のスクリプトで `Neo.params = { paintbbs: {...} }` を設定する
+- **THEN** その設定が `DOMContentLoaded` 時の起動に使われる
