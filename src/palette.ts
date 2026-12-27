@@ -12,8 +12,14 @@ const DEFAULT_COLORS = [
 /** 番号順の位置を表示順（行ごとに左が偶数番号、右が奇数番号）の位置にする。逆変換も同じ。 */
 const toDisplayIndex = (index: number) => index ^ 1;
 
-/** ツールバーに置くパレットを作る。 */
-export function createPalette(config: Record<string, string>): HTMLElement {
+export interface Palette {
+  element: HTMLElement;
+  /** 現在の色を変え、選択中の色があればその色も変える */
+  setCurrent(color: string): void;
+}
+
+/** ツールバーに置くパレットを作る。`onSelect` はクリックで色を選んだときに呼ぶ。 */
+export function createPalette(config: Record<string, string>, onSelect: (color: string) => void): Palette {
   const initial = DEFAULT_COLORS.map((color, index) => config[`color_${index + 1}`] ?? color);
   const colors = [...initial];
   let current = "#000000";
@@ -33,6 +39,7 @@ export function createPalette(config: Record<string, string>): HTMLElement {
       } else {
         current = colors[index]!;
         selected = index;
+        onSelect(current);
       }
       render();
     });
@@ -54,5 +61,12 @@ export function createPalette(config: Record<string, string>): HTMLElement {
   };
 
   render();
-  return palette;
+  return {
+    element: palette,
+    setCurrent(color) {
+      current = color;
+      if (selected >= 0) colors[selected] = color;
+      render();
+    },
+  };
 }
