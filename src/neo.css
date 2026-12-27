@@ -3,6 +3,7 @@
 }
 
 #neo-container {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,4 +12,65 @@
 
 #neo-canvas {
   display: block;
+}
+
+.neo-window {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 62px;
+  border: 1px solid #000000;
+  background-color: #8888aa;
+  font-size: 11px;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.neo-window-title {
+  height: 12px;
+  padding: 0 2px;
+  font-size: 10px;
+  line-height: 12px;
+  cursor: move;
+  touch-action: none;
+}
+
+.neo-tool-button {
+  position: relative;
+  box-sizing: border-box;
+  height: 24px;
+  margin: 1px;
+  padding: 11px 2px 0;
+  border: 1px solid;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.neo-icon {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 30px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.neo-tool-button.neo-selected {
+  outline: 1px solid #ff0000;
+  outline-offset: -2px;
+}
+
+.neo-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+}
+
+.neo-list > .neo-tool-button:hover {
+  outline: 1px solid #ff0000;
+  outline-offset: -2px;
 }

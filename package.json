@@ -7,7 +7,7 @@
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "build": "esbuild src/main.ts --bundle --format=iife --target=es2020 --outfile=dist/neo.js && cp src/neo.css dist/neo.css",
+    "build": "esbuild src/main.ts --bundle --format=iife --target=es2020 --outfile=dist/s-neo.js && cp src/neo.css dist/s-neo.css",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
