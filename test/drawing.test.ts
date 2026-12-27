@@ -50,6 +50,12 @@ const setAlpha = (value: number) => {
   pointer(bar, "pointerdown", x, 5);
   pointer(bar, "pointerup", x, 5);
 };
+/** 描画方法の一覧から `label` を選ぶ */
+const chooseDraw = (label: string) => {
+  pointer(document.getElementById("neo-draw")!, "pointerdown", 0, 0);
+  const item = [...document.querySelectorAll(".neo-list > *")].find((element) => element.textContent === label)!;
+  pointer(item, "pointerup", 0, 0);
+};
 const row = () => document.getElementById("neo-layer") as HTMLElement;
 const layerBar = (name: string) =>
   [...document.querySelectorAll<HTMLElement>(".neo-layer-item")]
@@ -79,11 +85,54 @@ describe("鉛筆の手書きで描く", () => {
     expect(pixel(299, 100)).toEqual(gray(0));
   });
 
-  it("他のツールでは描かない", () => {
-    // ペンの既定の描画方法は曲線
-    for (let i = 0; i < 3; i++) document.getElementById("neo-tool0")!.click();
+  it("手書・曲線以外の描画方法では描かない", () => {
+    chooseDraw("直線");
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
+  });
+});
+
+describe("曲線でなぞって描く", () => {
+  const points: [number, number][] = [[20, 240], [100, 200], [180, 280]];
+
+  it("点を通る滑らかな線を描き、最後の区間の 3/4 で止まる", () => {
+    chooseDraw("曲線");
+    stroke(...points);
+    for (const [x, y] of [[60, 212], [100, 200], [140, 232], [165, 262]] as const) expect(pixel(x, y)).toEqual(gray(0));
+    for (const [x, y] of [[60, 220], [140, 240], [166, 263], [180, 280]] as const) expect(pixel(x, y)).toEqual(gray(255));
+  });
+
+  it("1 点遅れて描き、離すと 1 回で取り消せる", () => {
+    stroke([20, 20], [40, 20]);
+    chooseDraw("曲線");
+    pointer(canvas(), "pointerdown", ...points[0]!);
+    pointer(canvas(), "pointermove", ...points[1]!);
+    expect(pixel(60, 212)).toEqual(gray(255));
+    pointer(canvas(), "pointermove", ...points[2]!);
+    expect(pixel(60, 212)).toEqual(gray(0));
+    expect(pixel(140, 232)).toEqual(gray(255));
+    pointer(canvas(), "pointerup", ...points[2]!);
+    expect(pixel(140, 232)).toEqual(gray(0));
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    expect(pixel(60, 212)).toEqual(gray(255));
+    expect(pixel(30, 20)).toEqual(gray(0));
+  });
+
+  it("押しただけでは描かず、取り消し履歴も増やさない", () => {
+    stroke([20, 20], [40, 20]);
+    chooseDraw("曲線");
+    stroke([100, 100]);
+    expect(pixel(100, 100)).toEqual(gray(255));
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    expect(pixel(30, 20)).toEqual(gray(255));
+  });
+
+  it("2 点の線は始点から 80% の手前まで描く", () => {
+    chooseDraw("曲線");
+    stroke([20, 20], [120, 40]);
+    expect(pixel(20, 20)).toEqual(gray(0));
+    expect(pixel(99, 35)).toEqual(gray(0));
+    expect(pixel(100, 36)).toEqual(gray(255));
   });
 });
 
