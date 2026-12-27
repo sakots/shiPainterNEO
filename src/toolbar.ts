@@ -29,6 +29,7 @@ export interface Tool {
 
 export const FREEHAND = 0;
 export const CURVE = 1;
+export const LINE = 2;
 export const RECT = 4;
 export const RECT_OUTLINE = 5;
 const FILL = 8;

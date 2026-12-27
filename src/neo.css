@@ -15,6 +15,11 @@
   touch-action: none;
 }
 
+#neo-line-preview {
+  position: absolute;
+  pointer-events: none;
+}
+
 .neo-rectangle-selection {
   position: absolute;
   box-sizing: border-box;

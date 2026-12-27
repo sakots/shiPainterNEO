@@ -3,6 +3,7 @@ import { emptyRect, expandRect, TRANSPARENT_PIXEL, type Brush, type Rect, type S
 import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createCurve } from "./curve";
+import { createLine, createLinePreview, type LinePreview } from "./line";
 import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
 import { createEraser, eraseRectangle } from "./eraser";
@@ -15,7 +16,7 @@ import { createPencil } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import { createSoftEraser } from "./soft-eraser";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
-import { CURVE, FREEHAND, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
+import { CURVE, FREEHAND, LINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
 
 /** 手書きで描けるツール */
@@ -122,7 +123,10 @@ export function createPainter(
     y: number;
     /** 線が変えた範囲 */
     rect: Rect;
+    /** 動かすたびに呼ぶ（直線の表示） */
+    onMove?: (x: number, y: number) => void;
   } | null = null;
+  let linePreview: LinePreview | undefined;
 
   /** ツールの描き方を呼び、変えた範囲を表示し直す */
   const draw = (paint: (area: Rect) => void) => {
@@ -335,6 +339,7 @@ export function createPainter(
     draw((area) => brush.move(x0, y0, x, y, area));
     stroke.x = x;
     stroke.y = y;
+    stroke.onMove?.(x, y);
   };
   canvas.addEventListener("contextmenu", (event) => {
     if (toolbar.tool().name === "コピ") event.preventDefault();
@@ -371,7 +376,7 @@ export function createPainter(
       return;
     }
     const createBrush = BRUSHES[tool.name];
-    if (!createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE)) return;
+    if (!createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
     canvas.setPointerCapture(event.pointerId);
     const layer = toolbar.layers.current();
     const data = pixelsOf(layer);
@@ -386,14 +391,20 @@ export function createPainter(
     };
     const [x, y] = position(event);
     const rect = emptyRect();
-    const brush = tool.draw === CURVE ? createCurve(createBrush(target)) : createBrush(target);
+    const base = createBrush(target);
+    const brush = tool.draw === CURVE ? createCurve(base) : tool.draw === LINE ? createLine(base) : base;
     stroke = { brush, x, y, rect };
+    if (tool.draw === LINE) {
+      const preview = (linePreview ??= createLinePreview(canvas));
+      stroke.onMove = (x1, y1) => preview.show(x, y, x1, y1, target.color);
+    }
     draw((area) => brush.down(x, y, area));
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener(
       "pointerup",
       () => {
         canvas.removeEventListener("pointermove", move);
+        linePreview?.hide();
         draw((area) => brush.up(area));
         if (rect.left < rect.right && rect.top < rect.bottom) record(rect, [{ data, before: cut(target.base, rect) }]);
         stroke = null;
