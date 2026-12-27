@@ -1,5 +1,7 @@
 import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+import { createLayerRow } from "./layer";
 import { createPalette } from "./palette";
+import { createSize } from "./size";
 import { createSlider } from "./slider";
 
 /** ボタンの中身をラベルと画像（あれば）にする */
@@ -11,11 +13,16 @@ const setContent = (button: HTMLElement, label: string, icon: string | undefined
 const DRAW_METHODS = ["手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕", "塗潰"];
 const MASK_MODES = ["通常", "ﾏｽｸ", "逆ﾏｽｸ"];
 
-/** `draw` は DRAW_METHODS の初期インデックス。null は描画方法なし。`alpha` は不透明度（0〜255）。 */
+/**
+ * `draw` は DRAW_METHODS の初期インデックス。null は描画方法なし。
+ * `alpha` は不透明度（0〜255）、`size` はサイズ（0〜`maxSize`）。
+ */
 interface Tool {
   name: string;
   draw: number | null;
   alpha: number;
+  size: number;
+  maxSize: number;
 }
 
 const FREEHAND = 0;
@@ -25,31 +32,31 @@ const FILL = 8;
 
 const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   [
-    { name: "鉛筆", draw: FREEHAND, alpha: 255 },
-    { name: "水彩", draw: FREEHAND, alpha: 180 },
-    { name: "ｴｱﾌﾞﾗｼ", draw: FREEHAND, alpha: 64 },
-    { name: "ペン", draw: CURVE, alpha: 120 },
-    { name: "Ein", draw: FREEHAND, alpha: 164 },
-    { name: "ﾓｻﾞｲｸ", draw: FREEHAND, alpha: 50 },
+    { name: "鉛筆", draw: FREEHAND, alpha: 255, size: 0, maxSize: 22 },
+    { name: "水彩", draw: FREEHAND, alpha: 180, size: 12, maxSize: 17 },
+    { name: "ｴｱﾌﾞﾗｼ", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
+    { name: "ペン", draw: CURVE, alpha: 120, size: 1, maxSize: 31 },
+    { name: "Ein", draw: FREEHAND, alpha: 164, size: 0, maxSize: 7 },
+    { name: "ﾓｻﾞｲｸ", draw: FREEHAND, alpha: 50, size: 0, maxSize: 22 },
   ],
   [
-    { name: "覆焼", draw: FREEHAND, alpha: 64 },
-    { name: "焼込", draw: FREEHAND, alpha: 64 },
-    { name: "暈し", draw: FREEHAND, alpha: 128 },
-    { name: "ABC", draw: FILL, alpha: 255 },
-    { name: "結合", draw: RECT, alpha: 255 },
+    { name: "覆焼", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
+    { name: "焼込", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
+    { name: "暈し", draw: FREEHAND, alpha: 128, size: 10, maxSize: 22 },
+    { name: "ABC", draw: FILL, alpha: 255, size: 10, maxSize: 254 },
+    { name: "結合", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
   ],
   [
-    { name: "コピ", draw: null, alpha: 255 },
-    { name: "左右", draw: RECT, alpha: 255 },
-    { name: "上下", draw: RECT, alpha: 255 },
-    { name: "傾け", draw: RECT, alpha: 255 },
+    { name: "コピ", draw: null, alpha: 255, size: 0, maxSize: 22 },
+    { name: "左右", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
+    { name: "上下", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
+    { name: "傾け", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
   ],
   [
-    { name: "消し", draw: FREEHAND, alpha: 255 },
-    { name: "薄消", draw: FREEHAND, alpha: 255 },
-    { name: "四角消", draw: RECT, alpha: 255 },
-    { name: "全消", draw: null, alpha: 255 },
+    { name: "消し", draw: FREEHAND, alpha: 255, size: 13, maxSize: 22 },
+    { name: "薄消", draw: FREEHAND, alpha: 255, size: 13, maxSize: 17 },
+    { name: "四角消", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
+    { name: "全消", draw: null, alpha: 255, size: 0, maxSize: 22 },
   ],
 ];
 
@@ -99,6 +106,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       rgb[index] = parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
       slider.setValue(rgb[index]!);
     });
+    size.setColor(color);
   });
   const rgbSliders = (
     [
@@ -110,11 +118,16 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     createSlider(name, fillColor, config, 0, (value) => {
       rgb[index] = value;
       palette.setCurrent(toHex());
+      size.setColor(toHex());
     }),
   );
   const alphaSlider = createSlider("A", "#c0c0c0", config, currentTool().alpha, (value) => {
     currentTool().alpha = value;
   });
+  const size = createSize(config, (value) => {
+    currentTool().size = value;
+  });
+  size.setColor(toHex());
   toolbar.append(
     ...toolButtons,
     drawButton,
@@ -122,6 +135,8 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     palette.element,
     ...rgbSliders.map((slider) => slider.element),
     alphaSlider.element,
+    size.element,
+    createLayerRow(config),
   );
 
   const render = () => {
@@ -134,6 +149,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     setContent(drawButton, draw === null ? "" : DRAW_METHODS[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
     maskButton.textContent = MASK_MODES[mask]!;
     alphaSlider.setValue(currentTool().alpha);
+    size.setValue(currentTool().size, currentTool().maxSize);
   };
 
   toolButtons.forEach((button, group) => {

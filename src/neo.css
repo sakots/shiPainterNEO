@@ -111,6 +111,59 @@
   cursor: pointer;
 }
 
+.neo-size {
+  display: flex;
+  height: 26px;
+  margin: 1px;
+  border: 1px solid;
+  touch-action: none;
+}
+
+.neo-size-view {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 1px 3px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.neo-size-buttons {
+  display: flex;
+  flex-direction: column;
+  width: 8px;
+  border-left: 1px solid;
+}
+
+.neo-size-up,
+.neo-size-down {
+  flex: 1;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.neo-layer {
+  height: 13px;
+  margin: 1px;
+  padding-left: 3px;
+  border: 1px solid;
+  font-size: 10px;
+  line-height: 13px;
+  cursor: pointer;
+}
+
+.neo-layer.neo-hidden {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    #ff0000 50%,
+    transparent calc(50% + 1px)
+  );
+}
+
 .neo-list {
   position: absolute;
   left: 0;
