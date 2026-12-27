@@ -106,7 +106,7 @@ describe("描画方法", () => {
   it("一覧には 9 種類が並ぶ", () => {
     pointer(draw(), "pointerdown");
     expect([...(list()?.children ?? [])].map((item) => item.textContent)).toEqual([
-      "手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕", "塗潰",
+      "手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕円", "塗潰",
     ]);
   });
 
