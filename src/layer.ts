@@ -20,6 +20,10 @@ export interface Layers {
   current(): Layer;
   /** 不透明度・表示・追加・削除のたびに呼ぶ */
   onChange: () => void;
+  /** メニューの「可視レイヤーの結合」が了承されたら呼ぶ */
+  onMergeVisible: () => void;
+  /** レイヤーの不透明度・合成方法を外から変えた後に、一覧の表示を合わせる */
+  refresh(): void;
 }
 
 /**
@@ -149,6 +153,12 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       },
     ],
     [
+      "可視レイヤーの結合",
+      () => {
+        if (window.confirm("可視レイヤーを結合しますか？")) result.onMergeVisible();
+      },
+    ],
+    [
       "プロパティ",
       () => {
         const layer = layers[current]!;
@@ -225,6 +235,8 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     list: layers,
     current: () => layers[current]!,
     onChange: () => {},
+    onMergeVisible: () => {},
+    refresh: () => render(),
   };
   render();
   return result;
