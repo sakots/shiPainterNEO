@@ -1,4 +1,4 @@
-import { forEachRectangleSpan, TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
+import { TRANSPARENT_PIXEL, type Brush, type SpanVisitor, type StrokeTarget } from "./brush";
 import { createPencilStroke } from "./pencil";
 
 const erasedAlpha = (previous: number, alpha: number) => Math.floor((previous * alpha) / 255);
@@ -17,14 +17,12 @@ export function createEraser(target: StrokeTarget): Brush {
   });
 }
 
-/** 囲んだ範囲を一度だけ消す。border が 0 なら中も消し、正なら内側に枠線を引く。 */
-export function eraseRectangle(
-  data: Uint8ClampedArray, width: number, rect: Rect, alpha: number, border: number, beforeErase: () => void,
-): void {
+/** spans が渡す画素を一度だけ消す。 */
+export function eraseSpans(data: Uint8ClampedArray, alpha: number, spans: SpanVisitor, beforeErase: () => void): void {
   if (alpha === 0) return;
   const pixels = new Uint32Array(data.buffer);
   let changed = false;
-  forEachRectangleSpan(rect, width, border, (start, end) => {
+  spans((start, end) => {
     for (let position = start; position < end; position++) {
       const index = position * 4 + 3;
       const previous = data[index]!;

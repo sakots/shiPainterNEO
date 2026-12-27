@@ -90,7 +90,7 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("手書・曲線・直線・Bz曲以外の描画方法では描かない", () => {
-    chooseDraw("楕円");
+    chooseDraw("線楕");
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -174,6 +174,68 @@ describe("四角で塗る", () => {
     chooseDraw("四角");
     stroke([100, 100], [150, 150]);
     expect(pixel(120, 120)).toEqual(gray(255));
+  });
+});
+
+describe("楕円で塗る", () => {
+  /** (left, top) から幅 width の行を、塗った所を # にして並べる */
+  const mask = (left: number, top: number, width: number, height: number) =>
+    Array.from({ length: height }, (_, y) =>
+      Array.from({ length: width }, (_, x) => (pixel(left + x, top + y)[0] === 0 ? "#" : ".")).join(""));
+
+  it("Java 版と同じ形で塗り、偶数の幅は 1 ドット狭くする", () => {
+    chooseDraw("楕円");
+    stroke([10, 10], [15, 15]);
+    stroke([30, 10], [39, 19]);
+    stroke([50, 10], [60, 20]);
+    stroke([70, 10], [74, 14]);
+    // Java 版で同じ範囲を囲んだときの形
+    expect(mask(10, 10, 6, 6)).toEqual([".###..", "#####.", "#####.", "#####.", ".###..", "......"]);
+    const nine = ["..#####..", ".#######.", "#########", "#########", "#########", "#########", "#########", ".#######.", "..#####.."];
+    expect(mask(30, 10, 9, 9)).toEqual(nine);
+    expect(mask(50, 10, 11, 11)).toEqual([...nine.map((line) => `${line}..`), "...........", "..........."]);
+    expect(mask(70, 10, 4, 4)).toEqual(["###.", "###.", "###.", "...."]);
+  });
+
+  it("大きな円の行の幅が Java 版と同じになる", () => {
+    chooseDraw("楕円");
+    stroke([130, 40], [191, 101]);
+    const halfWidth = (dy: number) => [...Array(31).keys()].filter((dx) => pixel(160 + dx, 70 + dy)[0] === 0).length - 1;
+    expect([0, 12, 20, 25, 29].map(halfWidth)).toEqual([30, 28, 23, 17, 9]);
+    expect(pixel(160, 39)).toEqual(gray(255));
+  });
+
+  it("鉛筆の重ね方で 1 回だけ重ね、半径 0 の範囲では描かず、1 回ずつ取り消せる", () => {
+    const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    chooseDraw("楕円");
+    setAlpha(125);
+    stroke([10, 160], [70, 200]);
+    stroke([40, 180], [100, 220]);
+    expect(pixel(30, 170)).toEqual(gray(130));
+    expect(pixel(55, 190)).toEqual(gray(67));
+    expect(pixel(10, 160)).toEqual(gray(255));
+    stroke([150, 150], [152, 170]);
+    stroke([160, 150], [200, 152]);
+    expect(pixel(150, 160)).toEqual(gray(255));
+    expect(pixel(170, 150)).toEqual(gray(255));
+    undo();
+    expect(pixel(55, 190)).toEqual(gray(130));
+  });
+
+  it("消しの楕円は楕円の内側だけを消し、水彩の楕円は描かない", () => {
+    chooseDraw("四角");
+    stroke([10, 40], [80, 100]);
+    document.getElementById("neo-tool3")!.click();
+    chooseDraw("楕円");
+    stroke([20, 50], [61, 91]);
+    expect(pixel(40, 70)).toEqual(gray(255));
+    expect(pixel(20, 50)).toEqual(gray(0));
+    expect(pixel(70, 70)).toEqual(gray(0));
+    document.getElementById("neo-tool0")!.click();
+    document.getElementById("neo-tool0")!.click();
+    chooseDraw("楕円");
+    stroke([100, 100], [150, 150]);
+    expect(pixel(125, 125)).toEqual(gray(255));
   });
 });
 
