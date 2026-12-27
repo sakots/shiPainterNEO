@@ -26,12 +26,12 @@ export function createLine(brush: Brush): Brush {
 }
 
 export interface LinePreview {
-  /** (x0, y0) から (x, y) の手前までを、色 [r, g, b] の 1 ドットの線で示す */
-  show(x0: number, y0: number, x: number, y: number, color: readonly number[]): void;
+  /** 各線分 [x0, y0, x, y] を (x, y) の手前まで、色 [r, g, b] の 1 ドットの線で示す */
+  show(segments: readonly (readonly [number, number, number, number])[], color: readonly number[]): void;
   hide(): void;
 }
 
-/** キャンバスに重ねて、ドラッグ中の直線を示す層。レイヤーの画素は変えない。 */
+/** キャンバスに重ねて、確定前の線を示す層。レイヤーの画素は変えない。 */
 export function createLinePreview(canvas: HTMLCanvasElement): LinePreview {
   const { width, height } = canvas;
   const overlay = document.createElement("canvas");
@@ -47,17 +47,18 @@ export function createLinePreview(canvas: HTMLCanvasElement): LinePreview {
   let drawn: number[] = [];
 
   return {
-    show(x0, y0, x, y, [r, g, b]) {
+    show(segments, [r, g, b]) {
       for (const index of drawn) pixels[index] = 0;
       drawn = [];
       // RGBA の並びをリトルエンディアンの 1 語にする
       const value = (0xff << 24) | (b! << 16) | (g! << 8) | r!;
-      walkLine(x0, y0, x, y, (px, py) => {
+      const visit = (px: number, py: number) => {
         if (px < 0 || px >= width || py < 0 || py >= height) return;
         const index = py * width + px;
         pixels[index] = value;
         drawn.push(index);
-      });
+      };
+      for (const [x0, y0, x, y] of segments) walkLine(x0, y0, x, y, visit);
       overlay.style.left = `${canvas.offsetLeft}px`;
       overlay.style.top = `${canvas.offsetTop}px`;
       overlay.hidden = false;
