@@ -10,23 +10,23 @@ PaintBBSクローンとして[neo](https://github.com/funige/neo)があります
 
 ## 技術とか
 
-TypeScriptで実装し、pnpmでビルドしたjavascript（`dist/neo.js`、`dist/neo.css`）として配布します。
+TypeScriptで実装し、pnpmでビルドしたjavascript（`dist/s-neo.js`、`dist/s-neo.css`）として配布します。
 APIや起動パラメータは[neo](https://github.com/funige/neo)最新版に従います。
 
 ```bash
 pnpm install
-pnpm build      # dist/neo.js と dist/neo.css を生成
+pnpm build      # dist/s-neo.js と dist/s-neo.css を生成
 pnpm test       # テスト
 pnpm typecheck  # 型検査
 ```
 
 ## 使い方
 
-neoと同じく、`neo.js`と`neo.css`を読み込み、`applet-dummy`タグか`neo-applet-paintbbs`クラスの要素を置きます。
+neoと同じく、`s-neo.js`と`s-neo.css`を読み込み、`applet-dummy`タグか`neo-applet-paintbbs`クラスの要素を置きます。
 
 ```html
-<link rel="stylesheet" href="neo.css">
-<script src="neo.js"></script>
+<link rel="stylesheet" href="s-neo.css">
+<script src="s-neo.js"></script>
 
 <applet-dummy name="paintbbs" width="520" height="460">
   <param name="image_width" value="300">
