@@ -25,5 +25,5 @@
 ## Impact
 
 - 新規: `src/blur.ts`、`test/blur.test.ts`
-- 変更: `src/toolbar.ts`・`src/icons.ts`（ツール名）、`src/painter.ts`、`src/pencil.ts`（鉛筆の形を共有する）
+- 変更: `src/toolbar.ts`・`src/icons.ts`（ツール名）、`src/painter.ts`
 - 依存の追加なし
