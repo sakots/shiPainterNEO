@@ -2,6 +2,7 @@ import { createAirbrush } from "./airbrush";
 import { emptyRect, expandRect, type Brush, type Rect, type StrokeTarget } from "./brush";
 import type { History } from "./history";
 import type { Layer } from "./layer";
+import { createPen } from "./pen";
 import { createPencil } from "./pencil";
 import { FREEHAND, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
@@ -11,6 +12,7 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   鉛筆: createPencil,
   水彩: createWater,
   ｴｱﾌﾞﾗｼ: createAirbrush,
+  ペン: createPen,
 };
 
 /** 0 から遠い側に丸める */
