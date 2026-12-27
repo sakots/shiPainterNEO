@@ -1,6 +1,14 @@
+import { openLayerProperty, type BlendMode } from "./layer-property";
 import { createWindow } from "./window";
 
 const MAX_ALPHA = 100;
+
+interface Layer {
+  name: string;
+  /** 不透明度（%）。0 は非表示。 */
+  alpha: number;
+  mode: BlendMode;
+}
 
 /**
  * レイヤーの状態を持ち、ツールバーに置くレイヤーの行を返す。
@@ -8,15 +16,19 @@ const MAX_ALPHA = 100;
  */
 export function createLayers(config: Record<string, string>, container: HTMLElement): HTMLElement {
   const count = Math.max(0, parseInt(config["layer_count"] ?? "", 10) || 0) || 2;
-  // レイヤーごとの不透明度（%）。0 は非表示。
-  const alphas = Array.from({ length: count }, () => MAX_ALPHA);
+  // 下のレイヤーが先頭
+  const layers: Layer[] = [];
+  // 作ったレイヤーの通し番号。名前に使う。
+  let created = 0;
+  const addLayer = () => layers.push({ name: `ﾚｲﾔｰ${created++}`, alpha: MAX_ALPHA, mode: "normal" });
+  for (let i = 0; i < count; i++) addLayer();
   let current = 0;
   let win: HTMLElement | null = null;
-  let items: { item: HTMLElement; bar: HTMLElement }[] = [];
+  let list: HTMLElement | null = null;
+  let items: { item: HTMLElement; name: HTMLElement; bar: HTMLElement }[] = [];
 
-  const label = (layer: number) => `ﾚｲﾔｰ${layer}`;
-  const toggleVisible = (layer: number) => {
-    alphas[layer] = alphas[layer] === 0 ? MAX_ALPHA : 0;
+  const toggleVisible = (layer: Layer) => {
+    layer.alpha = layer.alpha === 0 ? MAX_ALPHA : 0;
     render();
   };
 
@@ -26,17 +38,120 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   row.style.backgroundColor = config["tool_color_bar"] ?? "#ddddff";
   row.style.color = config["tool_color_text"] ?? "#773333";
   row.style.borderColor = config["tool_color_frame"] ?? "#000000";
+  const frameColor = config["window_color_frame"] ?? "#000000";
 
   const render = () => {
-    row.textContent = label(current);
-    row.classList.toggle("neo-hidden", alphas[current] === 0);
-    items.forEach(({ item, bar }, layer) => {
-      const alpha = alphas[layer]!;
-      item.classList.toggle("neo-selected", layer === current);
+    row.textContent = layers[current]!.name;
+    row.classList.toggle("neo-hidden", layers[current]!.alpha === 0);
+    items.forEach(({ item, name, bar }, index) => {
+      const { alpha } = layers[index]!;
+      item.classList.toggle("neo-selected", index === current);
       item.classList.toggle("neo-hidden", alpha === 0);
+      name.textContent = layers[index]!.name;
       bar.textContent = `${alpha}%`;
       bar.style.background = `linear-gradient(to right, #000000 ${alpha}%, transparent ${alpha}%)`;
     });
+  };
+
+  const createItem = (layer: Layer) => {
+    const item = document.createElement("div");
+    item.className = "neo-layer-item";
+    item.style.borderColor = frameColor;
+    const name = document.createElement("div");
+    name.className = "neo-layer-name";
+    const bar = document.createElement("div");
+    bar.className = "neo-layer-alpha";
+    const visible = document.createElement("div");
+    visible.className = "neo-layer-visible";
+    item.append(name, bar, visible);
+
+    name.addEventListener("click", () => {
+      current = layers.indexOf(layer);
+      render();
+    });
+    visible.addEventListener("click", () => toggleVisible(layer));
+    const fromPosition = (event: PointerEvent) => {
+      const rect = bar.getBoundingClientRect();
+      const alpha = Math.round(((event.clientX - rect.left) / rect.width) * MAX_ALPHA);
+      layer.alpha = Math.min(MAX_ALPHA, Math.max(0, alpha));
+      render();
+    };
+    bar.addEventListener("pointerdown", (event) => {
+      bar.setPointerCapture(event.pointerId);
+      current = layers.indexOf(layer);
+      fromPosition(event);
+      bar.addEventListener("pointermove", fromPosition);
+      bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", fromPosition), { once: true });
+    });
+    return { item, name, bar };
+  };
+
+  /** レイヤーの増減に合わせて一覧の行を作り直す */
+  const rebuild = () => {
+    items = layers.map(createItem);
+    // 上のレイヤーを上に並べる
+    list!.replaceChildren(...[...items].reverse().map(({ item }) => item));
+    render();
+  };
+
+  const MENU: [string, () => void][] = [
+    [
+      "新規レイヤー",
+      () => {
+        addLayer();
+        rebuild();
+      },
+    ],
+    [
+      "削除",
+      () => {
+        if (layers.length < 2 || !window.confirm(`${layers[current]!.name}を削除しますか？`)) return;
+        layers.splice(current, 1);
+        current = Math.min(current, layers.length - 1);
+        rebuild();
+      },
+    ],
+    [
+      "プロパティ",
+      () => {
+        const layer = layers[current]!;
+        openLayerProperty(container, config, layer, (name, mode) => {
+          layer.name = name;
+          layer.mode = mode;
+          render();
+        });
+      },
+    ],
+  ];
+
+  const createMenuButton = (layerWindow: HTMLElement) => {
+    const button = document.createElement("div");
+    button.className = "neo-layer-menu";
+    button.textContent = "メニュー";
+    button.addEventListener("click", () => {
+      const menu = document.createElement("div");
+      menu.className = "neo-list";
+      menu.style.top = `${button.offsetTop + button.offsetHeight}px`;
+      const close = (event: PointerEvent) => {
+        if (event.target instanceof Node && menu.contains(event.target)) return;
+        menu.remove();
+        document.removeEventListener("pointerdown", close);
+      };
+      for (const [label, action] of MENU) {
+        const item = document.createElement("div");
+        item.className = "neo-menu-item";
+        item.textContent = label;
+        item.addEventListener("click", () => {
+          menu.remove();
+          document.removeEventListener("pointerdown", close);
+          action();
+        });
+        menu.append(item);
+      }
+      layerWindow.append(menu);
+      document.addEventListener("pointerdown", close);
+    });
+    return button;
   };
 
   const createLayerWindow = () => {
@@ -45,45 +160,11 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     });
     layerWindow.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
     layerWindow.style.color = config["window_color_text"] ?? "#505078";
-    const frameColor = config["window_color_frame"] ?? "#000000";
     layerWindow.style.borderColor = frameColor;
-
-    items = alphas.map((_, layer) => {
-      const item = document.createElement("div");
-      item.className = "neo-layer-item";
-      item.style.borderColor = frameColor;
-      const name = document.createElement("div");
-      name.className = "neo-layer-name";
-      name.textContent = label(layer);
-      const bar = document.createElement("div");
-      bar.className = "neo-layer-alpha";
-      const visible = document.createElement("div");
-      visible.className = "neo-layer-visible";
-      item.append(name, bar, visible);
-
-      name.addEventListener("click", () => {
-        current = layer;
-        render();
-      });
-      visible.addEventListener("click", () => toggleVisible(layer));
-      const fromPosition = (event: PointerEvent) => {
-        const rect = bar.getBoundingClientRect();
-        const alpha = Math.round(((event.clientX - rect.left) / rect.width) * MAX_ALPHA);
-        alphas[layer] = Math.min(MAX_ALPHA, Math.max(0, alpha));
-        render();
-      };
-      bar.addEventListener("pointerdown", (event) => {
-        bar.setPointerCapture(event.pointerId);
-        current = layer;
-        fromPosition(event);
-        bar.addEventListener("pointermove", fromPosition);
-        bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", fromPosition), { once: true });
-      });
-      return { item, bar };
-    });
-    // 番号の大きいレイヤーを上に並べる
-    layerWindow.append(...[...items].reverse().map(({ item }) => item));
+    list = document.createElement("div");
+    layerWindow.append(createMenuButton(layerWindow), list);
     container.append(layerWindow);
+    rebuild();
     return layerWindow;
   };
 
@@ -91,14 +172,14 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     if (!win) {
       win = createLayerWindow();
     } else {
-      current = (current + 1) % count;
+      current = (current + 1) % layers.length;
       win.hidden = false;
     }
     render();
   });
   row.addEventListener("contextmenu", (event) => {
     event.preventDefault();
-    toggleVisible(current);
+    toggleVisible(layers[current]!);
   });
 
   render();

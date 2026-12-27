@@ -178,6 +178,49 @@
   padding-bottom: 2px;
 }
 
+.neo-layer-menu {
+  width: 56px;
+  margin: 3px 2px 0;
+  padding-left: 2px;
+  border: 1px solid #ffffff;
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.neo-menu-item {
+  padding: 3px 8px;
+  background-color: #eeeeee;
+  color: #000000;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.neo-menu-item:hover {
+  background-color: #0099ff;
+  color: #ffffff;
+}
+
+#neo-layer-window > .neo-list {
+  right: auto;
+  left: 30px;
+  border: 1px solid #aaaaaa;
+}
+
+#neo-layer-property {
+  right: auto;
+  width: auto;
+  z-index: 2;
+}
+
+.neo-dialog-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+
 .neo-layer-item {
   display: flex;
   height: 20px;
