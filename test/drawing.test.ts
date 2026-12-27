@@ -120,6 +120,7 @@ describe("直線で描く", () => {
     pointer(canvas(), "pointermove", 20, 150);
     expect(at(30, 100)).toEqual([0, 0, 0, 0]);
     expect(at(20, 130)).toEqual([250, 150, 150, 255]);
+    pointer(canvas(), "pointermove", 60, 100);
     pointer(canvas(), "pointerup", 60, 100);
     expect(overlay.hidden).toBe(true);
     expect(pixel(30, 100)).toEqual([250, 150, 150]);

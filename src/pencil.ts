@@ -2,6 +2,25 @@ import { expandRect, type Brush, type Rect, type StrokeTarget } from "./brush";
 import { PENCIL_SHAPES } from "./pencil-shapes";
 
 /**
+ * (x0, y0) から (x, y) の手前まで、Java 版と同じドットを順に `visit` に渡す。
+ * 単精度で 1 ドットずつ足して切り捨てる。
+ */
+export function walkLine(x0: number, y0: number, x: number, y: number, visit: (x: number, y: number) => void): void {
+  const dx = x - x0;
+  const dy = y - y0;
+  const steps = Math.max(Math.abs(dx), Math.abs(dy));
+  const sx = Math.fround(dx / steps);
+  const sy = Math.fround(dy / steps);
+  let fx = x0;
+  let fy = y0;
+  for (let i = 0; i < steps; i++) {
+    visit(Math.floor(fx), Math.floor(fy));
+    fx = Math.fround(fx + sx);
+    fy = Math.fround(fy + sy);
+  }
+}
+
+/**
  * 鉛筆の形で、Java 版の鉛筆と同じドットを通る線を引き、触れたドットごとに `paint` を呼ぶ。
  * 1 本の線の中では、同じドットに 1 回だけ呼ぶ。`paint` には画素の位置（y × 幅 + x）を渡す。
  * `paint` が false を返した画素は、変更範囲に含めない。
@@ -34,23 +53,9 @@ export function createPencilStroke(target: StrokeTarget, paint: (position: numbe
 
   return {
     down: stamp,
-    /**
-     * 直前の位置から今の位置の手前まで点を打つ。
-     * Java 版と同じドットになるよう、単精度で 1 ドットずつ足して切り捨てる。
-     */
+    /** 直前の位置から今の位置の手前まで点を打つ */
     move(x0, y0, x, y, area) {
-      const dx = x - x0;
-      const dy = y - y0;
-      const steps = Math.max(Math.abs(dx), Math.abs(dy));
-      const sx = Math.fround(dx / steps);
-      const sy = Math.fround(dy / steps);
-      let fx = x0;
-      let fy = y0;
-      for (let i = 0; i < steps; i++) {
-        stamp(Math.floor(fx), Math.floor(fy), area);
-        fx = Math.fround(fx + sx);
-        fy = Math.fround(fy + sy);
-      }
+      walkLine(x0, y0, x, y, (px, py) => stamp(px, py, area));
     },
     up() {},
   };
