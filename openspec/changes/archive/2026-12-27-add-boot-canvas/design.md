@@ -21,11 +21,12 @@
 
 - **ビルド**: esbuild で `src/main.ts` を IIFE 1 ファイルにまとめ `dist/neo.js` を出力し、`src/neo.css` を `dist/neo.css` にコピーする。neo と同じファイル名にすることで、既存の掲示板 HTML の読み込み記述を変えずに差し替えられる。型検査は `tsc --noEmit` に分ける（esbuild は型を見ないため）。
 - **グローバル公開**: `src/neo.ts` で `Neo` オブジェクトを作り、エントリの `src/main.ts` が `window.Neo` / `document.neo` へ代入し `DOMContentLoaded` を登録する。テストは `Neo` を直接 import でき、グローバル汚染はエントリに閉じる。
-- **モジュール分割**: 設定読み込み（`config.ts`: 起動対象の検出、パラメータ抽出、値の正規化、既定値付きの数値・色の取得）と DOM 生成（`container.ts`）に分ける。設定は副作用の無い関数にしてテストしやすくする。
-- **テスト**: Vitest + happy-dom。jsdom より軽く、DOM 構造と属性の検証には十分。happy-dom は 2D コンテキストの描画結果を持たないため、キャンバスの塗りは `image_bkcolor` の解決値を単体テストし、実際の表示はブラウザで確認する。
+- **モジュール分割**: パラメータ抽出と値の正規化（`config.ts`）、描画画面の DOM 生成と既定値の適用（`container.ts`）、起動対象の検出と `init` / `start`（`neo.ts`）に分ける。
+- **開始通知**: `paintBBSCallback` は Readme の記述どおりページのグローバル関数（`window.paintBBSCallback`）を呼ぶ。
+- **テスト**: Vitest + happy-dom。jsdom より軽く、DOM 構造と属性の検証には十分。happy-dom は 2D コンテキストを持たないため、キャンバスの塗りは `getContext` を記録用の偽コンテキストに差し替えて `fillStyle` と塗り範囲を検証し、実際の表示はブラウザで確認する。
 - **アプレットサイズ既定値**: 未指定時の 450×470 は neo の `neo-pageView` 初期スタイルに合わせる。
 
 ## Risks / Trade-offs
 
 - [neo の起動処理が今後変わる] → 仕様は spec に固定し、neo 追従時は spec を先に更新する。
-- [キャンバスの塗りを自動テストできない] → 色の解決をテストで担保し、塗り処理自体は 1 行の `fillRect` に留める。
+- [キャンバスの実際の画素を自動テストできない] → 塗りの呼び出しをテストし、画素は `test/index.html` をブラウザで確認する。
