@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
 
 /** キャンバスに書き込まれた最後の画像 */
@@ -80,8 +80,8 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 全消
-    for (let i = 0; i < 4; i++) document.getElementById("neo-tool3")!.click();
+    // ペンの既定の描画方法は曲線
+    for (let i = 0; i < 3; i++) document.getElementById("neo-tool0")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -231,6 +231,71 @@ describe("薄消", () => {
     stroke([alpha === 0 ? 20 : 100, 30]);
     historyButton(2);
     expect(pixel(20, 30)).toEqual(gray(255));
+  });
+});
+
+describe("全消", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const confirmClear = (approved: boolean) => {
+    const confirm = vi.fn(() => approved);
+    vi.stubGlobal("confirm", confirm);
+    return confirm;
+  };
+  const select = () => {
+    for (let i = 0; i < 4; i++) document.getElementById("neo-tool3")!.click();
+  };
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+
+  it("確認後に非表示を含む全レイヤーを消し、設定を保ったまま一括で戻せる", () => {
+    confirmClear(true);
+    stroke([40, 40]);
+    row().click();
+    row().click();
+    stroke([50, 50]);
+    const eye = document.querySelectorAll<HTMLElement>(".neo-layer-visible")[0]!;
+    eye.click();
+    select();
+    setAlpha(0);
+    expect(pixel(40, 40)).toEqual(gray(0));
+    stroke([100, 100]);
+    expect(pixel(40, 40)).toEqual(gray(255));
+    expect(eye.closest(".neo-layer-item")!.classList.contains("neo-hidden")).toBe(true);
+
+    historyButton(2);
+    expect(pixel(40, 40)).toEqual(gray(0));
+    eye.click();
+    expect(pixel(50, 50)).toEqual(gray(0));
+    historyButton(2);
+    // 表示変更の前の履歴を保ったまま、もう一度全消する。
+    stroke([100, 100]);
+    historyButton(2);
+    historyButton(1);
+    eye.click();
+    expect(pixel(40, 40)).toEqual(gray(255));
+    expect(pixel(50, 50)).toEqual(gray(255));
+  });
+
+  it("右ボタンは確認せず、キャンセルは絵も履歴も変えない", () => {
+    const confirm = confirmClear(false);
+    stroke([40, 40]);
+    select();
+    canvas().dispatchEvent(new PointerEvent("pointerdown", { button: 2 }));
+    expect(confirm).not.toHaveBeenCalled();
+    stroke([100, 100]);
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(pixel(40, 40)).toEqual(gray(0));
+    historyButton(2);
+    expect(pixel(40, 40)).toEqual(gray(255));
+  });
+
+  it("空の絵を全消しても『進む』を失わない", () => {
+    confirmClear(true);
+    stroke([40, 40]);
+    historyButton(2);
+    select();
+    stroke([100, 100]);
+    historyButton(1);
+    expect(pixel(40, 40)).toEqual(gray(0));
   });
 });
 
