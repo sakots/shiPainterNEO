@@ -148,6 +148,31 @@ export function createPainter(
     });
   };
 
+  const commitClear = () => {
+    const changes: { words: Uint32Array; before: Uint32Array }[] = [];
+    for (const layer of toolbar.layers.list) {
+      const data = pixels.get(layer);
+      if (!data) continue;
+      const words = new Uint32Array(data.buffer);
+      if (!words.some((pixel) => pixel !== TRANSPARENT_PIXEL)) continue;
+      changes.push({ words, before: words.slice() });
+    }
+    if (changes.length === 0) return;
+
+    const clear = () => {
+      for (const { words } of changes) words.fill(TRANSPARENT_PIXEL);
+      showAll();
+    };
+    clear();
+    history.push({
+      undo: () => {
+        for (const { words, before } of changes) words.set(before);
+        showAll();
+      },
+      redo: clear,
+    });
+  };
+
   let selection: RectangleSelection | undefined;
   const commitRectangleErase = (rect: Rect, alpha: number, border: number) => {
     const data = pixelsOf(toolbar.layers.current());
@@ -315,6 +340,10 @@ export function createPainter(
   });
   canvas.addEventListener("pointerdown", (event) => {
     const tool = toolbar.tool();
+    if (tool.name === "全消") {
+      if (event.button === 0 && window.confirm("非表示のレイヤーも含めて、絵をすべて消しますか？")) commitClear();
+      return;
+    }
     if (tool.name === "コピ") {
       copyTool ??= createCopyTool(canvas, position, captureCopy, commitCopy);
       copyTool.start(event);
