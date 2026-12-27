@@ -141,6 +141,42 @@ describe("直線で描く", () => {
   });
 });
 
+describe("四角で塗る", () => {
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+
+  it("鉛筆の重ね方で一様に塗り、右・下端は含めず、1 回ずつ取り消せる", () => {
+    chooseDraw("四角");
+    setAlpha(125);
+    // ドラッグ中は描かない
+    pointer(canvas(), "pointerdown", 90, 140);
+    pointer(canvas(), "pointermove", 30, 100);
+    expect(pixel(30, 100)).toEqual(gray(255));
+    pointer(canvas(), "pointerup", 30, 100);
+    stroke([60, 120], [120, 160]);
+    expect(pixel(30, 100)).toEqual(gray(130));
+    expect(pixel(89, 139)).toEqual(gray(67));
+    expect(pixel(70, 130)).toEqual(gray(67));
+    expect(pixel(90, 100)).toEqual(gray(255));
+    expect(pixel(120, 140)).toEqual(gray(255));
+    undo();
+    expect(pixel(70, 130)).toEqual(gray(130));
+  });
+
+  it("消しの四角は範囲を消し、水彩の四角は描かない", () => {
+    stroke([10, 50], [200, 50]);
+    document.getElementById("neo-tool3")!.click();
+    chooseDraw("四角");
+    stroke([50, 40], [80, 60]);
+    expect(pixel(60, 50)).toEqual(gray(255));
+    expect(pixel(90, 50)).toEqual(gray(0));
+    document.getElementById("neo-tool0")!.click();
+    document.getElementById("neo-tool0")!.click();
+    chooseDraw("四角");
+    stroke([100, 100], [150, 150]);
+    expect(pixel(120, 120)).toEqual(gray(255));
+  });
+});
+
 describe("Bz曲で描く", () => {
   /** ボタンを押さずに動かしてから、その位置でクリックする */
   const click = (x: number, y: number) => {
