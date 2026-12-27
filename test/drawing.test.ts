@@ -1036,6 +1036,41 @@ describe("レイヤーを重ねた表示", () => {
     expect(pixel(20, 50)).toEqual([122, 73, 73]);
   });
 
+  /** レイヤーウインドウを開いた状態で、選択中のレイヤーの合成方法をプロパティで `mode` にする */
+  const setMode = (mode: string) => {
+    document.querySelector<HTMLElement>("#neo-layer-window .neo-layer-menu")!.click();
+    [...document.querySelectorAll("#neo-layer-window .neo-list > *")]
+      .find((item) => item.textContent === "プロパティ")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const dialog = document.getElementById("neo-layer-property")!;
+    dialog.querySelector("select")!.value = mode;
+    dialog.querySelector<HTMLElement>(".neo-dialog-ok")!.click();
+  };
+  const tip = (n: number) => document.querySelector<HTMLElement>(`#neo-palette .neo-color-tip:nth-child(${n})`)!.click();
+
+  it("乗算のレイヤーは下の色に掛け合わせる（Java 版と同じ）", () => {
+    tip(5);
+    chooseDraw("四角");
+    stroke([0, 0], [60, 60]);
+    row().click();
+    [...document.querySelectorAll<HTMLElement>(".neo-layer-name")].find((name) => name.textContent === "ﾚｲﾔｰ1")!.click();
+    chooseDraw("手書");
+    tip(4);
+    stroke([10, 20], [30, 20]);
+    setMode("multiply");
+    expect(pixel(20, 20)).toEqual([134, 80, 80]);
+  });
+
+  it("反転のレイヤーは色を反転して重ねる（Java 版と同じ）", () => {
+    tip(5);
+    setAlpha(125);
+    stroke([10, 20], [30, 20]);
+    row().click();
+    setMode("reverse");
+    expect(pixel(20, 20)).toEqual([133, 182, 182]);
+    expect(pixel(20, 40)).toEqual(gray(255));
+  });
+
   it("非表示のレイヤーは表示しない", () => {
     stroke([10, 20], [30, 20]);
     row().dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
