@@ -143,8 +143,8 @@
 
 .neo-slider {
   display: flex;
-  height: 13px;
-  margin: 1px;
+  height: 12px;
+  margin: 0 1px;
   border: 1px solid;
   touch-action: none;
 }
@@ -265,6 +265,44 @@
   right: auto;
   left: 30px;
   border: 1px solid #aaaaaa;
+}
+
+/* Java 版と同じく上端のバーのすぐ下から、カラーボタンを含めて描画画面に収める */
+#neo-toolbar {
+  top: 28px;
+}
+
+#neo-color-window {
+  left: 8px;
+  right: auto;
+  width: auto;
+  padding: 2px;
+  z-index: 1;
+}
+
+#neo-color-window > .neo-color-picker {
+  display: block;
+  margin: 2px 2px 0;
+  touch-action: none;
+}
+
+.neo-color-boxes {
+  display: flex;
+  gap: 4px;
+  width: 96px;
+  margin: 3px 2px 2px;
+  padding: 2px;
+  border: 2px solid #8f8f8f;
+}
+
+.neo-color-new {
+  flex: 3;
+  height: 14px;
+}
+
+.neo-color-old {
+  flex: 1;
+  height: 14px;
 }
 
 #neo-layer-property {

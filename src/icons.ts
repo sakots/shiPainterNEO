@@ -34,6 +34,9 @@ export const TOOL_ICONS: Record<string, string> = {
   消し: eraser("#ccccff"),
   薄消: eraser("#33aa88"),
   四角消: rect(10.5, 2.5, 10, 9, "#000000") + eraser("#ccccff"),
+  カラー: `<defs><linearGradient id="neo-icon-color" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="#3366cc"/><stop offset="0.5" stop-color="#66ccff"/><stop offset="1" stop-color="#cc99ff"/>` +
+    `</linearGradient></defs><rect x="11.5" y="1.5" width="17" height="11" rx="3" fill="url(#neo-icon-color)" stroke="${K}" stroke-width="2"/>`,
   全消: path("M2 11 L12 11", K, 3) + `<circle cx="22" cy="6" r="5.5" fill="#ffffff" stroke="${K}"/>` +
     `<circle cx="20" cy="5.5" r="1.3" fill="${K}"/><circle cx="24" cy="5.5" r="1.3" fill="${K}"/>` + path("M19.5 9 L24.5 9", K),
 };

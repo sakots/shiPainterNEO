@@ -1,4 +1,5 @@
 import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+import { createColorWindow } from "./color-window";
 import { hsbToRgb, rgbToHsb } from "./hsb";
 import type { History } from "./history";
 import { createLayers, type Layers } from "./layer";
@@ -109,6 +110,8 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const toolButtons = groups.map((_, group) =>
     createButton(config["tool_color_button"] ?? "#e8dfae", `neo-tool${group}`),
   );
+  const colorButton = createButton(config["tool_color_button"] ?? "#e8dfae", "neo-color");
+  setContent(colorButton, "カラー", TOOL_ICONS["カラー"]);
   const drawButton = createButton(button2Color, "neo-draw");
   const maskButton = createButton(button2Color, "neo-mask");
   // 上の 3 本は現在の色の R・G・B か H・S・B、A は選択中のツールの不透明度
@@ -139,6 +142,19 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       size.setColor(toHex());
     }),
   );
+  const colorWindow = createColorWindow(
+    container,
+    config,
+    () => [rgb[0]!, rgb[1]!, rgb[2]!],
+    (color) => {
+      rgb.splice(0, 3, ...color);
+      hsb.splice(0, 3, ...rgbToHsb(rgb[0]!, rgb[1]!, rgb[2]!));
+      showColor();
+      palette.setCurrent(toHex());
+      size.setColor(toHex());
+    },
+  );
+  colorButton.addEventListener("click", () => colorWindow.open());
   /** スライダーの右クリックで、上の 3 本を R・G・B と H・S・B で切り替える */
   const toggleHsb = (event: MouseEvent) => {
     event.preventDefault();
@@ -161,6 +177,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const layers = createLayers(config, container, history);
   toolbar.append(
     ...toolButtons,
+    colorButton,
     drawButton,
     maskButton,
     palette.element,
