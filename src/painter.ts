@@ -158,19 +158,23 @@ export function createPainter(
     record(rect, changes);
   };
 
-  const commitFlip = (rect: Rect) => {
+  const commitFlip = (rect: Rect, vertical: boolean) => {
     const data = pixelsOf(toolbar.layers.current());
     const pixels = new Uint32Array(data.buffer);
     let before: Uint8ClampedArray | undefined;
-    for (let y = rect.top; y < rect.bottom; y++) {
-      const start = y * width;
-      for (let left = start + rect.left, right = start + rect.right - 1; left < right; left++, right--) {
-        const a = pixels[left]!;
-        const b = pixels[right]!;
-        if (a === b) continue;
+    const bottom = vertical ? Math.floor((rect.top + rect.bottom) / 2) : rect.bottom;
+    const right = vertical ? rect.right : Math.floor((rect.left + rect.right) / 2);
+    for (let y = rect.top; y < bottom; y++) {
+      const reflectedY = vertical ? rect.top + rect.bottom - 1 - y : y;
+      let a = y * width + rect.left;
+      let b = reflectedY * width + (vertical ? rect.left : rect.right - 1);
+      const step = vertical ? 1 : -1;
+      for (let x = rect.left; x < right; x++, a++, b += step) {
+        const value = pixels[a]!;
+        if (value === pixels[b]) continue;
         before ??= cut(data, rect);
-        pixels[left] = b;
-        pixels[right] = a;
+        pixels[a] = pixels[b]!;
+        pixels[b] = value;
       }
     }
     if (!before) return;
@@ -256,11 +260,12 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    if (tool.name === "結合" || tool.name === "左右") {
+    if (tool.name === "結合" || tool.name === "左右" || tool.name === "上下") {
       if (tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
-          if (toolbar.tool().name === "結合") commitMerge(rect);
-          else commitFlip(rect);
+          const { name } = toolbar.tool();
+          if (name === "結合") commitMerge(rect);
+          else commitFlip(rect, name === "上下");
         });
         selection.start(event);
       }
