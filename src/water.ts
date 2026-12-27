@@ -1,118 +1,111 @@
 import { expandRect, type Brush, type Rect, type StrokeTarget } from "./brush";
+import { WATER_KERNELS } from "./water-kernels";
 
-/** neo と同じ筆の形。d × d の格子のうち、ドットの中心が直径 d の円に入るもの（d = 3, 5 は一部を除く）。 */
-const roundShape = (d: number) => {
-  const shape = new Uint8Array(d * d);
-  for (let y = 0; y < d; y++) {
-    for (let x = 0; x < d; x++) {
-      const dx = x + 0.5 - d / 2;
-      const dy = y + 0.5 - d / 2;
-      shape[y * d + x] = dx * dx + dy * dy <= (d * d) / 4 ? 1 : 0;
-    }
+/** 重みの最大値（表の 85 が重み 1） */
+const FULL_WEIGHT = 85;
+/** これより近い動きは無視する（縦横のドット数） */
+const MIN_MOVE = 4;
+
+interface Kernel {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /** 重み（0〜1）。0 は筆の外。 */
+  weights: Float32Array;
+}
+
+const kernels = new Map<number, Kernel>();
+const kernelOf = (size: number): Kernel => {
+  let kernel = kernels.get(size);
+  if (!kernel) {
+    const [left, top, width, encoded] = WATER_KERNELS[size]!;
+    const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+    kernel = { left, top, width, height: bytes.length / width, weights: Float32Array.from(bytes, (v) => v / FULL_WEIGHT) };
+    kernels.set(size, kernel);
   }
-  const removed = d === 3 ? [0, 2, 6, 8] : d === 5 ? [1, 3, 5, 9, 15, 19, 21, 23] : [];
-  for (const index of removed) shape[index] = 0;
-  return shape;
+  return kernel;
 };
 
-/** neo の水彩の不透明度（0〜1）。A が 255 なら 1。 */
-const brushAlpha = (alpha: number) => {
-  const a = alpha / 255;
-  if (a >= 1) return 1;
-  return Math.min(1, Math.max(0, -0.00056 * a + 0.0042 / (1 - a) - 0.0042));
-};
-
-/** neo の水彩（PaintBBS 方式）。打つたびに色を重ね、1 本の線の中でも重なったところは濃くなる。 */
+/**
+ * Java 版の水彩。打つたびに筆の範囲の平均の色（不透明度を含む）を拾って現在の色へ寄せ、
+ * 範囲の画素を重みに応じてその色へ近づける。
+ */
 export function createWater(target: StrokeTarget): Brush {
-  const { data, width, height, color, alpha } = target;
-  const d = Math.max(1, target.size);
-  const shape = roundShape(d);
-  const half = Math.floor(d / 2);
-  const a1Base = brushAlpha(alpha);
-  // 1/255 に満たない不透明度の持ち越し
-  let error = 0;
-  // 直前の線の両端
-  let previous: readonly [number, number, number, number] | null = null;
-
-  const alphaOfStamp = () => {
-    if (a1Base >= 1 / 255) return a1Base;
-    error += a1Base;
-    let a1 = 0;
-    while (error > 1 / 255) {
-      a1 = 1 / 255;
-      error -= 1 / 255;
-    }
-    return a1;
-  };
+  const { data, width, height, color } = target;
+  const kernel = kernelOf(target.size);
+  const a = target.alpha / 255;
+  // 拾った色を現在の色へ寄せる割合と、画素を近づける割合
+  const mix = a / 3;
+  const strength = Math.pow(a, 1.1);
+  // 現在の色（不透明）
+  const pen = [color[0]!, color[1]!, color[2]!, 255];
+  // 直前に打った位置と、直前に処理した位置
+  let stamped: [number, number] | null = null;
+  let anchor: [number, number] = [0, 0];
 
   const stamp = (x: number, y: number, area: Rect) => {
-    const a1 = alphaOfStamp();
-    if (a1 === 0) return;
-    const left = x - half;
-    const top = y - half;
-    const a1x = Math.max(a1, 1 / 255);
-    for (let row = 0; row < d; row++) {
-      const py = top + row;
-      if (py < 0 || py >= height) continue;
-      for (let column = 0; column < d; column++) {
-        const px = left + column;
-        if (px < 0 || px >= width || !shape[row * d + column]) continue;
+    stamped = [x, y];
+    const left = x + kernel.left;
+    const top = y + kernel.top;
+    const x0 = Math.max(0, left);
+    const y0 = Math.max(0, top);
+    const x1 = Math.min(width, left + kernel.width);
+    const y1 = Math.min(height, top + kernel.height);
+    if (x0 >= x1 || y0 >= y1) return;
+    // 筆の範囲の平均（r, g, b, a）
+    const sum = [0, 0, 0, 0];
+    let count = 0;
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        if (kernel.weights[(py - top) * kernel.width + (px - left)] === 0) continue;
         const index = (py * width + px) * 4;
-        const a0 = data[index + 3]! / 255;
-        const a = a0 + a1 - a0 * a1;
-        for (let c = 0; c < 3; c++) {
-          const c0 = data[index + c]!;
-          const c1 = color[c]!;
-          const mixed = (c1 * a1x + c0 * a0) / (a0 + a1x);
-          // 新しい色の側へ丸める
-          data[index + c] = c1 > c0 ? Math.ceil(mixed) : Math.floor(mixed);
+        for (let c = 0; c < 4; c++) sum[c]! += data[index + c]!;
+        count++;
+      }
+    }
+    if (count === 0) return;
+    const goal = sum.map((value, c) => value / count + (pen[c]! - value / count) * mix);
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        const weight = kernel.weights[(py - top) * kernel.width + (px - left)]!;
+        if (weight === 0) continue;
+        const index = (py * width + px) * 4;
+        const k = weight * strength;
+        for (let c = 0; c < 4; c++) {
+          const value = data[index + c]!;
+          data[index + c] = Math.round(value + (goal[c]! - value) * k);
         }
-        data[index + 3] = Math.ceil(a * 255);
       }
     }
-    expandRect(area, left, top, left + d, top + d);
-  };
-
-  /** (x0, y0) から (x1, y1) まで Bresenham で進み、直前の線の両端と同じドット以外に打つ */
-  const line = (x0: number, y0: number, x1: number, y1: number, area: Rect) => {
-    error = 0;
-    const dx = Math.abs(x1 - x0);
-    const dy = Math.abs(y1 - y0);
-    const sx = x0 < x1 ? 1 : -1;
-    const sy = y0 < y1 ? 1 : -1;
-    let err = (dx > dy ? dx : -dy) / 2;
-    let x = x0;
-    let y = y0;
-    for (;;) {
-      const onPrevious =
-        previous !== null &&
-        ((previous[0] === x && previous[1] === y) || (previous[2] === x && previous[3] === y));
-      if (!onPrevious) stamp(x, y, area);
-      if (x === x1 && y === y1) break;
-      const e2 = err;
-      if (e2 > -dx) {
-        err -= dy;
-        x += sx;
-      }
-      if (e2 < dy) {
-        err += dx;
-        y += sy;
-      }
-    }
-    previous = [x0, y0, x1, y1];
+    expandRect(area, x0, y0, x1, y1);
   };
 
   return {
     down(x, y, area) {
-      // neo と同じく、A が 255 のときだけ押した位置に打つ
-      if (alpha >= 255) line(x, y, x, y, area);
+      anchor = [x, y];
+      stamp(x, y, area);
     },
-    move(x0, y0, x, y, area) {
-      // neo と同じく、今の位置から直前の位置へ進む
-      line(x, y, x0, y0, area);
+    /** 直前に処理した位置から縦横 4 ドット以上離れたら、その間を今の位置の手前まで打つ */
+    move(_x0, _y0, x, y, area) {
+      const [ax, ay] = anchor;
+      const dx = x - ax;
+      const dy = y - ay;
+      const steps = Math.max(Math.abs(dx), Math.abs(dy));
+      if (steps < MIN_MOVE) return;
+      const sx = Math.fround(dx / steps);
+      const sy = Math.fround(dy / steps);
+      let fx = ax;
+      let fy = ay;
+      for (let i = 0; i < steps; i++) {
+        const px = Math.floor(fx);
+        const py = Math.floor(fy);
+        if (!stamped || stamped[0] !== px || stamped[1] !== py) stamp(px, py, area);
+        fx = Math.fround(fx + sx);
+        fy = Math.fround(fy + sy);
+      }
+      anchor = [x, y];
     },
-    up() {
-      previous = null;
-    },
+    up() {},
   };
 }

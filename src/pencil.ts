@@ -23,7 +23,7 @@ export function createPencil(target: StrokeTarget): Brush {
         const a = a0 + Math.trunc(((255 - a0) * alpha) / 255);
         for (let c = 0; c < 3; c++) {
           // 元の色と新しい色を、それぞれの寄与で按分する
-          data[index + c] = a === 0 ? 0 : Math.round((color[c]! * alpha + base[index + c]! * (a - alpha)) / a);
+          data[index + c] = a === 0 ? base[index + c]! : Math.round((color[c]! * alpha + base[index + c]! * (a - alpha)) / a);
         }
         data[index + 3] = a;
       }

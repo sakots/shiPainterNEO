@@ -30,7 +30,9 @@ export function createPainter(
   const pixelsOf = (layer: Layer) => {
     let data = pixels.get(layer);
     if (!data) {
+      // Java 版と同じく、透明な画素は「白・不透明度 0」で持つ
       data = new Uint8ClampedArray(width * height * 4);
+      new Uint32Array(data.buffer).fill(0x00ffffff);
       pixels.set(layer, data);
     }
     return data;

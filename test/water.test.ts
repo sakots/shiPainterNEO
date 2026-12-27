@@ -77,7 +77,6 @@ describe("水彩で描く", () => {
     water();
     stroke([150, 50]);
     const single = [...shown!.data];
-    water();
     // 取り消してから同じ所で動かす
     [...document.querySelectorAll<HTMLElement>("#neo-topbar button")].find((b) => b.textContent === "戻る")!.click();
     stroke([150, 50], [153, 53]);
@@ -94,13 +93,11 @@ describe("水彩で描く", () => {
     expect(Math.abs(pixel(150, 150)[0]! - expected)).toBeLessThanOrEqual(6);
   });
 
-  it("下の赤を白い所まで引きずる", () => {
+  it("下の色を拾い、赤の上では Java 版の (117, 72, 72) から 6 段階以内", () => {
     paintBand(4, 20, 100, 140, 160);
     water();
     stroke([60, 150], [200, 150]);
-    const [r, g] = pixel(170, 150);
-    expect(r).toBeLessThan(255);
-    expect(r!).toBeGreaterThan(g!);
+    pixel(80, 150).forEach((value, c) => expect(Math.abs(value - [117, 72, 72][c]!)).toBeLessThanOrEqual(6));
   });
 
   it("線を取り消せる", () => {
