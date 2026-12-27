@@ -158,6 +158,26 @@ export function createPainter(
     record(rect, changes);
   };
 
+  const commitFlip = (rect: Rect) => {
+    const data = pixelsOf(toolbar.layers.current());
+    const pixels = new Uint32Array(data.buffer);
+    let before: Uint8ClampedArray | undefined;
+    for (let y = rect.top; y < rect.bottom; y++) {
+      const start = y * width;
+      for (let left = start + rect.left, right = start + rect.right - 1; left < right; left++, right--) {
+        const a = pixels[left]!;
+        const b = pixels[right]!;
+        if (a === b) continue;
+        before ??= cut(data, rect);
+        pixels[left] = b;
+        pixels[right] = a;
+      }
+    }
+    if (!before) return;
+    show(rect);
+    record(rect, [{ data, before }]);
+  };
+
   let copyTool: CopyTool | undefined;
   const captureCopy = (rect: Rect) => new ImageData(
     cut(pixelsOf(toolbar.layers.current()), rect), rect.right - rect.left, rect.bottom - rect.top,
@@ -236,9 +256,12 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    if (tool.name === "結合") {
+    if (tool.name === "結合" || tool.name === "左右") {
       if (tool.draw === RECT || tool.draw === RECT_OUTLINE) {
-        selection ??= createRectangleSelection(canvas, position, commitMerge);
+        selection ??= createRectangleSelection(canvas, position, (rect) => {
+          if (toolbar.tool().name === "結合") commitMerge(rect);
+          else commitFlip(rect);
+        });
         selection.start(event);
       }
       return;
