@@ -1,16 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
 
-type FillCall = { fillStyle: string; rect: number[] };
-
-let fills: FillCall[];
+/** キャンバスに書き込まれた画像 */
+let shown: ImageData | null;
+/** 書き込まれた画像の色の種類（`#rrggbb`） */
+const shownColors = () => {
+  const colors = new Set<string>();
+  const data = shown!.data;
+  for (let i = 0; i < data.length; i += 4) {
+    colors.add(`#${[...data.slice(i, i + 3)].map((value) => value.toString(16).padStart(2, "0")).join("")}`);
+  }
+  return [...colors];
+};
 
 beforeEach(() => {
-  fills = [];
+  shown = null;
   const ctx = {
-    fillStyle: "",
-    fillRect(...rect: number[]) {
-      fills.push({ fillStyle: this.fillStyle, rect });
+    putImageData(image: ImageData) {
+      shown = image;
     },
   };
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
@@ -130,14 +137,16 @@ describe("キャンバスの生成", () => {
     );
     expect(canvas().width).toBe(400);
     expect(canvas().height).toBe(250);
-    expect(fills).toEqual([{ fillStyle: "#ffeedd", rect: [0, 0, 400, 250] }]);
+    expect([shown?.width, shown?.height]).toEqual([400, 250]);
+    expect(shownColors()).toEqual(["#ffeedd"]);
   });
 
   it("指定が無ければ白い 300×300", () => {
     boot('<div class="neo-applet-paintbbs"></div>');
     expect(canvas().width).toBe(300);
     expect(canvas().height).toBe(300);
-    expect(fills).toEqual([{ fillStyle: "#ffffff", rect: [0, 0, 300, 300] }]);
+    expect([shown?.width, shown?.height]).toEqual([300, 300]);
+    expect(shownColors()).toEqual(["#ffffff"]);
   });
 
   it("キャンバスは描画画面の中にある", () => {

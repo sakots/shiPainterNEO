@@ -1,6 +1,7 @@
 import { version } from "../package.json";
 import { readParams, type BootParams } from "./config";
 import { createContainer } from "./container";
+import { createPainter } from "./painter";
 import { createToolbar } from "./toolbar";
 
 export interface NeoApi {
@@ -47,7 +48,9 @@ export const Neo: NeoApi = {
 
   start() {
     if (!Neo.applet) return;
-    createToolbar(createContainer(Neo.applet, Neo.config), Neo.config);
+    const container = createContainer(Neo.applet, Neo.config);
+    const toolbar = createToolbar(container, Neo.config);
+    createPainter(container.querySelector("canvas")!, Neo.config, toolbar);
     Neo.applet = null;
     document.paintbbs = Neo;
     window.paintBBSCallback?.("start");
