@@ -80,8 +80,8 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 薄消
-    for (let i = 0; i < 2; i++) document.getElementById("neo-tool3")!.click();
+    // 四角消
+    for (let i = 0; i < 3; i++) document.getElementById("neo-tool3")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -159,6 +159,76 @@ describe("消し", () => {
     setAlpha(alpha);
     stroke([alpha === 0 ? 20 : 100, 30]);
     expect(pixel(20, 30)).toEqual(gray(0));
+    historyButton(2);
+    expect(pixel(20, 30)).toEqual(gray(255));
+  });
+});
+
+describe("薄消", () => {
+  const select = () => {
+    for (let i = 0; i < 2; i++) document.getElementById("neo-tool3")!.click();
+  };
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+
+  it("中心ほど強く消え、重ねた点を取り消し・やり直しできる", () => {
+    stroke([10, 50], [140, 50]);
+    select();
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    stroke([50, 50]);
+    expect(pixel(50, 50)).toEqual(gray(60));
+    expect(pixel(59, 50)).toEqual(gray(33));
+    expect(pixel(80, 50)).toEqual(gray(0));
+    stroke([50, 50]);
+    expect(pixel(50, 50)).toEqual(gray(106));
+    historyButton(2);
+    expect(pixel(50, 50)).toEqual(gray(60));
+    historyButton(1);
+    expect(pixel(50, 50)).toEqual(gray(106));
+  });
+
+  it("消す量は元の不透明度とAに比例する", () => {
+    setAlpha(125);
+    stroke([10, 50], [140, 50]);
+    select();
+    setAlpha(125);
+    stroke([50, 50]);
+    expect(pixel(50, 50)).toEqual(gray(144));
+  });
+
+  it("サイズ0の小さな移動は打たず、往復する箇所には重ねて打つ", () => {
+    stroke([10, 50], [140, 50]);
+    select();
+    const up = document.querySelector<HTMLElement>(".neo-size-up")!;
+    for (let i = 0; i < 13; i++) up.click();
+    stroke([30, 50], [33, 50]);
+    expect(pixel(30, 50)).toEqual(gray(63));
+    expect(pixel(31, 50)).toEqual(gray(0));
+    stroke([50, 50], [70, 50], [50, 50]);
+    expect(pixel(50, 50)).toEqual(gray(63));
+    expect(pixel(60, 50)).toEqual(gray(110));
+  });
+
+  it("サイズ15では密度が高くなりすぎないよう2ドットごとに打つ", () => {
+    stroke([10, 50], [280, 50]);
+    select();
+    const down = document.querySelector<HTMLElement>(".neo-size-down")!;
+    down.click();
+    down.click();
+    setAlpha(65);
+    document.querySelector<HTMLElement>("#neo-slider-a .neo-slider-up")!.click();
+    stroke([38, 50], [258, 50]);
+    for (let x = 130; x < 134; x++) {
+      const value = pixel(x, 50)[0]!;
+      expect(value).toBeGreaterThanOrEqual(133);
+      expect(value).toBeLessThanOrEqual(139);
+    }
+  });
+
+  it.each([0, 255])("変わらない薄消（A%i）は直前の操作の取り消しを妨げない", (alpha) => {
+    stroke([20, 30]);
+    select();
+    setAlpha(alpha);
+    stroke([alpha === 0 ? 20 : 100, 30]);
     historyButton(2);
     expect(pixel(20, 30)).toEqual(gray(255));
   });
