@@ -15,9 +15,37 @@
   touch-action: none;
 }
 
+#neo-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 2px 4px;
+  border-bottom: 2px solid;
+}
+
+#neo-topbar button {
+  height: 22px;
+  margin-right: 2px;
+  padding: 0 4px;
+  border: 2px solid;
+  border-color: #ffffff #8f8f8f #8f8f8f #ffffff;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#neo-topbar button:active {
+  border-color: #8f8f8f #ffffff #ffffff #8f8f8f;
+}
+
 .neo-window {
   position: absolute;
-  top: 8px;
+  top: 32px;
   right: 8px;
   width: 62px;
   border: 1px solid #000000;

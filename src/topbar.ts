@@ -1,0 +1,39 @@
+import type { History } from "./history";
+
+/** 描画画面の上端に「進む」「戻る」のバーを置き、取り消し・やり直しのショートカットを受ける。 */
+export function createTopbar(container: HTMLElement, config: Record<string, string>, history: History): void {
+  const bar = document.createElement("div");
+  bar.id = "neo-topbar";
+  bar.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
+  bar.style.color = config["window_color_text"] ?? "#505078";
+  bar.style.borderColor = config["window_color_text"] ?? "#505078";
+  for (const [label, action] of [
+    ["進む", history.redo],
+    ["戻る", history.undo],
+  ] as const) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", action);
+    bar.append(button);
+  }
+  container.append(bar);
+
+  // neo と同じく、Ctrl+Z・Ctrl+U で取り消し、Ctrl+Y・Ctrl+Alt+Z でやり直す
+  const onKeyDown = (event: KeyboardEvent) => {
+    // 描画画面が取り除かれたら受けるのをやめる
+    if (!container.isConnected) {
+      document.removeEventListener("keydown", onKeyDown);
+      return;
+    }
+    const target = event.target;
+    if (target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type !== "button")) return;
+    if (!event.ctrlKey || event.shiftKey) return;
+    const key = event.key.toLowerCase();
+    if (!event.altKey && (key === "z" || key === "u")) history.undo();
+    else if ((!event.altKey && key === "y") || (event.altKey && key === "z")) history.redo();
+    else return;
+    event.preventDefault();
+  };
+  document.addEventListener("keydown", onKeyDown);
+}
