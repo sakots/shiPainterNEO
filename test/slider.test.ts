@@ -116,3 +116,34 @@ describe("ツールごとの不透明度", () => {
     expect([label("a"), label("r")]).toEqual(["A71", "R168"]);
   });
 });
+
+describe("HSB 表示", () => {
+  const pick = (hex: string) => tips().find((tip) => toHex(tip.style.backgroundColor) === hex)!.click();
+  const rightClick = (name: string) =>
+    slider(name).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+  const fills = () => ["r", "g", "b"].map((name) => bar(name).style.background.match(/^linear-gradient\(to right, (.+?) [\d.]+%/)?.[1]);
+
+  it("右クリックで H・S・B に切り替え、Java 版と同じ値を表示する", () => {
+    pick("#fa9696");
+    rightClick("r");
+    expect(labels()).toEqual(["H0", "S102", "B250", "A255"]);
+    expect(fills().map((color) => toHex(color!))).toEqual(["#ff00ff", "#00ffff", "#ffffff"]);
+    pick("#8080ff");
+    expect(labels().slice(0, 3)).toEqual(["H170", "S127", "B255"]);
+    rightClick("g");
+    expect(labels().slice(0, 3)).toEqual(["R128", "G128", "B255"]);
+  });
+
+  it("H・S・B を変えると Java 版と同じ色になり、ほかの 2 本は変えない", () => {
+    pick("#8080ff");
+    rightClick("a");
+    for (let i = 0; i < 5; i++) up("r").click();
+    expect(labels().slice(0, 3)).toEqual(["H175", "S127", "B255"]);
+    expect(colors()).toContain("#8f80ff");
+    for (let i = 0; i < 10; i++) down("g").click();
+    for (let i = 0; i < 7; i++) down("b").click();
+    expect(labels().slice(0, 3)).toEqual(["H175", "S117", "B248"]);
+    rightClick("a");
+    expect(labels().slice(0, 3)).toEqual(["R148", "G134", "B248"]);
+  });
+});
