@@ -2,7 +2,7 @@ import { blendOver, type Brush, type StrokeTarget } from "./brush";
 import { createSoftBrush } from "./soft-brush";
 
 /** 重みに掛ける係数（Java 版で 1 回押した変化量が、水彩の A255 の変化量 = 重み ÷ 3 の約 0.74 倍） */
-const DENSITY = 0.74 / 3;
+export const DENSITY = 0.74 / 3;
 /** サイズごとの打つ間隔（Java 版で線の濃さが繰り返すドット数） */
 const SPACING = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3, 4, 5, 6, 7];
 
