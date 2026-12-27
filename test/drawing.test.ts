@@ -3,14 +3,18 @@ import { Neo } from "../src/neo";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
+/** 直線のドラッグ中に重ねて表示した最後の画像 */
+let preview: ImageData | null = null;
 
 beforeEach(() => {
   shown = null;
+  preview = null;
   vi.restoreAllMocks();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
     return {
       putImageData: (image: ImageData) => {
         if (this.id === "neo-canvas") shown = image;
+        if (this.id === "neo-line-preview") preview = image;
       },
     } as unknown as CanvasRenderingContext2D;
   });
@@ -85,10 +89,54 @@ describe("鉛筆の手書きで描く", () => {
     expect(pixel(299, 100)).toEqual(gray(0));
   });
 
-  it("手書・曲線以外の描画方法では描かない", () => {
-    chooseDraw("直線");
+  it("手書・曲線・直線以外の描画方法では描かない", () => {
+    chooseDraw("Bz曲");
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
+  });
+});
+
+describe("直線で描く", () => {
+  it("押した位置から離した位置の手前まで、途中を通らずに描く", () => {
+    chooseDraw("直線");
+    stroke([19, 80], [99, 140], [149, 90]);
+    // Java 版で同じ操作をしたときのドット
+    for (const [x, y] of [[19, 80], [50, 82], [80, 84], [110, 86], [148, 89]] as const) expect(pixel(x, y)).toEqual(gray(0));
+    expect(pixel(99, 140)).toEqual(gray(255));
+    expect(pixel(149, 90)).toEqual(gray(255));
+  });
+
+  it("ドラッグ中は重ねた線で示すだけで、離すと消して描く", () => {
+    stroke([20, 20], [40, 20]);
+    chooseDraw("直線");
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    pointer(canvas(), "pointerdown", 20, 100);
+    pointer(canvas(), "pointermove", 60, 100);
+    expect(pixel(30, 100)).toEqual(gray(255));
+    const overlay = document.getElementById("neo-line-preview") as HTMLCanvasElement;
+    expect(overlay.hidden).toBe(false);
+    const at = (x: number, y: number) => [...preview!.data.slice((y * 300 + x) * 4, (y * 300 + x) * 4 + 4)];
+    expect(at(30, 100)).toEqual([250, 150, 150, 255]);
+    pointer(canvas(), "pointermove", 20, 150);
+    expect(at(30, 100)).toEqual([0, 0, 0, 0]);
+    expect(at(20, 130)).toEqual([250, 150, 150, 255]);
+    pointer(canvas(), "pointerup", 60, 100);
+    expect(overlay.hidden).toBe(true);
+    expect(pixel(30, 100)).toEqual([250, 150, 150]);
+    expect(pixel(20, 130)).toEqual(gray(255));
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    expect(pixel(30, 100)).toEqual(gray(255));
+    expect(pixel(30, 20)).toEqual(gray(0));
+  });
+
+  it("離した位置が押した位置と同じなら描かず、取り消し履歴も増やさない", () => {
+    stroke([20, 20], [40, 20]);
+    chooseDraw("直線");
+    stroke([100, 100], [140, 120], [100, 100]);
+    expect(pixel(100, 100)).toEqual(gray(255));
+    expect(pixel(120, 110)).toEqual(gray(255));
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    expect(pixel(30, 20)).toEqual(gray(255));
   });
 });
 
