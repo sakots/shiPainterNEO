@@ -1,9 +1,12 @@
 import { expandRect, type Brush, type Rect, type StrokeTarget } from "./brush";
 import { PENCIL_SHAPES } from "./pencil-shapes";
 
-/** Java 版の鉛筆。1 本の線の中では、同じドットに 1 回だけ色を重ねる。 */
-export function createPencil(target: StrokeTarget): Brush {
-  const { data, base, width, height, color, alpha } = target;
+/**
+ * 鉛筆の形で、Java 版の鉛筆と同じドットを通る線を引き、触れたドットごとに `paint` を呼ぶ。
+ * 1 本の線の中では、同じドットに 1 回だけ呼ぶ。`paint` には画素の位置（y × 幅 + x）を渡す。
+ */
+export function createPencilStroke(target: StrokeTarget, paint: (position: number) => void): Brush {
+  const { width, height } = target;
   const [offsetX, offsetY, spans] = PENCIL_SHAPES[target.size]!;
   // 線が触れたドット
   const touched = new Uint8Array(width * height);
@@ -18,14 +21,7 @@ export function createPencil(target: StrokeTarget): Brush {
         const position = py * width + px;
         if (touched[position]) continue;
         touched[position] = 1;
-        const index = position * 4;
-        const a0 = base[index + 3]!;
-        const a = a0 + Math.trunc(((255 - a0) * alpha) / 255);
-        for (let c = 0; c < 3; c++) {
-          // 元の色と新しい色を、それぞれの寄与で按分する
-          data[index + c] = a === 0 ? base[index + c]! : Math.round((color[c]! * alpha + base[index + c]! * (a - alpha)) / a);
-        }
-        data[index + 3] = a;
+        paint(position);
       }
       expandRect(area, start, py, end, py + 1);
     }
@@ -53,4 +49,19 @@ export function createPencil(target: StrokeTarget): Brush {
     },
     up() {},
   };
+}
+
+/** Java 版の鉛筆。1 本の線の中では、同じドットに 1 回だけ色を重ねる。 */
+export function createPencil(target: StrokeTarget): Brush {
+  const { data, base, color, alpha } = target;
+  return createPencilStroke(target, (position) => {
+    const index = position * 4;
+    const a0 = base[index + 3]!;
+    const a = a0 + Math.trunc(((255 - a0) * alpha) / 255);
+    for (let c = 0; c < 3; c++) {
+      // 元の色と新しい色を、それぞれの寄与で按分する
+      data[index + c] = a === 0 ? base[index + c]! : Math.round((color[c]! * alpha + base[index + c]! * (a - alpha)) / a);
+    }
+    data[index + 3] = a;
+  });
 }

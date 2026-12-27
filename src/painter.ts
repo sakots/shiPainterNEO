@@ -3,6 +3,7 @@ import { emptyRect, expandRect, type Brush, type Rect, type StrokeTarget } from 
 import { createEin } from "./ein";
 import type { History } from "./history";
 import type { Layer } from "./layer";
+import { createMosaic } from "./mosaic";
 import { createPen } from "./pen";
 import { createPencil } from "./pencil";
 import { FREEHAND, type Toolbar } from "./toolbar";
@@ -15,6 +16,7 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   ｴｱﾌﾞﾗｼ: createAirbrush,
   ペン: createPen,
   Ein: createEin,
+  ﾓｻﾞｲｸ: createMosaic,
 };
 
 /** 0 から遠い側に丸める */
