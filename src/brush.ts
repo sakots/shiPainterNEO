@@ -26,19 +26,45 @@ export type SpanVisitor = (visit: (start: number, end: number) => void) => void;
 /** Java 版の楕円に合わせて、半径に足す量。14 個の楕円を測って最も合う値。 */
 const OVAL_RADIUS_MARGIN = 0.65;
 
-/** 範囲に収まる楕円の行を上から順に渡す。偶数の幅・高さは 1 ドット狭くし、半径 0 なら何も渡さない。 */
-export function forEachEllipseSpan(rect: Rect, width: number, visit: (start: number, end: number) => void): void {
+/** 半径 rx・ry の楕円の各行（上から dy = −ry..ry）の、中心から端までのドット数。 */
+function ellipseHalfWidths(rx: number, ry: number): Int32Array {
+  const a = rx + OVAL_RADIUS_MARGIN;
+  const b = ry + OVAL_RADIUS_MARGIN;
+  const halves = new Int32Array(2 * ry + 1);
+  for (let dy = -ry; dy <= ry; dy++) halves[dy + ry] = Math.min(rx, Math.floor(a * Math.sqrt(1 - (dy / b) ** 2)));
+  return halves;
+}
+
+/**
+ * 範囲に収まる楕円の行を上から順に渡す。偶数の幅・高さは 1 ドット狭くし、半径 0 なら何も渡さない。
+ * `inset` を渡すと輪郭だけを渡す。穴は半径を `inset` 減らした楕円から、
+ * 8 方向の隣のどれかが外になるドットを除いた形で、その半径が 0 なら穴を空けない。
+ */
+export function forEachEllipseSpan(
+  rect: Rect, width: number, visit: (start: number, end: number) => void, inset?: number,
+): void {
   const rx = Math.floor((rect.right - rect.left - 1) / 2);
   const ry = Math.floor((rect.bottom - rect.top - 1) / 2);
   if (rx < 1 || ry < 1) return;
   const cx = rect.left + rx;
   const cy = rect.top + ry;
-  const a = rx + OVAL_RADIUS_MARGIN;
-  const b = ry + OVAL_RADIUS_MARGIN;
+  const outer = ellipseHalfWidths(rx, ry);
+  const holeRy = inset === undefined ? 0 : ry - inset;
+  const hole = inset !== undefined && rx - inset >= 1 && holeRy >= 1 ? ellipseHalfWidths(rx - inset, holeRy) : null;
+  // 穴の行 dy の幅。8 方向の隣が穴に入るには、上下の行も同じ幅以上でなければならない
+  const holeHalf = (dy: number) => {
+    if (!hole || dy - 1 < -holeRy || dy + 1 > holeRy) return -1;
+    return Math.min(hole[dy - 1 + holeRy]!, hole[dy + holeRy]!, hole[dy + 1 + holeRy]!) - 1;
+  };
   for (let dy = -ry; dy <= ry; dy++) {
-    const half = Math.min(rx, Math.floor(a * Math.sqrt(1 - (dy / b) ** 2)));
-    const row = (cy + dy) * width;
-    visit(row + cx - half, row + cx + half + 1);
+    const half = outer[dy + ry]!;
+    const inner = holeHalf(dy);
+    const row = (cy + dy) * width + cx;
+    if (inner < 0) visit(row - half, row + half + 1);
+    else {
+      visit(row - half, row - inner);
+      visit(row + inner + 1, row + half + 1);
+    }
   }
 }
 
