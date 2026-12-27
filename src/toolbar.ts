@@ -1,4 +1,5 @@
 import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+import { hsbToRgb, rgbToHsb } from "./hsb";
 import type { History } from "./history";
 import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
@@ -110,32 +111,49 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   );
   const drawButton = createButton(button2Color, "neo-draw");
   const maskButton = createButton(button2Color, "neo-mask");
-  // R・G・B は現在の色、A は選択中のツールの不透明度
+  // 上の 3 本は現在の色の R・G・B か H・S・B、A は選択中のツールの不透明度
   const rgb = [0, 0, 0];
+  const hsb = [0, 0, 0];
+  let hsbMode = false;
   const toHex = () => `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+  const showColor = () => {
+    colorSliders.forEach((slider, index) => slider.setValue((hsbMode ? hsb : rgb)[index]!));
+  };
   const palette = createPalette(config, (color) => {
-    rgbSliders.forEach((slider, index) => {
-      rgb[index] = parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
-      slider.setValue(rgb[index]!);
-    });
+    for (let index = 0; index < 3; index++) rgb[index] = parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
+    hsb.splice(0, 3, ...rgbToHsb(rgb[0]!, rgb[1]!, rgb[2]!));
+    showColor();
     size.setColor(color);
   });
-  const rgbSliders = (
-    [
-      ["R", "#fa9696"],
-      ["G", "#82f238"],
-      ["B", "#8080ff"],
-    ] as const
-  ).map(([name, fillColor], index) =>
+  const RGB_LABELS = [["R", "#fa9696"], ["G", "#82f238"], ["B", "#8080ff"]] as const;
+  const HSB_LABELS = [["H", "#ff00ff"], ["S", "#00ffff"], ["B", "#ffffff"]] as const;
+  const colorSliders = RGB_LABELS.map(([name, fillColor], index) =>
     createSlider(name, fillColor, config, 0, (value) => {
-      rgb[index] = value;
+      if (hsbMode) {
+        hsb[index] = value;
+        rgb.splice(0, 3, ...hsbToRgb(hsb[0]!, hsb[1]!, hsb[2]!));
+      } else {
+        rgb[index] = value;
+      }
       palette.setCurrent(toHex());
       size.setColor(toHex());
     }),
   );
+  /** スライダーの右クリックで、上の 3 本を R・G・B と H・S・B で切り替える */
+  const toggleHsb = (event: MouseEvent) => {
+    event.preventDefault();
+    hsbMode = !hsbMode;
+    if (hsbMode) hsb.splice(0, 3, ...rgbToHsb(rgb[0]!, rgb[1]!, rgb[2]!));
+    colorSliders.forEach((slider, index) => {
+      const [name, fillColor] = (hsbMode ? HSB_LABELS : RGB_LABELS)[index]!;
+      slider.setLabel(name, fillColor);
+    });
+    showColor();
+  };
   const alphaSlider = createSlider("A", "#c0c0c0", config, currentTool().alpha, (value) => {
     currentTool().alpha = value;
   });
+  for (const slider of [...colorSliders, alphaSlider]) slider.element.addEventListener("contextmenu", toggleHsb);
   const size = createSize(config, (value) => {
     currentTool().size = value;
   });
@@ -146,7 +164,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     drawButton,
     maskButton,
     palette.element,
-    ...rgbSliders.map((slider) => slider.element),
+    ...colorSliders.map((slider) => slider.element),
     alphaSlider.element,
     size.element,
     layers.row,

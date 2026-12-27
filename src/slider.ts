@@ -3,17 +3,21 @@ const MAX = 255;
 export interface Slider {
   element: HTMLElement;
   setValue(value: number): void;
+  /** 表示する名前と地の色を変える。値は変えない。 */
+  setLabel(name: string, fillColor: string): void;
 }
 
 /** 名前と値（0〜255）を表示するスライダーを 1 行作る。`onChange` は操作で値が変わったときだけ呼ぶ。 */
 export function createSlider(
-  name: string,
-  fillColor: string,
+  initialName: string,
+  initialFill: string,
   config: Record<string, string>,
   initial: number,
   onChange: (value: number) => void,
 ): Slider {
   let value = initial;
+  let name = initialName;
+  let fillColor = initialFill;
   const buttonColor = config["tool_color_button2"] ?? "#f8daaa";
   const frameColor = config["tool_color_frame"] ?? "#000000";
   const barColor = config["tool_color_bar"] ?? "#ddddff";
@@ -54,6 +58,7 @@ export function createSlider(
     update(Math.round(((event.clientX - rect.left) / rect.width) * MAX));
   };
   bar.addEventListener("pointerdown", (down) => {
+    if (down.button !== 0) return;
     bar.setPointerCapture(down.pointerId);
     fromPosition(down);
     bar.addEventListener("pointermove", fromPosition);
@@ -65,6 +70,11 @@ export function createSlider(
     element,
     setValue(next) {
       value = next;
+      render();
+    },
+    setLabel(nextName, nextFill) {
+      name = nextName;
+      fillColor = nextFill;
       render();
     },
   };
