@@ -1,12 +1,16 @@
 # ShiPainterNEO
 
-やってみる
+![Last commit](https://img.shields.io/github/last-commit/sakots/ShiPainterNEO)
+![version](https://img.shields.io/github/v/release/sakots/ShiPainterNEO)
+![Downloads](https://img.shields.io/github/downloads/sakots/ShiPainterNEO/total)
+![License](https://img.shields.io/github/license/sakots/ShiPainterNEO)
 
 ## 概要
 
 PaintBBSクローンとして[neo](https://github.com/funige/neo)があります。
 
-作者のfunigeさんがしぃペインターNEOはつくらないと言っていたので、がんばってみようかと。
+作者のfunigeさんがしぃペインターNEOはつくらないと言っていたのでェ…
+Codex、Claude code使用。
 
 ## 技術とか
 
