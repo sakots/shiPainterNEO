@@ -1,3 +1,4 @@
+import type { History } from "./history";
 import type { Layer } from "./layer";
 import { PENCIL_SHAPES } from "./pencil-shapes";
 import { FREEHAND, type Toolbar } from "./toolbar";
@@ -13,7 +14,12 @@ interface Rect {
 const roundAway = (value: number) => (value < 0 ? -Math.ceil(-value - 1e-9) : Math.ceil(value - 1e-9));
 
 /** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。 */
-export function createPainter(canvas: HTMLCanvasElement, config: Record<string, string>, toolbar: Toolbar): void {
+export function createPainter(
+  canvas: HTMLCanvasElement,
+  config: Record<string, string>,
+  toolbar: Toolbar,
+  history: History,
+): void {
   const { width, height } = canvas;
   const ctx = canvas.getContext("2d");
   const display = new ImageData(width, height);
@@ -64,8 +70,28 @@ export function createPainter(canvas: HTMLCanvasElement, config: Record<string, 
   const showAll = () => show({ left: 0, top: 0, right: width, bottom: height });
   toolbar.layers.onChange = showAll;
 
+  /** `rect` の範囲の画素を切り出す */
+  const cut = (data: Uint8ClampedArray, rect: Rect) => {
+    const rowLength = (rect.right - rect.left) * 4;
+    const part = new Uint8ClampedArray(rowLength * (rect.bottom - rect.top));
+    for (let y = rect.top; y < rect.bottom; y++) {
+      const start = (y * width + rect.left) * 4;
+      part.set(data.subarray(start, start + rowLength), (y - rect.top) * rowLength);
+    }
+    return part;
+  };
+  /** 切り出した画素を `rect` の範囲に書き戻す */
+  const paste = (data: Uint8ClampedArray, part: Uint8ClampedArray, rect: Rect) => {
+    const rowLength = (rect.right - rect.left) * 4;
+    for (let y = rect.top; y < rect.bottom; y++) {
+      data.set(part.subarray((y - rect.top) * rowLength, (y - rect.top + 1) * rowLength), (y * width + rect.left) * 4);
+    }
+    show(rect);
+  };
+
   // 1 本の線の状態
   let stroke: {
+    layer: Layer;
     data: Uint8ClampedArray;
     /** 線の開始時の画素 */
     base: Uint8ClampedArray;
@@ -76,6 +102,8 @@ export function createPainter(canvas: HTMLCanvasElement, config: Record<string, 
     alpha: number;
     x: number;
     y: number;
+    /** 線が変えた範囲 */
+    rect: Rect;
   } | null = null;
 
   /** 点の形を (x, y) に打ち、変わった範囲を返す */
@@ -133,7 +161,26 @@ export function createPainter(canvas: HTMLCanvasElement, config: Record<string, 
     }
     stroke.x = x;
     stroke.y = y;
+    stroke.rect = {
+      left: Math.max(0, Math.min(stroke.rect.left, rect.left)),
+      top: Math.max(0, Math.min(stroke.rect.top, rect.top)),
+      right: Math.min(width, Math.max(stroke.rect.right, rect.right)),
+      bottom: Math.min(height, Math.max(stroke.rect.bottom, rect.bottom)),
+    };
     show(rect);
+  };
+
+  /** 線の前後の画素を、変えた範囲だけ記録する */
+  const record = () => {
+    if (!stroke) return;
+    const { layer, data, base, rect } = stroke;
+    if (rect.left >= rect.right || rect.top >= rect.bottom) return;
+    const before = cut(base, rect);
+    const after = cut(data, rect);
+    history.push({
+      undo: () => paste(pixelsOf(layer), before, rect),
+      redo: () => paste(pixelsOf(layer), after, rect),
+    });
   };
 
   const position = (event: PointerEvent) => {
@@ -145,10 +192,12 @@ export function createPainter(canvas: HTMLCanvasElement, config: Record<string, 
     const tool = toolbar.tool();
     if (tool.name !== "鉛筆" || tool.draw !== FREEHAND) return;
     canvas.setPointerCapture(event.pointerId);
-    const data = pixelsOf(toolbar.layers.current());
+    const layer = toolbar.layers.current();
+    const data = pixelsOf(layer);
     const color = toolbar.color();
     const [x, y] = position(event);
     stroke = {
+      layer,
       data,
       base: data.slice(),
       touched: new Uint8Array(width * height),
@@ -157,6 +206,7 @@ export function createPainter(canvas: HTMLCanvasElement, config: Record<string, 
       alpha: tool.alpha,
       x,
       y,
+      rect: { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity },
     };
     lineTo(x, y);
     canvas.addEventListener("pointermove", move);
@@ -164,6 +214,7 @@ export function createPainter(canvas: HTMLCanvasElement, config: Record<string, 
       "pointerup",
       () => {
         canvas.removeEventListener("pointermove", move);
+        record();
         stroke = null;
       },
       { once: true },

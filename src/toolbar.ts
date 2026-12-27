@@ -1,4 +1,5 @@
 import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+import type { History } from "./history";
 import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
@@ -70,7 +71,7 @@ export interface Toolbar {
 }
 
 /** 描画画面にツールバーウインドウを置く。 */
-export function createToolbar(container: HTMLElement, config: Record<string, string>): Toolbar {
+export function createToolbar(container: HTMLElement, config: Record<string, string>, history: History): Toolbar {
   // ツールごとに描画方法を記憶するため、定義を複製して持つ
   const groups: Tool[][] = TOOL_GROUPS.map((tools) => tools.map((tool) => ({ ...tool })));
   const shown = groups.map(() => 0);
@@ -128,7 +129,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     currentTool().size = value;
   });
   size.setColor(toHex());
-  const layers = createLayers(config, container);
+  const layers = createLayers(config, container, history);
   toolbar.append(
     ...toolButtons,
     drawButton,

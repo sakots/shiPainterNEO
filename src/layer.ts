@@ -1,3 +1,4 @@
+import type { History } from "./history";
 import { openLayerProperty, type BlendMode } from "./layer-property";
 import { createWindow } from "./window";
 
@@ -24,7 +25,7 @@ export interface Layers {
  * レイヤーの状態を持ち、ツールバーに置くレイヤーの行を返す。
  * 行を初めてクリックしたら、`container` にレイヤーウインドウを置く。
  */
-export function createLayers(config: Record<string, string>, container: HTMLElement): Layers {
+export function createLayers(config: Record<string, string>, container: HTMLElement, history: History): Layers {
   const count = Math.max(0, parseInt(config["layer_count"] ?? "", 10) || 0) || 2;
   // 下のレイヤーが先頭
   const layers: Layer[] = [];
@@ -37,10 +38,21 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   let list: HTMLElement | null = null;
   let items: { item: HTMLElement; name: HTMLElement; bar: HTMLElement }[] = [];
 
-  const toggleVisible = (layer: Layer) => {
-    layer.alpha = layer.alpha === 0 ? MAX_ALPHA : 0;
+  const setAlpha = (layer: Layer, alpha: number) => {
+    layer.alpha = alpha;
     render();
     result.onChange();
+  };
+  /** 不透明度の変更を取り消せるように記録する */
+  const recordAlpha = (layer: Layer, before: number) => {
+    const after = layer.alpha;
+    if (before === after) return;
+    history.push({ undo: () => setAlpha(layer, before), redo: () => setAlpha(layer, after) });
+  };
+  const toggleVisible = (layer: Layer) => {
+    const before = layer.alpha;
+    setAlpha(layer, before === 0 ? MAX_ALPHA : 0);
+    recordAlpha(layer, before);
   };
 
   const row = document.createElement("div");
@@ -84,16 +96,22 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     const fromPosition = (event: PointerEvent) => {
       const rect = bar.getBoundingClientRect();
       const alpha = Math.round(((event.clientX - rect.left) / rect.width) * MAX_ALPHA);
-      layer.alpha = Math.min(MAX_ALPHA, Math.max(0, alpha));
-      render();
-      result.onChange();
+      setAlpha(layer, Math.min(MAX_ALPHA, Math.max(0, alpha)));
     };
     bar.addEventListener("pointerdown", (event) => {
       bar.setPointerCapture(event.pointerId);
+      const before = layer.alpha;
       current = layers.indexOf(layer);
       fromPosition(event);
       bar.addEventListener("pointermove", fromPosition);
-      bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", fromPosition), { once: true });
+      bar.addEventListener(
+        "pointerup",
+        () => {
+          bar.removeEventListener("pointermove", fromPosition);
+          recordAlpha(layer, before);
+        },
+        { once: true },
+      );
     });
     return { item, name, bar };
   };
@@ -112,6 +130,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       () => {
         addLayer();
         rebuild();
+        history.clear();
         result.onChange();
       },
     ],
@@ -122,6 +141,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
         layers.splice(current, 1);
         current = Math.min(current, layers.length - 1);
         rebuild();
+        history.clear();
         result.onChange();
       },
     ],
