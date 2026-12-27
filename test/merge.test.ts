@@ -89,8 +89,8 @@ it("半透明の色を背景と混ぜずに転写し、キャンバス外で離�
   drag([18, 27], [-5, 35]);
   toggle(0);
   toggle(2);
-  expect(pixel(0, 30)).toEqual([124, 74, 74]);
-  expect(pixel(17, 30)).toEqual([124, 74, 74]);
+  expect(pixel(0, 30)).toEqual([126, 76, 76]);
+  expect(pixel(17, 30)).toEqual([126, 76, 76]);
   expect(pixel(18, 30)).toEqual([250, 150, 150]);
 });
 
@@ -102,14 +102,14 @@ it("レイヤーの不透明度と選択を保ち、結合を一操作で取り�
   pointer("pointermove", [120, 35]);
   expect(pixel(110, 30)).toEqual(gray(0));
   pointer("pointerup", [120, 35]);
-  expect(pixel(110, 30)).toEqual(gray(127));
+  expect(pixel(110, 30)).toEqual(gray(128));
   expect(pixel(120, 30)).toEqual(gray(0));
   select(2);
   click("#neo-topbar button:nth-child(2)");
   expect(pixel(110, 30)).toEqual(gray(0));
   expect(document.querySelector("#neo-layer")!.textContent).toBe("ﾚｲﾔｰ2");
   click("#neo-topbar button:nth-child(1)");
-  expect(pixel(110, 30)).toEqual(gray(127));
+  expect(pixel(110, 30)).toEqual(gray(128));
   click("#neo-topbar button:nth-child(2)");
   toggle(1);
   expect(pixel(110, 30)).toEqual(gray(255));

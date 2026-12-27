@@ -72,8 +72,9 @@ describe("不透明度", () => {
     pointer(bar(1), "pointerdown", 150);
     pointer(bar(1), "pointerup", 150);
     expect(selected()).toEqual(["ﾚｲﾔｰ1"]);
-    expect(alpha(1)).toBe("50%");
-    expect(filled(1)).toBe(50);
+    // 255 段階の 127 は、切り捨てて 49%
+    expect(alpha(1)).toBe("49%");
+    expect(filled(1)).toBeCloseTo((127 / 255) * 100, 3);
   });
 
   it("バーの外まで動かすと追従し、0% で非表示になる", () => {
