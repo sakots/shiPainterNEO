@@ -56,12 +56,19 @@ const layerBar = (name: string) =>
     .querySelector<HTMLElement>(".neo-layer-alpha")!;
 
 describe("鉛筆の手書きで描く", () => {
-  it("1 ドットの線を途切れずに描く", () => {
+  it("1 ドットの線を途切れずに描き、最後の位置は打たない", () => {
     stroke([10, 20], [30, 20]);
-    for (let x = 10; x <= 30; x++) expect(pixel(x, 20)).toEqual(gray(0));
+    for (let x = 10; x < 30; x++) expect(pixel(x, 20)).toEqual(gray(0));
+    expect(pixel(30, 20)).toEqual(gray(255));
     expect(pixel(10, 19)).toEqual(gray(255));
     expect(pixel(10, 21)).toEqual(gray(255));
-    expect(pixel(31, 20)).toEqual(gray(255));
+  });
+
+  it("斜めの線は Java 版と同じドットを通る", () => {
+    // Java 版で (33, 26) から (133, 56) まで引いた線の一部
+    stroke([33, 26], [133, 56]);
+    const ys = [35, 38, 39, 43].map((x) => [26, 27, 28, 29].find((y) => pixel(x, y)[0] === 0));
+    expect(ys).toEqual([26, 27, 27, 28]);
   });
 
   it("キャンバスの外に出ても離すまで描き続ける", () => {

@@ -3,18 +3,28 @@ import { createWindow } from "./window";
 
 const MAX_ALPHA = 100;
 
-interface Layer {
+export interface Layer {
   name: string;
   /** 不透明度（%）。0 は非表示。 */
   alpha: number;
   mode: BlendMode;
 }
 
+export interface Layers {
+  /** ツールバーに置くレイヤーの行 */
+  row: HTMLElement;
+  /** 下のレイヤーが先頭 */
+  list: readonly Layer[];
+  current(): Layer;
+  /** 不透明度・表示・追加・削除のたびに呼ぶ */
+  onChange: () => void;
+}
+
 /**
  * レイヤーの状態を持ち、ツールバーに置くレイヤーの行を返す。
  * 行を初めてクリックしたら、`container` にレイヤーウインドウを置く。
  */
-export function createLayers(config: Record<string, string>, container: HTMLElement): HTMLElement {
+export function createLayers(config: Record<string, string>, container: HTMLElement): Layers {
   const count = Math.max(0, parseInt(config["layer_count"] ?? "", 10) || 0) || 2;
   // 下のレイヤーが先頭
   const layers: Layer[] = [];
@@ -30,6 +40,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   const toggleVisible = (layer: Layer) => {
     layer.alpha = layer.alpha === 0 ? MAX_ALPHA : 0;
     render();
+    result.onChange();
   };
 
   const row = document.createElement("div");
@@ -75,6 +86,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       const alpha = Math.round(((event.clientX - rect.left) / rect.width) * MAX_ALPHA);
       layer.alpha = Math.min(MAX_ALPHA, Math.max(0, alpha));
       render();
+      result.onChange();
     };
     bar.addEventListener("pointerdown", (event) => {
       bar.setPointerCapture(event.pointerId);
@@ -100,6 +112,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       () => {
         addLayer();
         rebuild();
+        result.onChange();
       },
     ],
     [
@@ -109,6 +122,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
         layers.splice(current, 1);
         current = Math.min(current, layers.length - 1);
         rebuild();
+        result.onChange();
       },
     ],
     [
@@ -182,6 +196,12 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     toggleVisible(layers[current]!);
   });
 
+  const result: Layers = {
+    row,
+    list: layers,
+    current: () => layers[current]!,
+    onChange: () => {},
+  };
   render();
-  return row;
+  return result;
 }

@@ -1,5 +1,5 @@
 import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
-import { createLayers } from "./layer";
+import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
@@ -18,7 +18,7 @@ const MASK_MODES = ["通常", "ﾏｽｸ", "逆ﾏｽｸ"];
  * `draw` は DRAW_METHODS の初期インデックス。null は描画方法なし。
  * `alpha` は不透明度（0〜255）、`size` はサイズ（0〜`maxSize`）。
  */
-interface Tool {
+export interface Tool {
   name: string;
   draw: number | null;
   alpha: number;
@@ -26,7 +26,7 @@ interface Tool {
   maxSize: number;
 }
 
-const FREEHAND = 0;
+export const FREEHAND = 0;
 const CURVE = 1;
 const RECT = 4;
 const FILL = 8;
@@ -61,8 +61,16 @@ const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   ],
 ];
 
+export interface Toolbar {
+  /** 選択中のツール */
+  tool(): Readonly<Tool>;
+  /** 現在の色（`#rrggbb`） */
+  color(): string;
+  layers: Layers;
+}
+
 /** 描画画面にツールバーウインドウを置く。 */
-export function createToolbar(container: HTMLElement, config: Record<string, string>): void {
+export function createToolbar(container: HTMLElement, config: Record<string, string>): Toolbar {
   // ツールごとに描画方法を記憶するため、定義を複製して持つ
   const groups: Tool[][] = TOOL_GROUPS.map((tools) => tools.map((tool) => ({ ...tool })));
   const shown = groups.map(() => 0);
@@ -120,6 +128,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     currentTool().size = value;
   });
   size.setColor(toHex());
+  const layers = createLayers(config, container);
   toolbar.append(
     ...toolButtons,
     drawButton,
@@ -128,7 +137,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     ...rgbSliders.map((slider) => slider.element),
     alphaSlider.element,
     size.element,
-    createLayers(config, container),
+    layers.row,
   );
 
   const render = () => {
@@ -200,4 +209,5 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
 
   render();
   container.append(toolbar);
+  return { tool: currentTool, color: toHex, layers };
 }

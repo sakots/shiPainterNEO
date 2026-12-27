@@ -12,6 +12,7 @@
 
 #neo-canvas {
   display: block;
+  touch-action: none;
 }
 
 .neo-window {
