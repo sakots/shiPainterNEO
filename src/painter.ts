@@ -5,11 +5,13 @@ import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
 import type { History } from "./history";
 import type { Layer } from "./layer";
+import { mergeRectangle, type MergeLayer } from "./merge";
 import { createMosaic } from "./mosaic";
 import { createPen } from "./pen";
 import { createPencil } from "./pencil";
+import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
-import { FREEHAND, type Toolbar } from "./toolbar";
+import { FREEHAND, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
 
 /** 手書きで描けるツール */
@@ -105,7 +107,6 @@ export function createPainter(
     for (let y = rect.top; y < rect.bottom; y++) {
       data.set(part.subarray((y - rect.top) * rowLength, (y - rect.top + 1) * rowLength), (y * width + rect.left) * 4);
     }
-    show(rect);
   };
 
   // 1 本の線の状態
@@ -128,13 +129,32 @@ export function createPainter(
     show(area);
   };
 
-  /** 前後の画素を、変えた範囲だけ記録する */
-  const record = (layer: Layer, rect: Rect, before: Uint8ClampedArray) => {
-    const after = cut(pixelsOf(layer), rect);
+  /** 前後の画素を、変えた範囲だけ記録する。複数のレイヤーを一度に戻せる。 */
+  const record = (rect: Rect, changes: readonly { data: Uint8ClampedArray; before: Uint8ClampedArray }[]) => {
+    const entries = changes.map(({ data, before }) => ({ data, before, after: cut(data, rect) }));
+    const restore = (state: "before" | "after") => {
+      for (const entry of entries) paste(entry.data, entry[state], rect);
+      show(rect);
+    };
     history.push({
-      undo: () => paste(pixelsOf(layer), before, rect),
-      redo: () => paste(pixelsOf(layer), after, rect),
+      undo: () => restore("before"),
+      redo: () => restore("after"),
     });
+  };
+
+  let selection: RectangleSelection | undefined;
+  const commitMerge = (rect: Rect) => {
+    const destination = toolbar.layers.current();
+    if (destination.alpha === 0) return;
+    const visible = toolbar.layers.list.filter((layer) => layer.alpha > 0);
+    if (visible.length < 2) return;
+    const layers: MergeLayer[] = visible.map((layer) => ({ data: pixelsOf(layer), opacity: layer.alpha / 100 }));
+    mergeRectangle(rect, width, layers, layers[visible.indexOf(destination)]!, (data) => cut(data, rect));
+    const changes = [];
+    for (const { data, before } of layers) if (before) changes.push({ data, before });
+    if (changes.length === 0) return;
+    show(rect);
+    record(rect, changes);
   };
 
   let textInput: TextInput | undefined;
@@ -152,9 +172,12 @@ export function createPainter(
     const before = cut(data, rect);
     if (!paintText(data, width, rgb(toolbar.color()), alpha, rect, mask)) return;
     show(rect);
-    record(layer, rect, before);
+    record(rect, [{ data, before }]);
   };
-  toolbar.onToolChange = () => textInput?.cancel();
+  toolbar.onToolChange = () => {
+    textInput?.cancel();
+    selection?.cancel();
+  };
 
   const position = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
@@ -176,6 +199,13 @@ export function createPainter(
       event.preventDefault();
       textInput ??= createTextInput(canvas, commitText);
       textInput.open(...position(event));
+      return;
+    }
+    if (tool.name === "結合") {
+      if (tool.draw === RECT || tool.draw === RECT_OUTLINE) {
+        selection ??= createRectangleSelection(canvas, position, commitMerge);
+        selection.start(event);
+      }
       return;
     }
     const createBrush = BRUSHES[tool.name];
@@ -203,7 +233,7 @@ export function createPainter(
       () => {
         canvas.removeEventListener("pointermove", move);
         brush.up();
-        if (rect.left < rect.right && rect.top < rect.bottom) record(layer, rect, cut(target.base, rect));
+        if (rect.left < rect.right && rect.top < rect.bottom) record(rect, [{ data, before: cut(target.base, rect) }]);
         stroke = null;
       },
       { once: true },

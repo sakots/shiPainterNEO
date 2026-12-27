@@ -29,7 +29,8 @@ export interface Tool {
 
 export const FREEHAND = 0;
 const CURVE = 1;
-const RECT = 4;
+export const RECT = 4;
+export const RECT_OUTLINE = 5;
 const FILL = 8;
 
 const TOOL_GROUPS: readonly (readonly Tool[])[] = [

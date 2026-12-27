@@ -15,6 +15,13 @@
   touch-action: none;
 }
 
+.neo-rectangle-selection {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #773333;
+  pointer-events: none;
+}
+
 #neo-text-input {
   position: absolute;
   box-sizing: border-box;

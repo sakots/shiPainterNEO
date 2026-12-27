@@ -79,8 +79,8 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 結合
-    for (let i = 0; i < 5; i++) document.getElementById("neo-tool1")!.click();
+    // コピ
+    document.getElementById("neo-tool2")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
