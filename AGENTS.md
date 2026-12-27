@@ -27,7 +27,8 @@ APIその他の仕様は[neo](https://github.com/funige/neo)最新版に従う�
 
 ## コミット
 
-- 変更や修正1つにつき1回コミットを行う。mainブランチで作業しないこと。
+- 原則として変更や修正1つにつき1回コミットする。ompでCodexを使う場合は、モデル別の指示 `.omp/model-instructions/codex-commits.md` に従って分ける。
+- mainブランチで作業しないこと。
 - コミットのフォーマットは、`<Type>: <Emoji> #<Issue Number> <Title>`。
 - `<Type>`のプレフィックスは以下である。
 
