@@ -1,4 +1,5 @@
 import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+import { createLayerRow } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
@@ -135,6 +136,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     ...rgbSliders.map((slider) => slider.element),
     alphaSlider.element,
     size.element,
+    createLayerRow(config),
   );
 
   const render = () => {

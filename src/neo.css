@@ -145,6 +145,25 @@
   cursor: pointer;
 }
 
+.neo-layer {
+  height: 13px;
+  margin: 1px;
+  padding-left: 3px;
+  border: 1px solid;
+  font-size: 10px;
+  line-height: 13px;
+  cursor: pointer;
+}
+
+.neo-layer.neo-hidden {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    #ff0000 50%,
+    transparent calc(50% + 1px)
+  );
+}
+
 .neo-list {
   position: absolute;
   left: 0;
