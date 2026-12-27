@@ -164,6 +164,67 @@
   );
 }
 
+.neo-window-close {
+  float: right;
+  width: 10px;
+  text-align: center;
+  cursor: pointer;
+}
+
+#neo-layer-window {
+  left: 8px;
+  right: auto;
+  width: 186px;
+  padding-bottom: 2px;
+}
+
+.neo-layer-item {
+  display: flex;
+  height: 20px;
+  margin: 2px 2px 0;
+  border: 1px solid;
+  font-size: 11px;
+  line-height: 20px;
+}
+
+.neo-layer-item.neo-selected {
+  border-color: #ee3333 !important;
+}
+
+.neo-layer-name {
+  width: 56px;
+  padding-left: 2px;
+  border-right: 1px solid;
+  border-right-color: inherit;
+  cursor: pointer;
+}
+
+.neo-layer-alpha {
+  flex: 1;
+  padding-left: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.neo-layer-visible {
+  width: 18px;
+  border-left: 1px solid;
+  border-left-color: inherit;
+  background: radial-gradient(circle, transparent 7px, currentColor 7px, currentColor 8px, transparent 8px);
+  cursor: pointer;
+}
+
+.neo-layer-item.neo-hidden .neo-layer-name,
+.neo-layer-item.neo-hidden .neo-layer-visible {
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    currentColor 50%,
+    transparent calc(50% + 0.5px)
+  );
+}
+
 .neo-list {
   position: absolute;
   left: 0;

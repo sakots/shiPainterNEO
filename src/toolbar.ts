@@ -1,8 +1,9 @@
 import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
-import { createLayerRow } from "./layer";
+import { createLayers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
+import { createWindow } from "./window";
 
 /** ボタンの中身をラベルと画像（あれば）にする */
 const setContent = (button: HTMLElement, label: string, icon: string | undefined) => {
@@ -73,16 +74,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const frameColor = config["tool_color_frame"] ?? "#000000";
   const button2Color = config["tool_color_button2"] ?? "#f8daaa";
 
-  const toolbar = document.createElement("div");
-  toolbar.id = "neo-toolbar";
-  toolbar.className = "neo-window";
-
-  const title = document.createElement("div");
-  title.className = "neo-window-title";
-  title.textContent = "ツールバー";
-  title.style.backgroundColor = config["window_color_bar"] ?? "#6666ff";
-  title.style.color = config["window_color_bar_text"] ?? "#ffffff";
-  toolbar.append(title);
+  const toolbar = createWindow("neo-toolbar", "ツールバー", config);
 
   const createButton = (backgroundColor: string, id?: string): HTMLElement => {
     const button = document.createElement("div");
@@ -136,7 +128,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     ...rgbSliders.map((slider) => slider.element),
     alphaSlider.element,
     size.element,
-    createLayerRow(config),
+    createLayers(config, container),
   );
 
   const render = () => {
@@ -204,19 +196,6 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     openList(event, maskButton, MASK_MODES, [], (index) => {
       mask = index;
     });
-  });
-
-  title.addEventListener("pointerdown", (down) => {
-    title.setPointerCapture(down.pointerId);
-    const offsetX = down.clientX - toolbar.offsetLeft;
-    const offsetY = down.clientY - toolbar.offsetTop;
-    const move = (event: PointerEvent) => {
-      toolbar.style.left = `${event.clientX - offsetX}px`;
-      toolbar.style.top = `${event.clientY - offsetY}px`;
-      toolbar.style.right = "auto";
-    };
-    title.addEventListener("pointermove", move);
-    title.addEventListener("pointerup", () => title.removeEventListener("pointermove", move), { once: true });
   });
 
   render();
