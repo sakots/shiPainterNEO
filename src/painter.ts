@@ -2,6 +2,7 @@ import { createAirbrush } from "./airbrush";
 import { emptyRect, expandRect, TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
 import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
+import { createBezierTool, type BezierTool } from "./bezier";
 import { createCurve } from "./curve";
 import { createLine, createLinePreview, type LinePreview } from "./line";
 import { createBurn, createDodge } from "./dodge";
@@ -16,7 +17,7 @@ import { createPencil } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import { createSoftEraser } from "./soft-eraser";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
-import { CURVE, FREEHAND, LINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
+import { BEZIER, CURVE, FREEHAND, LINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
 
 /** 手書きで描けるツール */
@@ -128,15 +129,16 @@ export function createPainter(
   } | null = null;
   let linePreview: LinePreview | undefined;
 
-  /** ツールの描き方を呼び、変えた範囲を表示し直す */
-  const draw = (paint: (area: Rect) => void) => {
-    if (!stroke) return;
+  /** ツールの描き方を呼び、変えた範囲を `rect` に加えて表示し直す */
+  const paintInto = (rect: Rect, paint: (area: Rect) => void) => {
     const area = emptyRect();
     paint(area);
     if (area.left >= area.right) return;
-    const { rect } = stroke;
     expandRect(rect, Math.max(0, area.left), Math.max(0, area.top), Math.min(width, area.right), Math.min(height, area.bottom));
     show(area);
+  };
+  const draw = (paint: (area: Rect) => void) => {
+    if (stroke) paintInto(stroke.rect, paint);
   };
 
   /** 前後の画素を記録し、複数のレイヤーや範囲を一度に戻す。 */
@@ -325,6 +327,7 @@ export function createPainter(
     textInput?.cancel();
     selection?.cancel();
     copyTool?.cancel();
+    bezierTool?.cancel();
   };
 
   const position = (event: PointerEvent) => {
@@ -341,11 +344,49 @@ export function createPainter(
     stroke.y = y;
     stroke.onMove?.(x, y);
   };
+  /** 選択中のレイヤーに、現在の色と `alpha`・`size` で描く準備 */
+  const strokeTarget = (alpha: number, size: number): StrokeTarget => {
+    const data = pixelsOf(toolbar.layers.current());
+    return { data, base: data.slice(), width, height, color: rgb(toolbar.color()), alpha, size };
+  };
+
+  let bezierTool: BezierTool | undefined;
+  /** Bz曲の折れ線を、手書と同じブラシで 1 回の操作として描く */
+  const commitBezier = (vertices: readonly (readonly [number, number])[]) => {
+    const { name, alpha, size } = toolbar.tool();
+    const createBrush = BRUSHES[name];
+    if (!createBrush) return;
+    const target = strokeTarget(alpha, size);
+    const brush = createBrush(target);
+    const rect = emptyRect();
+    paintInto(rect, (area) => {
+      let [x0, y0] = vertices[0]!;
+      brush.down(x0, y0, area);
+      for (const [x, y] of vertices.slice(1)) {
+        if (x === x0 && y === y0) continue;
+        brush.move(x0, y0, x, y, area);
+        x0 = x;
+        y0 = y;
+      }
+      brush.up(area);
+    });
+    if (rect.left < rect.right && rect.top < rect.bottom) record(rect, [{ data: target.data, before: cut(target.base, rect) }]);
+  };
+
   canvas.addEventListener("contextmenu", (event) => {
     if (toolbar.tool().name === "コピ") event.preventDefault();
   });
   canvas.addEventListener("pointerdown", (event) => {
     const tool = toolbar.tool();
+    if (BRUSHES[tool.name] && tool.draw === BEZIER) {
+      bezierTool ??= createBezierTool(
+        canvas, position, (linePreview ??= createLinePreview(canvas)), () => rgb(toolbar.color()), commitBezier,
+      );
+      bezierTool.down(event);
+      return;
+    }
+    // 別の描き方に移ったら、途中の Bz曲を捨てる
+    bezierTool?.cancel();
     if (tool.name === "全消") {
       if (event.button === 0 && window.confirm("非表示のレイヤーも含めて、絵をすべて消しますか？")) commitClear();
       return;
@@ -378,17 +419,8 @@ export function createPainter(
     const createBrush = BRUSHES[tool.name];
     if (!createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
     canvas.setPointerCapture(event.pointerId);
-    const layer = toolbar.layers.current();
-    const data = pixelsOf(layer);
-    const target: StrokeTarget = {
-      data,
-      base: data.slice(),
-      width,
-      height,
-      color: rgb(toolbar.color()),
-      alpha: tool.alpha,
-      size: tool.size,
-    };
+    const target = strokeTarget(tool.alpha, tool.size);
+    const { data } = target;
     const [x, y] = position(event);
     const rect = emptyRect();
     const base = createBrush(target);
@@ -396,7 +428,7 @@ export function createPainter(
     stroke = { brush, x, y, rect };
     if (tool.draw === LINE) {
       const preview = (linePreview ??= createLinePreview(canvas));
-      stroke.onMove = (x1, y1) => preview.show(x, y, x1, y1, target.color);
+      stroke.onMove = (x1, y1) => preview.show([[x, y, x1, y1]], target.color);
     }
     draw((area) => brush.down(x, y, area));
     canvas.addEventListener("pointermove", move);
