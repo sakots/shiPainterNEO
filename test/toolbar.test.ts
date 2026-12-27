@@ -1,0 +1,181 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Neo } from "../src/neo";
+
+const boot = (params: Record<string, string> = {}) => {
+  Neo.params = { paintbbs: params };
+  document.body.innerHTML = '<div class="neo-applet-paintbbs"></div>';
+  Neo.init();
+  Neo.start();
+};
+
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  boot();
+});
+
+const byId = (id: string) => document.getElementById(id) as HTMLElement;
+const tool = (group: number) => byId(`neo-tool${group}`);
+const draw = () => byId("neo-draw");
+const mask = () => byId("neo-mask");
+const toolLabels = () => [0, 1, 2, 3].map((group) => tool(group).textContent);
+const selectedTools = () => [0, 1, 2, 3].filter((group) => tool(group).classList.contains("neo-selected"));
+const list = () => document.querySelector<HTMLElement>(".neo-list");
+
+const pointer = (target: EventTarget, type: string, x = 0, y = 0) =>
+  target.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1 }));
+
+/** ボタンを押して一覧を開き、`label` の項目（null なら一覧の外）で離す */
+const choose = (button: HTMLElement, label: string | null) => {
+  pointer(button, "pointerdown");
+  const item = [...(list()?.children ?? [])].find((child) => child.textContent === label);
+  pointer(item ?? document.body, "pointerup");
+};
+
+describe("ツールバーの表示", () => {
+  it("起動直後は鉛筆・手書・通常で、鉛筆が選択状態", () => {
+    expect(byId("neo-toolbar").querySelector(".neo-window-title")?.textContent).toBe("ツールバー");
+    expect(toolLabels()).toEqual(["鉛筆", "覆焼", "コピ", "消し"]);
+    expect(draw().textContent).toBe("手書");
+    expect(mask().textContent).toBe("通常");
+    expect(selectedTools()).toEqual([0]);
+  });
+});
+
+describe("ツールの系統と切り替え", () => {
+  it.each([
+    [0, ["鉛筆", "水彩", "ｴｱﾌﾞﾗｼ", "ペン", "Ein", "ﾓｻﾞｲｸ"]],
+    [1, ["覆焼", "焼込", "暈し", "ABC", "結合"]],
+    [2, ["コピ", "左右", "上下", "傾け"]],
+    [3, ["消し", "薄消", "四角消", "全消"]],
+  ])("系統 %i は順に切り替わり、最後から先頭に戻る", (group, names) => {
+    if (group !== 0) tool(group).click();
+    const seen = [tool(group).textContent];
+    for (let i = 0; i < names.length; i++) {
+      tool(group).click();
+      seen.push(tool(group).textContent);
+    }
+    expect(seen).toEqual([...names, names[0]]);
+    expect(selectedTools()).toEqual([group]);
+  });
+
+  it("未選択のボタンを押すと表示はそのままで選択状態だけ移る", () => {
+    tool(1).click();
+    expect(tool(1).textContent).toBe("覆焼");
+    expect(selectedTools()).toEqual([1]);
+  });
+
+  it("他の系統から戻ると前の表示のまま選択される", () => {
+    tool(0).click();
+    tool(1).click();
+    tool(0).click();
+    expect(tool(0).textContent).toBe("水彩");
+    expect(selectedTools()).toEqual([0]);
+  });
+});
+
+describe("描画方法", () => {
+  it("ツールごとの初期値を表示する", () => {
+    const seen: (string | null)[] = [];
+    for (const group of [0, 1, 2, 3]) {
+      if (group !== 0) tool(group).click();
+      const count = [6, 5, 4, 4][group] ?? 0;
+      for (let i = 0; i < count; i++) {
+        seen.push(draw().textContent);
+        tool(group).click();
+      }
+    }
+    expect(seen).toEqual([
+      ...["手書", "手書", "手書", "曲線", "手書", "手書"],
+      ...["手書", "手書", "手書", "塗潰", "四角"],
+      ...["", "四角", "四角", "四角"],
+      ...["手書", "手書", "四角", ""],
+    ]);
+  });
+
+  it("一覧から選び、ツールごとに記憶する", () => {
+    choose(draw(), "直線");
+    expect(list()).toBeNull();
+    expect(draw().textContent).toBe("直線");
+    tool(0).click();
+    expect(draw().textContent).toBe("手書");
+    for (let i = 0; i < 5; i++) tool(0).click();
+    expect(tool(0).textContent).toBe("鉛筆");
+    expect(draw().textContent).toBe("直線");
+  });
+
+  it("一覧には 9 種類が並ぶ", () => {
+    pointer(draw(), "pointerdown");
+    expect([...(list()?.children ?? [])].map((item) => item.textContent)).toEqual([
+      "手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕", "塗潰",
+    ]);
+  });
+
+  it("一覧の外で離すと変わらない", () => {
+    choose(draw(), null);
+    expect(list()).toBeNull();
+    expect(draw().textContent).toBe("手書");
+  });
+
+  it("描画方法なしのツールでは一覧を開かない", () => {
+    tool(2).click();
+    pointer(draw(), "pointerdown");
+    expect(list()).toBeNull();
+  });
+});
+
+describe("マスク", () => {
+  it("一覧から選び、ツールを変えても変わらない", () => {
+    pointer(mask(), "pointerdown");
+    expect([...(list()?.children ?? [])].map((item) => item.textContent)).toEqual(["通常", "ﾏｽｸ", "逆ﾏｽｸ"]);
+    pointer(document.body, "pointerup");
+    choose(mask(), "ﾏｽｸ");
+    tool(1).click();
+    expect(mask().textContent).toBe("ﾏｽｸ");
+  });
+});
+
+describe("ウインドウの移動", () => {
+  it("タイトルをドラッグした量だけ移動する", () => {
+    const toolbar = byId("neo-toolbar");
+    const title = toolbar.querySelector(".neo-window-title") as HTMLElement;
+    const left = toolbar.offsetLeft;
+    const top = toolbar.offsetTop;
+    pointer(title, "pointerdown", 100, 100);
+    pointer(title, "pointermove", 130, 120);
+    pointer(title, "pointerup", 130, 120);
+    expect(toolbar.style.left).toBe(`${left + 30}px`);
+    expect(toolbar.style.top).toBe(`${top + 20}px`);
+    pointer(title, "pointermove", 200, 200);
+    expect(toolbar.style.left).toBe(`${left + 30}px`);
+  });
+});
+
+describe("ツールバーの配色", () => {
+  it("既定の配色", () => {
+    expect(tool(0).style.backgroundColor).toBe("#e8dfae");
+    expect(draw().style.backgroundColor).toBe("#f8daaa");
+    expect(mask().style.color).toBe("#773333");
+    expect(tool(3).style.borderColor).toBe("#000000");
+    const title = byId("neo-toolbar").querySelector(".neo-window-title") as HTMLElement;
+    expect(title.style.backgroundColor).toBe("#6666ff");
+    expect(title.style.color).toBe("#ffffff");
+  });
+
+  it("パラメータで配色を変える", () => {
+    boot({
+      tool_color_button: "#123456",
+      tool_color_button2: "#234567",
+      tool_color_text: "#345678",
+      tool_color_frame: "#456789",
+      window_color_bar: "#56789a",
+      window_color_bar_text: "#6789ab",
+    });
+    expect(tool(0).style.backgroundColor).toBe("#123456");
+    expect(mask().style.backgroundColor).toBe("#234567");
+    expect(tool(1).style.color).toBe("#345678");
+    expect(draw().style.borderColor).toBe("#456789");
+    const title = byId("neo-toolbar").querySelector(".neo-window-title") as HTMLElement;
+    expect(title.style.backgroundColor).toBe("#56789a");
+    expect(title.style.color).toBe("#6789ab");
+  });
+});
