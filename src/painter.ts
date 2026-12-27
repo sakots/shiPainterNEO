@@ -14,6 +14,7 @@ import { createEraser, eraseSpans } from "./eraser";
 import { findFloodRegion } from "./flood-fill";
 import type { History } from "./history";
 import { MAX_LAYER_ALPHA, type Layer } from "./layer";
+import type { BlendMode } from "./layer-property";
 import { mergeRectangle, type MergeLayer } from "./merge";
 import { createMosaic } from "./mosaic";
 import { createPen } from "./pen";
@@ -40,6 +41,15 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
 };
 
 const rgb = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+
+/**
+ * 今の色 `c` に、合成方法 `mode` で画素の色 `p` を重み `k`（画素とレイヤーの不透明度の積）だけ重ねたときの変化量。
+ * 目標の色はノーマルで p、乗算で c × p ÷ 255（丸めない）、反転で 255 − p。整数のまま 255 倍して計算する。
+ */
+const blendStep = (mode: BlendMode, c: number, p: number, k: number) => {
+  const diff = mode === "multiply" ? c * (p - 255) : ((mode === "reverse" ? 255 - p : p) - c) * 255;
+  return Math.trunc((diff * k) / 16581375);
+};
 
 /** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。 */
 export function createPainter(
@@ -84,11 +94,11 @@ export function createPainter(
           const data = pixelsOf(layer);
           const a = data[index + 3]!;
           if (a === 0) continue;
-          // Java 版と同じく、(色の差) × 画素の不透明度 × レイヤーの不透明度 ÷ 65025 を 0 に近い側へ切り捨てる
+          // Java 版と同じく、(目標の色 − 今の色) × 画素の不透明度 × レイヤーの不透明度 ÷ 65025 を 0 に近い側へ切り捨てる
           const k = a * layer.alpha;
-          r += Math.trunc(((data[index]! - r) * k) / 65025);
-          g += Math.trunc(((data[index + 1]! - g) * k) / 65025);
-          b += Math.trunc(((data[index + 2]! - b) * k) / 65025);
+          r += blendStep(layer.mode, r, data[index]!, k);
+          g += blendStep(layer.mode, g, data[index + 1]!, k);
+          b += blendStep(layer.mode, b, data[index + 2]!, k);
         }
         out[index] = r;
         out[index + 1] = g;

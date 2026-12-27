@@ -156,6 +156,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
           layer.name = name;
           layer.mode = mode;
           render();
+          result.onChange();
         });
       },
     ],
