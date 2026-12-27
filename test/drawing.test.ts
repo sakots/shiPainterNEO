@@ -177,6 +177,52 @@ describe("四角で塗る", () => {
   });
 });
 
+describe("線四で枠を描く", () => {
+  /** サイズを n 増やす（下向きの矢印） */
+  const grow = (n: number) => {
+    for (let i = 0; i < n; i++) document.querySelector<HTMLElement>(".neo-size-down")!.click();
+  };
+
+  it("内側にサイズ + 1 ドットの枠を描き、角を重ねず、内側は残す", () => {
+    chooseDraw("線四");
+    setAlpha(125);
+    grow(3);
+    stroke([70, 120], [20, 80]);
+    expect([19, 20, 23, 24, 65, 66, 69, 70].map((x) => pixel(x, 100)[0])).toEqual([255, 130, 130, 255, 255, 130, 130, 255]);
+    expect([79, 80, 83, 84, 115, 116, 119, 120].map((y) => pixel(45, y)[0])).toEqual([255, 130, 130, 255, 255, 130, 130, 255]);
+    expect(pixel(20, 80)).toEqual(gray(130));
+    expect(pixel(69, 119)).toEqual(gray(130));
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    expect(pixel(20, 80)).toEqual(gray(255));
+  });
+
+  it("細い範囲は 1 列を描き、高さ 0 では描かない", () => {
+    chooseDraw("線四");
+    stroke([150, 20], [151, 50]);
+    expect(pixel(150, 20)).toEqual(gray(0));
+    expect(pixel(150, 49)).toEqual(gray(0));
+    expect(pixel(151, 30)).toEqual(gray(255));
+    stroke([170, 60], [200, 60]);
+    expect(pixel(180, 60)).toEqual(gray(255));
+  });
+
+  it("消しの線四は枠を消し、水彩の線四は描かない", () => {
+    for (let y = 40; y < 80; y++) stroke([10, y], [200, y]);
+    document.getElementById("neo-tool3")!.click();
+    chooseDraw("線四");
+    // 消しの既定サイズ 13 → 14 ドットの枠
+    stroke([20, 40], [70, 79]);
+    expect(pixel(20, 60)).toEqual(gray(255));
+    expect(pixel(33, 60)).toEqual(gray(255));
+    expect(pixel(34, 60)).toEqual(gray(0));
+    document.getElementById("neo-tool0")!.click();
+    document.getElementById("neo-tool0")!.click();
+    chooseDraw("線四");
+    stroke([100, 100], [150, 150]);
+    expect(pixel(100, 120)).toEqual(gray(255));
+  });
+});
+
 describe("Bz曲で描く", () => {
   /** ボタンを押さずに動かしてから、その位置でクリックする */
   const click = (x: number, y: number) => {

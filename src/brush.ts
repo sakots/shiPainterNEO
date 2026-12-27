@@ -1,3 +1,25 @@
+/**
+ * 範囲の画素を行ごとの区間 [start, end)（画素の位置 y × 幅 + x）で渡す。
+ * border が 0 なら範囲全体、正なら外周から内側へ border ドットの枠だけ（枠が覆えば全体）。
+ */
+export function forEachRectangleSpan(
+  rect: Rect, width: number, border: number, visit: (start: number, end: number) => void,
+): void {
+  const { left, top, right, bottom } = rect;
+  const innerLeft = left + border;
+  const innerRight = right - border;
+  const innerTop = top + border;
+  const innerBottom = bottom - border;
+  const hasInterior = border > 0 && innerLeft < innerRight && innerTop < innerBottom;
+  for (let y = top; y < bottom; y++) {
+    const row = y * width;
+    if (hasInterior && y >= innerTop && y < innerBottom) {
+      visit(row + left, row + innerLeft);
+      visit(row + innerRight, row + right);
+    } else visit(row + left, row + right);
+  }
+}
+
 /** Uint32Array で扱う透明な白の画素。 */
 export const TRANSPARENT_PIXEL = 0x00ffffff;
 
