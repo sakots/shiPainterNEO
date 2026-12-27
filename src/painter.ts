@@ -319,6 +319,24 @@ export function createPainter(
     history.push({ undo: () => restore("before"), redo: () => restore("after") });
   };
   toolbar.layers.onMergeVisible = commitMergeVisible;
+  // レイヤーの一覧のプレビュー。白地の上に、各点に近い画素を重ねる
+  toolbar.layers.drawPreview = (layer, target) => {
+    const data = pixelsOf(layer);
+    const image = new ImageData(target.width, target.height);
+    const out = image.data;
+    for (let y = 0; y < target.height; y++) {
+      const sy = Math.floor(((y + 0.5) * height) / target.height);
+      for (let x = 0; x < target.width; x++) {
+        const sx = Math.floor(((x + 0.5) * width) / target.width);
+        const i = (sy * width + sx) * 4;
+        const o = (y * target.width + x) * 4;
+        const a = data[i + 3]!;
+        for (let k = 0; k < 3; k++) out[o + k] = 255 + Math.trunc(((data[i + k]! - 255) * a) / 255);
+        out[o + 3] = 255;
+      }
+    }
+    target.getContext("2d")?.putImageData(image, 0, 0);
+  };
 
   const commitFlip = (rect: Rect, vertical: boolean) => {
     const data = pixelsOf(toolbar.layers.current());

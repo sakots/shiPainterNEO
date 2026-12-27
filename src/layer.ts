@@ -24,7 +24,12 @@ export interface Layers {
   onMergeVisible: () => void;
   /** レイヤーの不透明度・合成方法を外から変えた後に、一覧の表示を合わせる */
   refresh(): void;
+  /** `layer` の絵を縮小して `canvas` に描く */
+  drawPreview: (layer: Layer, canvas: HTMLCanvasElement) => void;
 }
+
+/** プレビューの大きさ（ドット） */
+const PREVIEW_SIZE = 56;
 
 /**
  * レイヤーの状態を持ち、ツールバーに置くレイヤーの行を返す。
@@ -42,6 +47,13 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   let win: HTMLElement | null = null;
   let list: HTMLElement | null = null;
   let items: { item: HTMLElement; name: HTMLElement; bar: HTMLElement }[] = [];
+  // 名前にポインタを乗せたときのプレビュー
+  let usePreview = true;
+  const preview = document.createElement("canvas");
+  preview.className = "neo-layer-preview";
+  preview.width = PREVIEW_SIZE;
+  preview.height = PREVIEW_SIZE;
+  preview.hidden = true;
 
   const setAlpha = (layer: Layer, alpha: number) => {
     layer.alpha = alpha;
@@ -96,8 +108,17 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     item.append(name, bar, visible);
 
     name.addEventListener("click", () => {
+      preview.hidden = true;
       current = layers.indexOf(layer);
       render();
+    });
+    name.addEventListener("pointerenter", () => {
+      if (!usePreview) return;
+      result.drawPreview(layer, preview);
+      preview.hidden = false;
+    });
+    name.addEventListener("pointerleave", () => {
+      preview.hidden = true;
     });
     visible.addEventListener("click", () => toggleVisible(layer));
     const fromPosition = (event: PointerEvent) => {
@@ -185,17 +206,32 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
         menu.remove();
         document.removeEventListener("pointerdown", close);
       };
-      for (const [label, action] of MENU) {
+      const addItem = (content: (item: HTMLElement) => void, action: () => void) => {
         const item = document.createElement("div");
         item.className = "neo-menu-item";
-        item.textContent = label;
+        content(item);
         item.addEventListener("click", () => {
           menu.remove();
           document.removeEventListener("pointerdown", close);
           action();
         });
         menu.append(item);
-      }
+      };
+      for (const [label, action] of MENU) addItem((item) => (item.textContent = label), action);
+      const separator = document.createElement("div");
+      separator.className = "neo-menu-separator";
+      menu.append(separator);
+      addItem(
+        (item) => {
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.checked = usePreview;
+          item.append(check, "プレビュー表示");
+        },
+        () => {
+          usePreview = !usePreview;
+        },
+      );
       layerWindow.append(menu);
       document.addEventListener("pointerdown", close);
     });
@@ -210,7 +246,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     layerWindow.style.color = config["window_color_text"] ?? "#505078";
     layerWindow.style.borderColor = frameColor;
     list = document.createElement("div");
-    layerWindow.append(createMenuButton(layerWindow), list);
+    layerWindow.append(createMenuButton(layerWindow), list, preview);
     container.append(layerWindow);
     rebuild();
     return layerWindow;
@@ -237,6 +273,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     onChange: () => {},
     onMergeVisible: () => {},
     refresh: () => render(),
+    drawPreview: () => {},
   };
   render();
   return result;

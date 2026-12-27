@@ -256,6 +256,27 @@
   cursor: pointer;
 }
 
+.neo-menu-item > input {
+  margin: 0 4px 0 0;
+  vertical-align: middle;
+}
+
+.neo-menu-separator {
+  height: 1px;
+  margin: 2px 0;
+  background-color: #aaaaaa;
+}
+
+/* Java 版と同じく、名前の右・メニューボタンの高さに出す */
+.neo-layer-preview {
+  position: absolute;
+  top: 14px;
+  left: 60px;
+  z-index: 1;
+  border: 1px solid #000000;
+  pointer-events: none;
+}
+
 .neo-menu-item:hover {
   background-color: #0099ff;
   color: #ffffff;
