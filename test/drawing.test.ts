@@ -89,8 +89,9 @@ describe("鉛筆の手書きで描く", () => {
     expect(pixel(299, 100)).toEqual(gray(0));
   });
 
-  it("手書・曲線・直線・Bz曲以外の描画方法では描かない", () => {
-    chooseDraw("塗潰");
+  it("図形を描かないツールでは、手書以外の描画方法で描かない", () => {
+    document.getElementById("neo-tool0")!.click();
+    chooseDraw("四角");
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -290,6 +291,96 @@ describe("線楕円で輪郭を描く", () => {
     stroke([20, 50], [61, 91]);
     expect(pixel(40, 50)).toEqual(gray(255));
     expect(pixel(40, 70)).toEqual(gray(0));
+  });
+});
+
+describe("塗潰しで塗る", () => {
+  const red = () => document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+  const redo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
+
+  it("枠の内側だけを塗り、斜めの線は越えず、1 回で取り消せる", () => {
+    chooseDraw("線四");
+    stroke([20, 20], [80, 60]);
+    stroke([100, 20], [160, 80]);
+    chooseDraw("手書");
+    stroke([100, 20], [160, 80]);
+    chooseDraw("塗潰し");
+    red();
+    stroke([50, 40]);
+    stroke([105, 75]);
+    expect(pixel(50, 40)).toEqual([250, 150, 150]);
+    expect(pixel(21, 21)).toEqual([250, 150, 150]);
+    expect(pixel(20, 20)).toEqual(gray(0));
+    expect(pixel(10, 10)).toEqual(gray(255));
+    expect(pixel(105, 75)).toEqual([250, 150, 150]);
+    expect(pixel(150, 30)).toEqual(gray(255));
+    undo();
+    expect(pixel(105, 75)).toEqual(gray(255));
+    expect(pixel(50, 40)).toEqual([250, 150, 150]);
+    redo();
+    expect(pixel(105, 75)).toEqual([250, 150, 150]);
+  });
+
+  it("鉛筆と同じ重ね方で塗り、RGBA が同じ所だけに広がる", () => {
+    chooseDraw("四角");
+    setAlpha(125);
+    stroke([20, 100], [60, 140]);
+    setAlpha(200);
+    stroke([60, 100], [100, 140]);
+    chooseDraw("塗潰し");
+    red();
+    setAlpha(125);
+    stroke([30, 120]);
+    expect(pixel(30, 120)).toEqual([189, 140, 140]);
+    expect(pixel(80, 120)).toEqual(pixel(80, 130));
+    expect(pixel(80, 120)).not.toEqual([189, 140, 140]);
+    // 何も描いていない所は、同じ色・A の鉛筆で描いた点と同じ色になる
+    chooseDraw("手書");
+    stroke([250, 250]);
+    const dot = pixel(250, 250);
+    chooseDraw("塗潰し");
+    stroke([200, 200]);
+    expect(dot).not.toEqual(gray(255));
+    expect(pixel(200, 200)).toEqual(dot);
+    expect(pixel(250, 250)).toEqual(dot);
+    expect(pixel(30, 120)).toEqual([189, 140, 140]);
+  });
+
+  it("範囲は選択中のレイヤーだけで決める", () => {
+    chooseDraw("線四");
+    stroke([20, 20], [80, 60]);
+    row().click();
+    row().click();
+    chooseDraw("塗潰し");
+    red();
+    stroke([50, 40]);
+    expect(pixel(50, 40)).toEqual([250, 150, 150]);
+    expect(pixel(20, 20)).toEqual([250, 150, 150]);
+    expect(pixel(200, 200)).toEqual([250, 150, 150]);
+  });
+
+  it("変わらない塗潰しと、鉛筆・エアブラシ以外の塗潰しは、絵も履歴も変えない", () => {
+    stroke([20, 20], [30, 20]);
+    chooseDraw("塗潰し");
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(2)")!.click();
+    // 2 回目は不透明な白の上を同じ白で塗るので変わらない
+    stroke([200, 200]);
+    stroke([200, 200]);
+    undo();
+    expect(pixel(25, 20)).toEqual(gray(0));
+    undo();
+    expect(pixel(25, 20)).toEqual(gray(255));
+    redo();
+    redo();
+    // 消し・水彩・ペン
+    for (const [group, clicks] of [[3, 1], [0, 2], [0, 2]] as const) {
+      for (let i = 0; i < clicks; i++) document.getElementById(`neo-tool${group}`)!.click();
+      chooseDraw("塗潰し");
+      document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(1)")!.click();
+      stroke([150, 150]);
+      expect(pixel(150, 150)).toEqual(gray(255));
+    }
   });
 });
 
