@@ -3,6 +3,7 @@
     "target": "es2020",
     "module": "preserve",
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "lib": ["es2020", "dom"],
     "types": [],
     "strict": true,

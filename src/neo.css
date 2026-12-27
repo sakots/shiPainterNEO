@@ -1,0 +1,14 @@
+.NEO {
+  margin: auto;
+}
+
+#neo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#neo-canvas {
+  display: block;
+}

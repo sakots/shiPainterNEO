@@ -1,0 +1,54 @@
+import { version } from "../package.json";
+import { readParams, type BootParams } from "./config";
+import { createContainer } from "./container";
+
+export interface NeoApi {
+  version: string;
+  /** 起動パラメータ（値はすべて文字列） */
+  config: Record<string, string>;
+  /** ページから設定する起動パラメータ。`param` はその別名。 */
+  params: BootParams | undefined;
+  param: BootParams | undefined;
+  /** `init()` が見つけた起動対象 */
+  applet: HTMLElement | null;
+  init(): boolean;
+  start(): void;
+}
+
+declare global {
+  interface Window {
+    Neo: NeoApi;
+    paintBBSCallback?: (value: string) => unknown;
+  }
+  interface Document {
+    neo: NeoApi;
+    paintbbs?: NeoApi;
+  }
+}
+
+const APPLET_SELECTOR =
+  'applet[name="paintbbs"], applet-dummy[name="paintbbs"], .neo-applet-paintbbs';
+
+export const Neo: NeoApi = {
+  version,
+  config: {},
+  params: undefined,
+  param: undefined,
+  applet: null,
+
+  init() {
+    const applet = document.querySelector<HTMLElement>(APPLET_SELECTOR);
+    if (!applet) return false;
+    Neo.applet = applet;
+    Neo.config = readParams(applet, Neo.params ?? Neo.param);
+    return true;
+  },
+
+  start() {
+    if (!Neo.applet) return;
+    createContainer(Neo.applet, Neo.config);
+    Neo.applet = null;
+    document.paintbbs = Neo;
+    window.paintBBSCallback?.("start");
+  },
+};
