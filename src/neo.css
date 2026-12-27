@@ -81,6 +81,36 @@
   border-color: #ff0000 !important;
 }
 
+.neo-slider {
+  display: flex;
+  height: 13px;
+  margin: 1px;
+  border: 1px solid;
+  touch-action: none;
+}
+
+.neo-slider-down,
+.neo-slider-up {
+  width: 4px;
+  cursor: pointer;
+}
+
+.neo-slider-down {
+  border-right: 1px solid;
+}
+
+.neo-slider-up {
+  border-left: 1px solid;
+}
+
+.neo-slider-bar {
+  flex: 1;
+  padding-left: 3px;
+  font-size: 10px;
+  line-height: 13px;
+  cursor: pointer;
+}
+
 .neo-list {
   position: absolute;
   left: 0;
