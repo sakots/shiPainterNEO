@@ -79,10 +79,11 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 暈し
-    document.getElementById("neo-tool1")!.click();
-    document.getElementById("neo-tool1")!.click();
-    document.getElementById("neo-tool1")!.click();
+    // ABC（描画方法を手書にする）
+    for (let i = 0; i < 4; i++) document.getElementById("neo-tool1")!.click();
+    pointer(document.getElementById("neo-draw")!, "pointerdown", 0, 0);
+    const item = [...document.querySelector<HTMLElement>(".neo-list")!.children].find((child) => child.textContent === "手書");
+    pointer(item!, "pointerup", 0, 0);
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });

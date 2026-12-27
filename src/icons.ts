@@ -23,7 +23,7 @@ export const TOOL_ICONS: Record<string, string> = {
     .map(([c, x, y]) => `<rect x="${x}" y="${y}" width="6" height="5" fill="${c}"/>`).join(""),
   覆焼: screen(path("M19 4 L19 10 M16 7 L22 7", K, 2)),
   焼込: screen(path("M16 7 L22 7", K, 2.5)),
-  暈し: `<rect x="9.5" y="1.5" width="19" height="11" rx="3" fill="#000000" stroke="#8888ff" stroke-width="2"/>` +
+  ぼかし: `<rect x="9.5" y="1.5" width="19" height="11" rx="3" fill="#000000" stroke="#8888ff" stroke-width="2"/>` +
     path("M19 4 Q16 8 19 10 Q22 8 19 4 Z", "#33cc33", 1, "#33cc33"),
   ABC: screen(path("M15 4 L23 4 M19 4 L19 10", K, 2)),
   結合: rect(10.5, 2.5, 14, 5, "#8888ff") + rect(14.5, 6.5, 14, 5, "#4488cc"),
