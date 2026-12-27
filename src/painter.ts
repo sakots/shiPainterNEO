@@ -12,6 +12,7 @@ import { createMosaic } from "./mosaic";
 import { createPen } from "./pen";
 import { createPencil } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
+import { createSoftEraser } from "./soft-eraser";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
 import { FREEHAND, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
@@ -28,6 +29,7 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   焼込: createBurn,
   ぼかし: createBlur,
   消し: createEraser,
+  薄消: createSoftEraser,
 };
 
 const rgb = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
