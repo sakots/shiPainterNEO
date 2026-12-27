@@ -1,3 +1,11 @@
+import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+
+/** ボタンの中身をラベルと画像（あれば）にする */
+const setContent = (button: HTMLElement, label: string, icon: string | undefined) => {
+  button.textContent = label;
+  if (icon) button.append(createIcon(icon));
+};
+
 const DRAW_METHODS = ["手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕", "塗潰"];
 const MASK_MODES = ["通常", "ﾏｽｸ", "逆ﾏｽｸ"];
 
@@ -84,11 +92,12 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
 
   const render = () => {
     toolButtons.forEach((button, group) => {
-      button.textContent = groups[group]![shown[group]!]!.name;
+      const name = groups[group]![shown[group]!]!.name;
+      setContent(button, name, TOOL_ICONS[name]);
       button.classList.toggle("neo-selected", group === selected);
     });
     const draw = currentTool().draw;
-    drawButton.textContent = draw === null ? "" : DRAW_METHODS[draw]!;
+    setContent(drawButton, draw === null ? "" : DRAW_METHODS[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
     maskButton.textContent = MASK_MODES[mask]!;
   };
 
@@ -101,18 +110,24 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   });
 
   // 押している間だけ一覧を開き、離した項目を選ぶ
-  const openList = (event: PointerEvent, button: HTMLElement, labels: string[], choose: (index: number) => void) => {
+  const openList = (
+    event: PointerEvent,
+    button: HTMLElement,
+    labels: string[],
+    icons: (string | undefined)[],
+    choose: (index: number) => void,
+  ) => {
     event.preventDefault();
     // タッチの暗黙キャプチャを外し、離した位置の要素に pointerup が届くようにする
     button.releasePointerCapture(event.pointerId);
     const list = document.createElement("div");
     list.className = "neo-list";
     list.style.top = `${button.offsetTop + button.offsetHeight}px`;
-    for (const label of labels) {
+    labels.forEach((label, index) => {
       const item = createButton(button2Color);
-      item.textContent = label;
+      setContent(item, label, icons[index]);
       list.append(item);
-    }
+    });
     toolbar.append(list);
     document.addEventListener(
       "pointerup",
@@ -130,12 +145,12 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   drawButton.addEventListener("pointerdown", (event) => {
     const tool = currentTool();
     if (tool.draw === null) return;
-    openList(event, drawButton, DRAW_METHODS, (index) => {
+    openList(event, drawButton, DRAW_METHODS, DRAW_ICONS, (index) => {
       tool.draw = index;
     });
   });
   maskButton.addEventListener("pointerdown", (event) => {
-    openList(event, maskButton, MASK_MODES, (index) => {
+    openList(event, maskButton, MASK_MODES, [], (index) => {
       mask = index;
     });
   });

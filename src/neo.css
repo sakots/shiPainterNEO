@@ -37,6 +37,7 @@
 }
 
 .neo-tool-button {
+  position: relative;
   box-sizing: border-box;
   height: 24px;
   margin: 1px;
@@ -46,6 +47,15 @@
   overflow: hidden;
   cursor: pointer;
   touch-action: none;
+}
+
+.neo-icon {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 30px;
+  height: 14px;
+  pointer-events: none;
 }
 
 .neo-tool-button.neo-selected {
