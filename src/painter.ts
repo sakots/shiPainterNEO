@@ -1,6 +1,7 @@
 import { createAirbrush } from "./airbrush";
 import { emptyRect, expandRect, type Brush, type Rect, type StrokeTarget } from "./brush";
 import { createBlur } from "./blur";
+import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
 import type { History } from "./history";
@@ -157,6 +158,31 @@ export function createPainter(
     record(rect, changes);
   };
 
+  let copyTool: CopyTool | undefined;
+  const captureCopy = (rect: Rect) => new ImageData(
+    cut(pixelsOf(toolbar.layers.current()), rect), rect.right - rect.left, rect.bottom - rect.top,
+  );
+  const commitCopy = (image: ImageData, x: number, y: number) => {
+    const rect = { left: Math.max(0, x), top: Math.max(0, y), right: Math.min(width, x + image.width), bottom: Math.min(height, y + image.height) };
+    if (rect.left >= rect.right || rect.top >= rect.bottom) return;
+    const data = pixelsOf(toolbar.layers.current());
+    const rowBytes = (rect.right - rect.left) * 4;
+    let before: Uint8ClampedArray | undefined;
+    for (let py = rect.top; py < rect.bottom; py++) {
+      const source = ((py - y) * image.width + rect.left - x) * 4;
+      const dest = (py * width + rect.left) * 4;
+      const row = image.data.subarray(source, source + rowBytes);
+      if (!before) {
+        if (!row.some((byte, offset) => byte !== data[dest + offset])) continue;
+        before = cut(data, rect);
+      }
+      data.set(row, dest);
+    }
+    if (!before) return;
+    show(rect);
+    record(rect, [{ data, before }]);
+  };
+
   let textInput: TextInput | undefined;
   let textContext: CanvasRenderingContext2D | null = null;
   const commitText = (text: string, x: number, y: number) => {
@@ -177,6 +203,7 @@ export function createPainter(
   toolbar.onToolChange = () => {
     textInput?.cancel();
     selection?.cancel();
+    copyTool?.cancel();
   };
 
   const position = (event: PointerEvent) => {
@@ -192,8 +219,16 @@ export function createPainter(
     stroke.x = x;
     stroke.y = y;
   };
+  canvas.addEventListener("contextmenu", (event) => {
+    if (toolbar.tool().name === "コピ") event.preventDefault();
+  });
   canvas.addEventListener("pointerdown", (event) => {
     const tool = toolbar.tool();
+    if (tool.name === "コピ") {
+      copyTool ??= createCopyTool(canvas, position, captureCopy, commitCopy);
+      copyTool.start(event);
+      return;
+    }
     if (tool.name === "ABC") {
       if (event.button !== 0) return;
       event.preventDefault();

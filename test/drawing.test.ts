@@ -7,12 +7,13 @@ let shown: ImageData | null = null;
 beforeEach(() => {
   shown = null;
   vi.restoreAllMocks();
-  const context = {
-    putImageData: (image: ImageData) => {
-      shown = image;
-    },
-  };
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+    return {
+      putImageData: (image: ImageData) => {
+        if (this.id === "neo-canvas") shown = image;
+      },
+    } as unknown as CanvasRenderingContext2D;
+  });
   // スライダーやバーは左端 0・幅 100、キャンバスは左上 (0, 0)
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 20));
   boot();
@@ -79,10 +80,79 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // コピ
+    // 左右
+    document.getElementById("neo-tool2")!.click();
     document.getElementById("neo-tool2")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
+  });
+});
+
+describe("コピ", () => {
+  const copy = () => document.getElementById("neo-tool2")!.click();
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+
+  it("元を残し、透明部分も貼り付け先を置き換え、取り消し・やり直しできる", () => {
+    stroke([10, 15], [30, 15]);
+    stroke([50, 16], [70, 16]);
+    copy();
+    stroke([10, 14], [23, 17]);
+    expect(pixel(60, 16)).toEqual(gray(0));
+    stroke([20, 20], [65, 20]);
+    expect(pixel(15, 15)).toEqual(gray(0));
+    expect(pixel(60, 15)).toEqual(gray(0));
+    expect(pixel(60, 16)).toEqual(gray(255));
+    expect(pixel(68, 16)).toEqual(gray(0));
+    historyButton(2);
+    expect(pixel(60, 15)).toEqual(gray(255));
+    expect(pixel(60, 16)).toEqual(gray(0));
+    historyButton(1);
+    expect(pixel(60, 15)).toEqual(gray(0));
+    expect(pixel(60, 16)).toEqual(gray(255));
+  });
+
+  it("重なる範囲を右端まで貼り付けても選択時の画素を使う", () => {
+    stroke([288, 15], [289, 15]);
+    copy();
+    stroke([286, 14], [298, 17]);
+    stroke([20, 20], [29, 20]);
+    expect(pixel(288, 15)).toEqual(gray(0));
+    expect(pixel(297, 15)).toEqual(gray(0));
+    expect(pixel(298, 15)).toEqual(gray(255));
+    expect(pixel(0, 16)).toEqual(gray(255));
+  });
+
+  it("別のレイヤーへコピーでき、元を隠してもコピーが残る", () => {
+    stroke([10, 15], [30, 15]);
+    copy();
+    stroke([10, 14], [23, 17]);
+    row().click();
+    row().click();
+    stroke([20, 20], [65, 20]);
+    document.querySelectorAll<HTMLElement>(".neo-layer-visible")[1]!.click();
+    expect(pixel(15, 15)).toEqual(gray(255));
+    expect(pixel(60, 15)).toEqual(gray(0));
+  });
+
+  it.each(["Esc", "右クリック", "ポインタ中止", "ツール切り替え"])("%s で貼り付けを中止する", (method) => {
+    stroke([10, 15], [30, 15]);
+    copy();
+    stroke([10, 14], [23, 17]);
+    if (method === "Esc") document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    if (method === "右クリック") canvas().dispatchEvent(new PointerEvent("pointerdown", { button: 2, pointerId: 1 }));
+    if (method === "ポインタ中止") {
+      pointer(canvas(), "pointerdown", 20, 20);
+      pointer(canvas(), "pointermove", 65, 20);
+      pointer(canvas(), "pointercancel", 65, 20);
+    }
+    if (method === "ツール切り替え") {
+      document.getElementById("neo-tool1")!.click();
+      copy();
+    }
+    stroke([20, 20], [65, 20]);
+    expect(pixel(60, 15)).toEqual(gray(255));
+    historyButton(2);
+    expect(pixel(15, 15)).toEqual(gray(255));
   });
 });
 
