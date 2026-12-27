@@ -1,5 +1,8 @@
 import { createAirbrush } from "./airbrush";
-import { emptyRect, expandRect, forEachRectangleSpan, TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
+import {
+  emptyRect, expandRect, forEachEllipseSpan, forEachRectangleSpan, TRANSPARENT_PIXEL,
+  type Brush, type Rect, type SpanVisitor, type StrokeTarget,
+} from "./brush";
 import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createBezierTool, type BezierTool } from "./bezier";
@@ -7,7 +10,7 @@ import { createCurve } from "./curve";
 import { createLine, createLinePreview, type LinePreview } from "./line";
 import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
-import { createEraser, eraseRectangle } from "./eraser";
+import { createEraser, eraseSpans } from "./eraser";
 import type { History } from "./history";
 import type { Layer } from "./layer";
 import { mergeRectangle, type MergeLayer } from "./merge";
@@ -17,7 +20,7 @@ import { createPencil, pencilBlend } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import { createSoftEraser } from "./soft-eraser";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
-import { BEZIER, CURVE, FREEHAND, LINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
+import { BEZIER, CURVE, FREEHAND, LINE, OVAL, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
 
 /** 手書きで描けるツール */
@@ -185,23 +188,26 @@ export function createPainter(
   const FILL_TOOLS: Record<string, true> = { 鉛筆: true, ｴｱﾌﾞﾗｼ: true, ペン: true, Ein: true };
   /** 四角で消すツール */
   const ERASE_TOOLS: Record<string, true> = { 消し: true, 薄消: true };
-  /** border が 0 なら範囲全体を、正なら内側の枠線を、鉛筆の重ね方で 1 回だけ塗る */
-  const commitFillRect = (rect: Rect, border: number) => {
+  /** spans が渡す rect 内の画素を、鉛筆の重ね方で 1 回だけ塗る */
+  const commitFill = (rect: Rect, spans: SpanVisitor) => {
     const { alpha } = toolbar.tool();
     if (alpha === 0) return;
     const data = pixelsOf(toolbar.layers.current());
     const before = cut(data, rect);
     const color = rgb(toolbar.color());
-    forEachRectangleSpan(rect, width, border, (start, end) => {
+    let painted = false;
+    spans((start, end) => {
       for (let position = start; position < end; position++) pencilBlend(data, data, position * 4, color, alpha);
+      painted ||= start < end;
     });
+    if (!painted) return;
     show(rect);
     record(rect, [{ data, before }]);
   };
-  const commitRectangleErase = (rect: Rect, alpha: number, border: number) => {
+  const commitErase = (rect: Rect, alpha: number, spans: SpanVisitor) => {
     const data = pixelsOf(toolbar.layers.current());
     let before: Uint8ClampedArray | undefined;
-    eraseRectangle(data, width, rect, alpha, border, () => { before = cut(data, rect); });
+    eraseSpans(data, alpha, spans, () => { before = cut(data, rect); });
     if (!before) return;
     show(rect);
     record(rect, [{ data, before }]);
@@ -420,15 +426,19 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    const fillsRect = (tool.draw === RECT || tool.draw === RECT_OUTLINE) && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name]);
-    if (fillsRect || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
-      if (tool.draw === RECT || tool.draw === RECT_OUTLINE) {
+    const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL)
+      && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name]);
+    if (fillsShape || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
+      if (fillsShape || tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
           const { name, draw, alpha, size } = toolbar.tool();
-          // 線四は外周から内側へサイズ + 1 ドットの枠
+          // 楕円は範囲に収まる楕円、線四は外周から内側へサイズ + 1 ドットの枠
           const border = draw === RECT_OUTLINE ? size + 1 : 0;
-          if (FILL_TOOLS[name]) commitFillRect(rect, border);
-          else if (ERASE_TOOLS[name] || name === "四角消") commitRectangleErase(rect, alpha, border);
+          const spans: SpanVisitor = draw === OVAL
+            ? (visit) => forEachEllipseSpan(rect, width, visit)
+            : (visit) => forEachRectangleSpan(rect, width, border, visit);
+          if (FILL_TOOLS[name]) commitFill(rect, spans);
+          else if (ERASE_TOOLS[name] || name === "四角消") commitErase(rect, alpha, spans);
           else if (name === "結合") commitMerge(rect);
           else if (name === "傾け") commitRotate(rect);
           else commitFlip(rect, name === "上下");

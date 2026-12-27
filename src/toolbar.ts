@@ -33,6 +33,7 @@ export const LINE = 2;
 export const BEZIER = 3;
 export const RECT = 4;
 export const RECT_OUTLINE = 5;
+export const OVAL = 6;
 const FILL = 8;
 
 const TOOL_GROUPS: readonly (readonly Tool[])[] = [

@@ -20,6 +20,28 @@ export function forEachRectangleSpan(
   }
 }
 
+/** 画素位置 start〜end（end は含まない）の横の並びを順に渡す。 */
+export type SpanVisitor = (visit: (start: number, end: number) => void) => void;
+
+/** Java 版の楕円に合わせて、半径に足す量。14 個の楕円を測って最も合う値。 */
+const OVAL_RADIUS_MARGIN = 0.65;
+
+/** 範囲に収まる楕円の行を上から順に渡す。偶数の幅・高さは 1 ドット狭くし、半径 0 なら何も渡さない。 */
+export function forEachEllipseSpan(rect: Rect, width: number, visit: (start: number, end: number) => void): void {
+  const rx = Math.floor((rect.right - rect.left - 1) / 2);
+  const ry = Math.floor((rect.bottom - rect.top - 1) / 2);
+  if (rx < 1 || ry < 1) return;
+  const cx = rect.left + rx;
+  const cy = rect.top + ry;
+  const a = rx + OVAL_RADIUS_MARGIN;
+  const b = ry + OVAL_RADIUS_MARGIN;
+  for (let dy = -ry; dy <= ry; dy++) {
+    const half = Math.min(rx, Math.floor(a * Math.sqrt(1 - (dy / b) ** 2)));
+    const row = (cy + dy) * width;
+    visit(row + cx - half, row + cx + half + 1);
+  }
+}
+
 /** Uint32Array で扱う透明な白の画素。 */
 export const TRANSPARENT_PIXEL = 0x00ffffff;
 
