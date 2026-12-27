@@ -12,48 +12,20 @@ PaintBBSクローンとして[neo](https://github.com/funige/neo)があります
 作者のfunigeさんがしぃペインターNEOはつくらないと言っていたのでェ…
 Codex、Claude code使用。
 
-## 技術とか
+## 現状
 
-TypeScriptで実装し、pnpmでビルドしたjavascript（`dist/s-neo.js`、`dist/s-neo.css`）として配布します。
-APIや起動パラメータは[neo](https://github.com/funige/neo)最新版に従います。
+TypeScriptで実装し、`dist/s-neo.js` と `dist/s-neo.css` として配布します。組み込み方と起動パラメータは[neo](https://github.com/funige/neo)最新版に従います。
 
-```bash
-pnpm install
-pnpm build      # dist/s-neo.js と dist/s-neo.css を生成
-pnpm test       # テスト
-pnpm typecheck  # 型検査
-```
+開発中のため、いまは描画画面を表示し、鉛筆・水彩・エアブラシ・ペンの手書きでキャンバスに描けるところまでです。描いた絵の保存・投稿はまだできません。
 
-## 使い方
+## 資料
 
-neoと同じく、`s-neo.js`と`s-neo.css`を読み込み、`applet-dummy`タグか`neo-applet-paintbbs`クラスの要素を置きます。
-
-```html
-<link rel="stylesheet" href="s-neo.css">
-<script src="s-neo.js"></script>
-
-<applet-dummy name="paintbbs" width="520" height="460">
-  <param name="image_width" value="300">
-  <param name="image_height" value="300">
-</applet-dummy>
-```
-
-```html
-<div class="neo-applet-paintbbs" data-width="520" data-height="460"></div>
-<script>
-  Neo.params = {
-    paintbbs: { image_width: 300, image_height: 300 },
-  };
-</script>
-```
-
-現在は起動してキャンバスとツールバー（ツール・描画方法・マスクの選択、パレット・RGBAスライダーによる色の調整、サイズの調整、レイヤーの切り替え）とレイヤーウインドウを表示し、鉛筆・水彩・エアブラシ・ペンの手書きでキャンバスに描けるところまでです。
-上端のバーの「戻る」・Ctrl+Z（Ctrl+U）で線やレイヤーの不透明度・表示の変更を取り消し、「進む」・Ctrl+Y（Ctrl+Alt+Z）でやり直します。取り消せる回数は起動パラメータ`undo`（既定90）と`undo_in_mg`（既定15）で決まります。
-パレットは、クリックで色を選び、右クリックで現在の色を登録し、Shift+クリックで起動時の色に戻します。初期色は起動パラメータ`color_1`〜`color_14`で変えられます。
-RGBAスライダーは、押した位置やドラッグで値を決め、両端のボタンで1ずつ増減します。Aはツールごとに記憶します。
-サイズの行は、押した高さやドラッグで値を決め、↑・↓のボタンで1ずつ増減します。サイズはツールごとに記憶します。
-レイヤーの行は、初めてのクリックでレイヤーウインドウを開き、以後のクリックで次のレイヤーに切り替え、右クリックで表示・非表示を切り替えます。
-レイヤーウインドウでは、名前のクリックでレイヤーを選び、バーで不透明度を決め、丸で表示・非表示を切り替えます。「メニュー」からは新規レイヤー・削除・プロパティ（名前と合成方法）を実行できます。レイヤーの数は起動パラメータ`layer_count`（既定2）で変えられます。
+| 対象 | 資料 | 内容 |
+| --- | --- | --- |
+| 絵を描く方 | [使い方](docs/usage.md) | 画面の構成、描けるツール、色・サイズ・レイヤー・取り消しの操作 |
+| 掲示板に組み込む方 | [掲示板への組み込み](docs/setup.md) | 読み込み方、起動パラメータ、スクリプトから使えるもの |
+| 操作や組み込みで困った方 | [困ったときは](docs/troubleshooting.md) | 描けない・起動しないときの確認先 |
+| 開発する方 | [しくみ](docs/architecture.md)・[開発](docs/development.md) | 内部構成、Java版に合わせる方法、ビルド・テスト・変更管理 |
 
 ## 更新履歴
 
@@ -73,6 +45,7 @@ RGBAスライダーは、押した位置やドラッグで値を決め、両端�
 - 水彩の手書きでキャンバスに描く機能を追加
 - エアブラシの手書きでキャンバスに描く機能を追加
 - ペンの手書きでキャンバスに描く機能を追加
+- 使い方・組み込み・開発の資料を追加し、READMEに目的別の案内を追加
 
 ### 2026/04/15
 
