@@ -12,7 +12,7 @@ const setContent = (button: HTMLElement, label: string, icon: string | undefined
   if (icon) button.append(createIcon(icon));
 };
 
-const DRAW_METHODS = ["手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕", "塗潰"];
+const DRAW_METHODS = ["手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕円", "塗潰"];
 const MASK_MODES = ["通常", "ﾏｽｸ", "逆ﾏｽｸ"];
 
 /**
@@ -34,6 +34,7 @@ export const BEZIER = 3;
 export const RECT = 4;
 export const RECT_OUTLINE = 5;
 export const OVAL = 6;
+export const OVAL_OUTLINE = 7;
 const FILL = 8;
 
 const TOOL_GROUPS: readonly (readonly Tool[])[] = [

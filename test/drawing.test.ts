@@ -90,7 +90,7 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("手書・曲線・直線・Bz曲以外の描画方法では描かない", () => {
-    chooseDraw("線楕");
+    chooseDraw("塗潰");
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -236,6 +236,60 @@ describe("楕円で塗る", () => {
     chooseDraw("楕円");
     stroke([100, 100], [150, 150]);
     expect(pixel(125, 125)).toEqual(gray(255));
+  });
+});
+
+describe("線楕円で輪郭を描く", () => {
+  const mask = (left: number, top: number, width: number, height: number) =>
+    Array.from({ length: height }, (_, y) =>
+      Array.from({ length: width }, (_, x) => (pixel(left + x, top + y)[0] === 0 ? "#" : ".")).join(""));
+  const grow = (n: number) => {
+    for (let i = 0; i < n; i++) document.querySelector<HTMLElement>(".neo-size-down")!.click();
+  };
+
+  it("サイズ 0 では Java 版と同じ 1 ドットの輪郭を描く", () => {
+    chooseDraw("線楕円");
+    stroke([10, 10], [13, 13]);
+    stroke([44, 5], [53, 14]);
+    expect(mask(10, 10, 3, 3)).toEqual(["###", "#.#", "###"]);
+    expect(mask(44, 5, 9, 9)).toEqual([
+      "..#####..", ".##...##.", "##.....##", "#.......#", "#.......#", "#.......#", "##.....##", ".##...##.", "..#####..",
+    ]);
+  });
+
+  it("サイズに合わせて内側へ太くし、Java 版と同じ形になる", () => {
+    chooseDraw("線楕円");
+    grow(6);
+    stroke([75, 180], [96, 201]);
+    expect(mask(75, 180, 21, 21)).toEqual([
+      ".......#######.......", ".....###########.....", "...###############...", "..#################..",
+      "..#################..", ".###################.", ".###################.", "#########...#########",
+      "########.....########", "#######.......#######", "#######.......#######", "#######.......#######",
+      "########.....########", "#########...#########", ".###################.", ".###################.",
+      "..#################..", "..#################..", "...###############...", ".....###########.....",
+      ".......#######.......",
+    ]);
+  });
+
+  it("輪郭の画素を 1 回だけ重ね、消しは輪郭だけを消し、1 回ずつ取り消せる", () => {
+    chooseDraw("線楕円");
+    setAlpha(125);
+    grow(6);
+    stroke([140, 180], [200, 240]);
+    expect(pixel(169, 180)).toEqual(gray(130));
+    expect(pixel(140, 209)).toEqual(gray(130));
+    expect(pixel(169, 209)).toEqual(gray(255));
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    expect(pixel(169, 180)).toEqual(gray(255));
+
+    chooseDraw("四角");
+    setAlpha(255);
+    stroke([10, 40], [80, 100]);
+    document.getElementById("neo-tool3")!.click();
+    chooseDraw("線楕円");
+    stroke([20, 50], [61, 91]);
+    expect(pixel(40, 50)).toEqual(gray(255));
+    expect(pixel(40, 70)).toEqual(gray(0));
   });
 });
 

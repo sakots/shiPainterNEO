@@ -20,7 +20,7 @@ import { createPencil, pencilBlend } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import { createSoftEraser } from "./soft-eraser";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
-import { BEZIER, CURVE, FREEHAND, LINE, OVAL, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
+import { BEZIER, CURVE, FREEHAND, LINE, OVAL, OVAL_OUTLINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
 
 /** 手書きで描けるツール */
@@ -426,16 +426,16 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL)
+    const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL || tool.draw === OVAL_OUTLINE)
       && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name]);
     if (fillsShape || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
       if (fillsShape || tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
           const { name, draw, alpha, size } = toolbar.tool();
-          // 楕円は範囲に収まる楕円、線四は外周から内側へサイズ + 1 ドットの枠
+          // 楕円は範囲に収まる楕円（線楕円はサイズ分内側までの輪郭）、線四は外周から内側へサイズ + 1 ドットの枠
           const border = draw === RECT_OUTLINE ? size + 1 : 0;
-          const spans: SpanVisitor = draw === OVAL
-            ? (visit) => forEachEllipseSpan(rect, width, visit)
+          const spans: SpanVisitor = draw === OVAL || draw === OVAL_OUTLINE
+            ? (visit) => forEachEllipseSpan(rect, width, visit, draw === OVAL_OUTLINE ? size : undefined)
             : (visit) => forEachRectangleSpan(rect, width, border, visit);
           if (FILL_TOOLS[name]) commitFill(rect, spans);
           else if (ERASE_TOOLS[name] || name === "四角消") commitErase(rect, alpha, spans);
