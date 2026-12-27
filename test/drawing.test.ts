@@ -80,8 +80,8 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 傾け
-    for (let i = 0; i < 4; i++) document.getElementById("neo-tool2")!.click();
+    // 消し
+    document.getElementById("neo-tool3")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -109,6 +109,53 @@ it("上下は枠内の行だけを入れ替え、取り消し・やり直しで�
   expect(samples()).toEqual([0, 0, 255, 255, 255]);
   document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
   expect(samples()).toEqual([0, 255, 0, 255, 255]);
+});
+
+describe("傾け", () => {
+  const select = () => {
+    for (let i = 0; i < 4; i++) document.getElementById("neo-tool2")!.click();
+  };
+
+  it("左上を基準に時計回りに回転し、元と回転先を一度に取り消し・やり直しできる", () => {
+    stroke([20, 20]);
+    stroke([24, 22]);
+    stroke([21, 24]);
+    stroke([24, 24]);
+    select();
+    stroke([25, 23], [20, 20]);
+    const samples = () => [
+      pixel(20, 20)[0], pixel(24, 22)[0], pixel(22, 20)[0],
+      pixel(20, 24)[0], pixel(21, 24)[0], pixel(24, 24)[0],
+    ];
+    expect(samples()).toEqual([255, 255, 0, 0, 255, 0]);
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    expect(samples()).toEqual([0, 0, 255, 255, 0, 0]);
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
+    expect(samples()).toEqual([255, 255, 0, 0, 255, 0]);
+  });
+
+  it("回転先の右端を切り取り、次の行の左端に回り込ませない", () => {
+    stroke([297, 30]);
+    stroke([298, 32]);
+    select();
+    stroke([297, 30], [299, 35]);
+    expect(pixel(297, 30)).toEqual(gray(255));
+    expect(pixel(298, 32)).toEqual(gray(255));
+    expect(pixel(299, 31)).toEqual(gray(0));
+    expect(pixel(1, 31)).toEqual(gray(255));
+  });
+
+  it("回転先の下端を切り取り、範囲外の下端は残す", () => {
+    stroke([40, 297]);
+    stroke([44, 297]);
+    stroke([42, 299]);
+    select();
+    stroke([40, 297], [45, 299]);
+    expect(pixel(40, 297)).toEqual(gray(255));
+    expect(pixel(41, 297)).toEqual(gray(0));
+    expect(pixel(44, 297)).toEqual(gray(255));
+    expect(pixel(42, 299)).toEqual(gray(0));
+  });
 });
 
 describe("コピ", () => {

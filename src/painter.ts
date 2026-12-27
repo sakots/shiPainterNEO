@@ -28,6 +28,8 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   ぼかし: createBlur,
 };
 
+const TRANSPARENT_PIXEL = 0x00ffffff;
+
 const rgb = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
 
 /** 0 から遠い側に丸める */
@@ -51,7 +53,7 @@ export function createPainter(
     if (!data) {
       // Java 版と同じく、透明な画素は「白・不透明度 0」で持つ
       data = new Uint8ClampedArray(width * height * 4);
-      new Uint32Array(data.buffer).fill(0x00ffffff);
+      new Uint32Array(data.buffer).fill(TRANSPARENT_PIXEL);
       pixels.set(layer, data);
     }
     return data;
@@ -130,12 +132,13 @@ export function createPainter(
     show(area);
   };
 
-  /** 前後の画素を、変えた範囲だけ記録する。複数のレイヤーを一度に戻せる。 */
-  const record = (rect: Rect, changes: readonly { data: Uint8ClampedArray; before: Uint8ClampedArray }[]) => {
-    const entries = changes.map(({ data, before }) => ({ data, before, after: cut(data, rect) }));
+  /** 前後の画素を記録し、複数のレイヤーや範囲を一度に戻す。 */
+  const record = (rect: Rect, changes: readonly { data: Uint8ClampedArray; before: Uint8ClampedArray; area?: Rect }[]) => {
+    const entries = changes.map(({ data, before, area = rect }) => ({ data, before, area, after: cut(data, area) }));
     const restore = (state: "before" | "after") => {
-      for (const entry of entries) paste(entry.data, entry[state], rect);
+      for (const entry of entries) paste(entry.data, entry[state], entry.area);
       show(rect);
+      for (const { area } of entries) if (area !== rect) show(area);
     };
     history.push({
       undo: () => restore("before"),
@@ -180,6 +183,59 @@ export function createPainter(
     if (!before) return;
     show(rect);
     record(rect, [{ data, before }]);
+  };
+
+  const commitRotate = (rect: Rect) => {
+    const { left, top, right, bottom } = rect;
+    const w = right - left;
+    const h = bottom - top;
+    const destRight = Math.min(width, left + h);
+    const destBottom = Math.min(height, top + w);
+    const data = pixelsOf(toolbar.layers.current());
+    const pixels = new Uint32Array(data.buffer);
+    const before = cut(data, rect);
+    const source = new Uint32Array(before.buffer);
+
+    // 回転先だけに含まれる帯。外接する四角全体を履歴にコピーしない。
+    const extra = {
+      left: w > h ? left : right,
+      top: w > h ? bottom : top,
+      right: destRight,
+      bottom: destBottom,
+    };
+    let extraBefore: Uint8ClampedArray | undefined;
+    let sourceChanged = false;
+    for (let y = top; y < destBottom; y++) {
+      for (let x = left; x < destRight; x++) {
+        const index = y * width + x;
+        const value = source[(h - 1 - (x - left)) * w + (y - top)]!;
+        if (pixels[index] === value) continue;
+        if (x >= right || y >= bottom) extraBefore ??= cut(data, extra);
+        else sourceChanged = true;
+        pixels[index] = value;
+      }
+    }
+
+    for (let y = top; y < bottom; y++) {
+      // 回転先と重ならない元の画素だけを消す。
+      for (let x = y < destBottom ? destRight : left; x < right; x++) {
+        const index = y * width + x;
+        if (pixels[index] === TRANSPARENT_PIXEL) continue;
+        pixels[index] = TRANSPARENT_PIXEL;
+        sourceChanged = true;
+      }
+    }
+
+    const changes = [];
+    if (sourceChanged) {
+      changes.push({ data, before, area: rect });
+      show(rect);
+    }
+    if (extraBefore) {
+      changes.push({ data, before: extraBefore, area: extra });
+      show(extra);
+    }
+    if (changes.length) record(changes[0]!.area, changes);
   };
 
   let copyTool: CopyTool | undefined;
@@ -260,11 +316,12 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    if (tool.name === "結合" || tool.name === "左右" || tool.name === "上下") {
+    if (tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け") {
       if (tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
           const { name } = toolbar.tool();
           if (name === "結合") commitMerge(rect);
+          else if (name === "傾け") commitRotate(rect);
           else commitFlip(rect, name === "上下");
         });
         selection.start(event);
