@@ -33,18 +33,18 @@ describe("レイヤーの行の表示", () => {
 });
 
 describe("レイヤーの数と切り替え", () => {
-  it("既定の 2 枚で切り替える", () => {
-    expect(clickRow(2)).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+  it("初めてのクリックでは切り替えず、以後は既定の 2 枚で切り替える", () => {
+    expect(clickRow(3)).toEqual(["ﾚｲﾔｰ0", "ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
   });
 
   it("layer_count で枚数を決める", () => {
     boot({ layer_count: "3" });
-    expect(clickRow(3)).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ2", "ﾚｲﾔｰ0"]);
+    expect(clickRow(4)).toEqual(["ﾚｲﾔｰ0", "ﾚｲﾔｰ1", "ﾚｲﾔｰ2", "ﾚｲﾔｰ0"]);
   });
 
   it.each(["0", "abc"])("layer_count が %s なら 2 枚", (count) => {
     boot({ layer_count: count });
-    expect(clickRow(2)).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+    expect(clickRow(3)).toEqual(["ﾚｲﾔｰ0", "ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
   });
 });
 
@@ -58,7 +58,7 @@ describe("表示・非表示の切り替え", () => {
 
   it("レイヤーごとに記憶する", () => {
     rightClick();
-    row().click();
+    clickRow(2);
     expect(hidden()).toBe(false);
     row().click();
     expect(hidden()).toBe(true);
