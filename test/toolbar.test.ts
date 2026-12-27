@@ -123,6 +123,44 @@ describe("描画方法", () => {
   });
 });
 
+describe("ボタンの画像", () => {
+  const icon = (element: Element) => element.querySelector("svg")?.innerHTML ?? null;
+
+  it("ツールを切り替えると画像も変わる", () => {
+    const pencil = icon(tool(0));
+    tool(0).click();
+    expect(pencil).not.toBeNull();
+    expect(icon(tool(0))).not.toBeNull();
+    expect(icon(tool(0))).not.toBe(pencil);
+  });
+
+  it("19 ツールすべてに異なる画像がある", () => {
+    const icons = new Set<string | null>();
+    [6, 5, 4, 4].forEach((count, group) => {
+      tool(group).click();
+      for (let i = 0; i < count; i++) {
+        icons.add(icon(tool(group)));
+        tool(group).click();
+      }
+    });
+    icons.delete(null);
+    expect(icons.size).toBe(19);
+  });
+
+  it("描画方法の一覧の 9 項目に異なる画像がある", () => {
+    expect(icon(draw())).not.toBeNull();
+    pointer(draw(), "pointerdown");
+    const icons = new Set([...(list()?.children ?? [])].map(icon));
+    icons.delete(null);
+    expect(icons.size).toBe(9);
+  });
+
+  it("描画方法なしのツールでは画像を出さない", () => {
+    tool(2).click();
+    expect(icon(draw())).toBeNull();
+  });
+});
+
 describe("マスク", () => {
   it("一覧から選び、ツールを変えても変わらない", () => {
     pointer(mask(), "pointerdown");
