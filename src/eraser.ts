@@ -1,4 +1,4 @@
-import { TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
+import { forEachRectangleSpan, TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
 import { createPencilStroke } from "./pencil";
 
 const erasedAlpha = (previous: number, alpha: number) => Math.floor((previous * alpha) / 255);
@@ -22,15 +22,9 @@ export function eraseRectangle(
   data: Uint8ClampedArray, width: number, rect: Rect, alpha: number, border: number, beforeErase: () => void,
 ): void {
   if (alpha === 0) return;
-  const { left, top, right, bottom } = rect;
-  const innerLeft = left + border;
-  const innerRight = right - border;
-  const innerTop = top + border;
-  const innerBottom = bottom - border;
-  const hasInterior = border > 0 && innerLeft < innerRight && innerTop < innerBottom;
   const pixels = new Uint32Array(data.buffer);
   let changed = false;
-  const eraseSpan = (start: number, end: number) => {
+  forEachRectangleSpan(rect, width, border, (start, end) => {
     for (let position = start; position < end; position++) {
       const index = position * 4 + 3;
       const previous = data[index]!;
@@ -43,12 +37,5 @@ export function eraseRectangle(
       if (amount === previous) pixels[position] = TRANSPARENT_PIXEL;
       else data[index] = previous - amount;
     }
-  };
-  for (let y = top; y < bottom; y++) {
-    const row = y * width;
-    if (hasInterior && y >= innerTop && y < innerBottom) {
-      eraseSpan(row + left, row + innerLeft);
-      eraseSpan(row + innerRight, row + right);
-    } else eraseSpan(row + left, row + right);
-  }
+  });
 }

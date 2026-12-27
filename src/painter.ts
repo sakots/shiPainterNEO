@@ -1,5 +1,5 @@
 import { createAirbrush } from "./airbrush";
-import { emptyRect, expandRect, TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
+import { emptyRect, expandRect, forEachRectangleSpan, TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
 import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createBezierTool, type BezierTool } from "./bezier";
@@ -185,18 +185,16 @@ export function createPainter(
   const FILL_TOOLS: Record<string, true> = { 鉛筆: true, ｴｱﾌﾞﾗｼ: true, ペン: true, Ein: true };
   /** 四角で消すツール */
   const ERASE_TOOLS: Record<string, true> = { 消し: true, 薄消: true };
-  const commitFillRect = (rect: Rect) => {
+  /** border が 0 なら範囲全体を、正なら内側の枠線を、鉛筆の重ね方で 1 回だけ塗る */
+  const commitFillRect = (rect: Rect, border: number) => {
     const { alpha } = toolbar.tool();
     if (alpha === 0) return;
     const data = pixelsOf(toolbar.layers.current());
     const before = cut(data, rect);
     const color = rgb(toolbar.color());
-    for (let y = rect.top; y < rect.bottom; y++) {
-      for (let x = rect.left; x < rect.right; x++) {
-        const index = (y * width + x) * 4;
-        pencilBlend(data, data, index, color, alpha);
-      }
-    }
+    forEachRectangleSpan(rect, width, border, (start, end) => {
+      for (let position = start; position < end; position++) pencilBlend(data, data, position * 4, color, alpha);
+    });
     show(rect);
     record(rect, [{ data, before }]);
   };
@@ -422,16 +420,17 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    const fillsRect = tool.draw === RECT && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name]);
+    const fillsRect = (tool.draw === RECT || tool.draw === RECT_OUTLINE) && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name]);
     if (fillsRect || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
       if (tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
           const { name, draw, alpha, size } = toolbar.tool();
-          if (FILL_TOOLS[name]) commitFillRect(rect);
-          else if (ERASE_TOOLS[name]) commitRectangleErase(rect, alpha, 0);
+          // 線四は外周から内側へサイズ + 1 ドットの枠
+          const border = draw === RECT_OUTLINE ? size + 1 : 0;
+          if (FILL_TOOLS[name]) commitFillRect(rect, border);
+          else if (ERASE_TOOLS[name] || name === "四角消") commitRectangleErase(rect, alpha, border);
           else if (name === "結合") commitMerge(rect);
           else if (name === "傾け") commitRotate(rect);
-          else if (name === "四角消") commitRectangleErase(rect, alpha, draw === RECT_OUTLINE ? size + 1 : 0);
           else commitFlip(rect, name === "上下");
         });
         selection.start(event);
