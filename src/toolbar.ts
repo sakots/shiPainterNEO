@@ -68,6 +68,7 @@ export interface Toolbar {
   /** 現在の色（`#rrggbb`） */
   color(): string;
   layers: Layers;
+  onToolChange?: () => void;
 }
 
 /** 描画画面にツールバーウインドウを置く。 */
@@ -154,11 +155,13 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     size.setValue(currentTool().size, currentTool().maxSize);
   };
 
+  const controls: Toolbar = { tool: currentTool, color: toHex, layers };
   toolButtons.forEach((button, group) => {
     button.addEventListener("click", () => {
       if (group === selected) shown[group] = (shown[group]! + 1) % groups[group]!.length;
       selected = group;
       render();
+      controls.onToolChange?.();
     });
   });
 
@@ -210,5 +213,5 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
 
   render();
   container.append(toolbar);
-  return { tool: currentTool, color: toHex, layers };
+  return controls;
 }

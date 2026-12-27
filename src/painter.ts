@@ -8,6 +8,7 @@ import type { Layer } from "./layer";
 import { createMosaic } from "./mosaic";
 import { createPen } from "./pen";
 import { createPencil } from "./pencil";
+import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
 import { FREEHAND, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
 
@@ -24,6 +25,8 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   ぼかし: createBlur,
 };
 
+const rgb = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+
 /** 0 から遠い側に丸める */
 const roundAway = (value: number) => (value < 0 ? -Math.ceil(-value - 1e-9) : Math.ceil(value - 1e-9));
 
@@ -38,7 +41,7 @@ export function createPainter(
   const ctx = canvas.getContext("2d");
   const display = new ImageData(width, height);
   const background = config["image_bkcolor"] ?? "#ffffff";
-  const bg = [1, 3, 5].map((index) => parseInt(background.slice(index, index + 2), 16));
+  const bg = rgb(background);
   const pixels = new WeakMap<Layer, Uint8ClampedArray>();
   const pixelsOf = (layer: Layer) => {
     let data = pixels.get(layer);
@@ -107,8 +110,6 @@ export function createPainter(
 
   // 1 本の線の状態
   let stroke: {
-    layer: Layer;
-    target: StrokeTarget;
     brush: Brush;
     x: number;
     y: number;
@@ -127,19 +128,33 @@ export function createPainter(
     show(area);
   };
 
-  /** 線の前後の画素を、変えた範囲だけ記録する */
-  const record = () => {
-    if (!stroke) return;
-    const { layer, rect } = stroke;
-    const { data, base } = stroke.target;
-    if (rect.left >= rect.right || rect.top >= rect.bottom) return;
-    const before = cut(base, rect);
-    const after = cut(data, rect);
+  /** 前後の画素を、変えた範囲だけ記録する */
+  const record = (layer: Layer, rect: Rect, before: Uint8ClampedArray) => {
+    const after = cut(pixelsOf(layer), rect);
     history.push({
       undo: () => paste(pixelsOf(layer), before, rect),
       redo: () => paste(pixelsOf(layer), after, rect),
     });
   };
+
+  let textInput: TextInput | undefined;
+  let textContext: CanvasRenderingContext2D | null = null;
+  const commitText = (text: string, x: number, y: number) => {
+    const { alpha, size } = toolbar.tool();
+    if (alpha === 0) return;
+    textContext ??= document.createElement("canvas").getContext("2d");
+    if (!textContext) return;
+    const glyph = rasterizeText(textContext, text, size, x, y, width, height);
+    if (!glyph) return;
+    const { rect, mask } = glyph;
+    const layer = toolbar.layers.current();
+    const data = pixelsOf(layer);
+    const before = cut(data, rect);
+    if (!paintText(data, width, rgb(toolbar.color()), alpha, rect, mask)) return;
+    show(rect);
+    record(layer, rect, before);
+  };
+  toolbar.onToolChange = () => textInput?.cancel();
 
   const position = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
@@ -156,24 +171,31 @@ export function createPainter(
   };
   canvas.addEventListener("pointerdown", (event) => {
     const tool = toolbar.tool();
+    if (tool.name === "ABC") {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      textInput ??= createTextInput(canvas, commitText);
+      textInput.open(...position(event));
+      return;
+    }
     const createBrush = BRUSHES[tool.name];
     if (!createBrush || tool.draw !== FREEHAND) return;
     canvas.setPointerCapture(event.pointerId);
     const layer = toolbar.layers.current();
     const data = pixelsOf(layer);
-    const color = toolbar.color();
     const target: StrokeTarget = {
       data,
       base: data.slice(),
       width,
       height,
-      color: [1, 3, 5].map((index) => parseInt(color.slice(index, index + 2), 16)),
+      color: rgb(toolbar.color()),
       alpha: tool.alpha,
       size: tool.size,
     };
     const [x, y] = position(event);
-    stroke = { layer, target, brush: createBrush(target), x, y, rect: emptyRect() };
-    const { brush } = stroke;
+    const rect = emptyRect();
+    const brush = createBrush(target);
+    stroke = { brush, x, y, rect };
     draw((area) => brush.down(x, y, area));
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener(
@@ -181,7 +203,7 @@ export function createPainter(
       () => {
         canvas.removeEventListener("pointermove", move);
         brush.up();
-        record();
+        if (rect.left < rect.right && rect.top < rect.bottom) record(layer, rect, cut(target.base, rect));
         stroke = null;
       },
       { once: true },
