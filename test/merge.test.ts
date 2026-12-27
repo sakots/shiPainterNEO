@@ -79,6 +79,21 @@ it("下から上に重ね、逆向きに囲った範囲だけを選択中のレ�
   expect(pixel(110, 36)).toEqual(gray(0));
 });
 
+it("Java 版と同じ計算で重ね、結合後も不透明度は変えない", () => {
+  line(0, 30, 5);
+  alpha(0, 73);
+  const bar = document.querySelector("#neo-slider-a .neo-slider-bar")!;
+  pointer("pointerdown", [49, 5], bar);
+  pointer("pointerup", [49, 5], bar);
+  line(1, 30);
+  alpha(1, 50);
+  selectMerge();
+  drag([10, 25], [30, 35]);
+  expect(pixel(20, 30)).toEqual([224, 196, 196]);
+  expect(layer(0).querySelector(".neo-layer-alpha")!.textContent).toBe("72%");
+  expect(layer(1).querySelector(".neo-layer-alpha")!.textContent).toBe("49%");
+});
+
 it("半透明の色を背景と混ぜずに転写し、キャンバス外で離しても端まで結合する", () => {
   line(0, 30, 5);
   line(2, 30);
