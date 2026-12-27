@@ -80,8 +80,8 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("他のツールでは描かない", () => {
-    // 上下
-    for (let i = 0; i < 3; i++) document.getElementById("neo-tool2")!.click();
+    // 傾け
+    for (let i = 0; i < 4; i++) document.getElementById("neo-tool2")!.click();
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
   });
@@ -97,6 +97,18 @@ it("左右は逆向きに囲った範囲だけを反転し、取り消し・や�
   expect(row()).toEqual([0, 0, 0, 255, 255, 255, 255]);
   document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
   expect(row()).toEqual([0, 255, 255, 255, 0, 0, 255]);
+});
+
+it("上下は枠内の行だけを入れ替え、取り消し・やり直しできる", () => {
+  stroke([10, 20], [14, 20]);
+  for (let i = 0; i < 3; i++) document.getElementById("neo-tool2")!.click();
+  stroke([11, 20], [16, 25]);
+  const samples = () => [[10, 20], [11, 20], [11, 24], [14, 24], [11, 25]].map(([x, y]) => pixel(x!, y!)[0]);
+  expect(samples()).toEqual([0, 255, 0, 255, 255]);
+  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+  expect(samples()).toEqual([0, 0, 255, 255, 255]);
+  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
+  expect(samples()).toEqual([0, 255, 0, 255, 255]);
 });
 
 describe("コピ", () => {
