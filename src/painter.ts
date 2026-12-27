@@ -1,9 +1,10 @@
 import { createAirbrush } from "./airbrush";
-import { emptyRect, expandRect, type Brush, type Rect, type StrokeTarget } from "./brush";
+import { emptyRect, expandRect, TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
 import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
+import { createEraser } from "./eraser";
 import type { History } from "./history";
 import type { Layer } from "./layer";
 import { mergeRectangle, type MergeLayer } from "./merge";
@@ -26,9 +27,8 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   覆焼: createDodge,
   焼込: createBurn,
   ぼかし: createBlur,
+  消し: createEraser,
 };
-
-const TRANSPARENT_PIXEL = 0x00ffffff;
 
 const rgb = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
 

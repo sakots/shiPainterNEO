@@ -4,8 +4,9 @@ import { PENCIL_SHAPES } from "./pencil-shapes";
 /**
  * 鉛筆の形で、Java 版の鉛筆と同じドットを通る線を引き、触れたドットごとに `paint` を呼ぶ。
  * 1 本の線の中では、同じドットに 1 回だけ呼ぶ。`paint` には画素の位置（y × 幅 + x）を渡す。
+ * `paint` が false を返した画素は、変更範囲に含めない。
  */
-export function createPencilStroke(target: StrokeTarget, paint: (position: number) => void): Brush {
+export function createPencilStroke(target: StrokeTarget, paint: (position: number) => void | false): Brush {
   const { width, height } = target;
   const [offsetX, offsetY, spans] = PENCIL_SHAPES[target.size]!;
   // 線が触れたドット
@@ -17,13 +18,17 @@ export function createPencilStroke(target: StrokeTarget, paint: (position: numbe
       if (py < 0 || py >= height) continue;
       const start = x + offsetX + spans[row * 2]!;
       const end = start + spans[row * 2 + 1]!;
+      let left: number | undefined;
+      let right = 0;
       for (let px = Math.max(0, start); px < Math.min(width, end); px++) {
         const position = py * width + px;
         if (touched[position]) continue;
         touched[position] = 1;
-        paint(position);
+        if (paint(position) === false) continue;
+        left ??= px;
+        right = px + 1;
       }
-      expandRect(area, start, py, end, py + 1);
+      if (left !== undefined) expandRect(area, left, py, right, py + 1);
     }
   };
 

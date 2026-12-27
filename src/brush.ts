@@ -1,3 +1,6 @@
+/** Uint32Array で扱う透明な白の画素。 */
+export const TRANSPARENT_PIXEL = 0x00ffffff;
+
 export interface Rect {
   left: number;
   top: number;
