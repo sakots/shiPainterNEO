@@ -61,17 +61,21 @@ export function createPencilStroke(target: StrokeTarget, paint: (position: numbe
   };
 }
 
+/** `base` の画素 `index` に、鉛筆と同じ式で `color` を不透明度 `alpha` で重ねて `data` に書く */
+export function pencilBlend(
+  data: Uint8ClampedArray, base: Uint8ClampedArray, index: number, color: readonly number[], alpha: number,
+): void {
+  const a0 = base[index + 3]!;
+  const a = a0 + Math.trunc(((255 - a0) * alpha) / 255);
+  for (let c = 0; c < 3; c++) {
+    // 元の色と新しい色を、それぞれの寄与で按分する
+    data[index + c] = a === 0 ? base[index + c]! : Math.round((color[c]! * alpha + base[index + c]! * (a - alpha)) / a);
+  }
+  data[index + 3] = a;
+}
+
 /** Java 版の鉛筆。1 本の線の中では、同じドットに 1 回だけ色を重ねる。 */
 export function createPencil(target: StrokeTarget): Brush {
   const { data, base, color, alpha } = target;
-  return createPencilStroke(target, (position) => {
-    const index = position * 4;
-    const a0 = base[index + 3]!;
-    const a = a0 + Math.trunc(((255 - a0) * alpha) / 255);
-    for (let c = 0; c < 3; c++) {
-      // 元の色と新しい色を、それぞれの寄与で按分する
-      data[index + c] = a === 0 ? base[index + c]! : Math.round((color[c]! * alpha + base[index + c]! * (a - alpha)) / a);
-    }
-    data[index + 3] = a;
-  });
+  return createPencilStroke(target, (position) => pencilBlend(data, base, position * 4, color, alpha));
 }

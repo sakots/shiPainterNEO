@@ -13,7 +13,7 @@ import type { Layer } from "./layer";
 import { mergeRectangle, type MergeLayer } from "./merge";
 import { createMosaic } from "./mosaic";
 import { createPen } from "./pen";
-import { createPencil } from "./pencil";
+import { createPencil, pencilBlend } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import { createSoftEraser } from "./soft-eraser";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
@@ -181,6 +181,25 @@ export function createPainter(
   };
 
   let selection: RectangleSelection | undefined;
+  /** 四角で塗るツール */
+  const FILL_TOOLS: Record<string, true> = { 鉛筆: true, ｴｱﾌﾞﾗｼ: true, ペン: true, Ein: true };
+  /** 四角で消すツール */
+  const ERASE_TOOLS: Record<string, true> = { 消し: true, 薄消: true };
+  const commitFillRect = (rect: Rect) => {
+    const { alpha } = toolbar.tool();
+    if (alpha === 0) return;
+    const data = pixelsOf(toolbar.layers.current());
+    const before = cut(data, rect);
+    const color = rgb(toolbar.color());
+    for (let y = rect.top; y < rect.bottom; y++) {
+      for (let x = rect.left; x < rect.right; x++) {
+        const index = (y * width + x) * 4;
+        pencilBlend(data, data, index, color, alpha);
+      }
+    }
+    show(rect);
+    record(rect, [{ data, before }]);
+  };
   const commitRectangleErase = (rect: Rect, alpha: number, border: number) => {
     const data = pixelsOf(toolbar.layers.current());
     let before: Uint8ClampedArray | undefined;
@@ -403,11 +422,14 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    if (tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
+    const fillsRect = tool.draw === RECT && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name]);
+    if (fillsRect || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
       if (tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
           const { name, draw, alpha, size } = toolbar.tool();
-          if (name === "結合") commitMerge(rect);
+          if (FILL_TOOLS[name]) commitFillRect(rect);
+          else if (ERASE_TOOLS[name]) commitRectangleErase(rect, alpha, 0);
+          else if (name === "結合") commitMerge(rect);
           else if (name === "傾け") commitRotate(rect);
           else if (name === "四角消") commitRectangleErase(rect, alpha, draw === RECT_OUTLINE ? size + 1 : 0);
           else commitFlip(rect, name === "上下");
