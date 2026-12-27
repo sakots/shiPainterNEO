@@ -1,4 +1,5 @@
 import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+import { createPalette } from "./palette";
 
 /** ボタンの中身をラベルと画像（あれば）にする */
 const setContent = (button: HTMLElement, label: string, icon: string | undefined) => {
@@ -88,7 +89,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   );
   const drawButton = createButton(button2Color, "neo-draw");
   const maskButton = createButton(button2Color, "neo-mask");
-  toolbar.append(...toolButtons, drawButton, maskButton);
+  toolbar.append(...toolButtons, drawButton, maskButton, createPalette(config));
 
   const render = () => {
     toolButtons.forEach((button, group) => {
