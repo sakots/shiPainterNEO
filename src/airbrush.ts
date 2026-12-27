@@ -1,4 +1,4 @@
-import type { Brush, StrokeTarget } from "./brush";
+import { blendOver, type Brush, type StrokeTarget } from "./brush";
 import { createSoftBrush } from "./soft-brush";
 
 /** 重みに掛ける係数（Java 版で 1 回押した変化量が、水彩の A255 の変化量 = 重み ÷ 3 の約 0.74 倍） */
@@ -17,14 +17,7 @@ export function createAirbrush(target: StrokeTarget): Brush {
     for (let py = y0; py < y1; py++) {
       for (let px = x0; px < x1; px++) {
         const f = kernel.weights[(py - top) * kernel.width + (px - left)]! * strength;
-        if (f === 0) continue;
-        const index = (py * width + px) * 4;
-        const a0 = data[index + 3]!;
-        const a = a0 + (255 - a0) * f;
-        for (let c = 0; c < 3; c++) {
-          data[index + c] = Math.round((color[c]! * 255 * f + data[index + c]! * a0 * (1 - f)) / a);
-        }
-        data[index + 3] = Math.round(a);
+        if (f !== 0) blendOver(data, (py * width + px) * 4, color, f);
       }
     }
   });
