@@ -15,6 +15,16 @@ export const expandRect = (rect: Rect, left: number, top: number, right: number,
   rect.bottom = Math.max(rect.bottom, bottom);
 };
 
+/** `data` の `index` の画素の上に、`color`（[r, g, b]）を不透明度 `f`（0〜1）で重ねる。下の色は拾わない。 */
+export const blendOver = (data: Uint8ClampedArray, index: number, color: readonly number[], f: number) => {
+  const a0 = data[index + 3]!;
+  const a = a0 + (255 - a0) * f;
+  for (let c = 0; c < 3; c++) {
+    data[index + c] = Math.round((color[c]! * 255 * f + data[index + c]! * a0 * (1 - f)) / a);
+  }
+  data[index + 3] = Math.round(a);
+};
+
 /** 1 本の線で描く先と、描く色・不透明度・サイズ */
 export interface StrokeTarget {
   /** 描く先のレイヤーの画素（RGBA） */
