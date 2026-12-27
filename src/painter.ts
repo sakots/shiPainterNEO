@@ -1,5 +1,6 @@
 import { createAirbrush } from "./airbrush";
 import { emptyRect, expandRect, type Brush, type Rect, type StrokeTarget } from "./brush";
+import { createBlur } from "./blur";
 import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
 import type { History } from "./history";
@@ -20,6 +21,7 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   ﾓｻﾞｲｸ: createMosaic,
   覆焼: createDodge,
   焼込: createBurn,
+  ぼかし: createBlur,
 };
 
 /** 0 から遠い側に丸める */

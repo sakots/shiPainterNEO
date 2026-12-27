@@ -44,7 +44,7 @@ const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   [
     { name: "覆焼", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
     { name: "焼込", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
-    { name: "暈し", draw: FREEHAND, alpha: 128, size: 10, maxSize: 22 },
+    { name: "ぼかし", draw: FREEHAND, alpha: 128, size: 10, maxSize: 22 },
     { name: "ABC", draw: FILL, alpha: 255, size: 10, maxSize: 254 },
     { name: "結合", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
   ],
