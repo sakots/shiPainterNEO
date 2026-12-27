@@ -1,14 +1,15 @@
+import { emptyRect, expandRect, type Brush, type Rect, type StrokeTarget } from "./brush";
 import type { History } from "./history";
 import type { Layer } from "./layer";
-import { PENCIL_SHAPES } from "./pencil-shapes";
+import { createPencil } from "./pencil";
 import { FREEHAND, type Toolbar } from "./toolbar";
+import { createWater } from "./water";
 
-interface Rect {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
+/** 手書きで描けるツール */
+const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
+  鉛筆: createPencil,
+  水彩: createWater,
+};
 
 /** 0 から遠い側に丸める */
 const roundAway = (value: number) => (value < 0 ? -Math.ceil(-value - 1e-9) : Math.ceil(value - 1e-9));
@@ -29,7 +30,9 @@ export function createPainter(
   const pixelsOf = (layer: Layer) => {
     let data = pixels.get(layer);
     if (!data) {
+      // Java 版と同じく、透明な画素は「白・不透明度 0」で持つ
       data = new Uint8ClampedArray(width * height * 4);
+      new Uint32Array(data.buffer).fill(0x00ffffff);
       pixels.set(layer, data);
     }
     return data;
@@ -92,88 +95,30 @@ export function createPainter(
   // 1 本の線の状態
   let stroke: {
     layer: Layer;
-    data: Uint8ClampedArray;
-    /** 線の開始時の画素 */
-    base: Uint8ClampedArray;
-    /** 線が触れたドット */
-    touched: Uint8Array;
-    shape: (typeof PENCIL_SHAPES)[number];
-    color: number[];
-    alpha: number;
+    target: StrokeTarget;
+    brush: Brush;
     x: number;
     y: number;
     /** 線が変えた範囲 */
     rect: Rect;
   } | null = null;
 
-  /** 点の形を (x, y) に打ち、変わった範囲を返す */
-  const stamp = (x: number, y: number, rect: Rect) => {
+  /** ツールの描き方を呼び、変えた範囲を表示し直す */
+  const draw = (paint: (area: Rect) => void) => {
     if (!stroke) return;
-    const { data, base, touched, color, alpha } = stroke;
-    const [offsetX, offsetY, spans] = stroke.shape;
-    for (let row = 0; row * 2 < spans.length; row++) {
-      const py = y + offsetY + row;
-      if (py < 0 || py >= height) continue;
-      const start = x + offsetX + spans[row * 2]!;
-      const end = start + spans[row * 2 + 1]!;
-      for (let px = Math.max(0, start); px < Math.min(width, end); px++) {
-        const position = py * width + px;
-        if (touched[position]) continue;
-        touched[position] = 1;
-        const index = position * 4;
-        const a0 = base[index + 3]!;
-        const a = a0 + Math.trunc(((255 - a0) * alpha) / 255);
-        for (let c = 0; c < 3; c++) {
-          // 元の色と新しい色を、それぞれの寄与で按分する
-          data[index + c] = a === 0 ? 0 : Math.round((color[c]! * alpha + base[index + c]! * (a - alpha)) / a);
-        }
-        data[index + 3] = a;
-      }
-      rect.left = Math.min(rect.left, x + offsetX);
-      rect.top = Math.min(rect.top, y + offsetY);
-      rect.right = Math.max(rect.right, end);
-      rect.bottom = Math.max(rect.bottom, py + 1);
-    }
-  };
-
-  /**
-   * 直前の位置から (x, y) の手前まで点を打ちながら進む。同じ位置ならその位置に打つ。
-   * Java 版と同じドットになるよう、単精度で 1 ドットずつ足して切り捨てる。
-   */
-  const lineTo = (x: number, y: number) => {
-    if (!stroke) return;
-    const rect = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
-    const dx = x - stroke.x;
-    const dy = y - stroke.y;
-    const steps = Math.max(Math.abs(dx), Math.abs(dy));
-    if (steps === 0) {
-      stamp(x, y, rect);
-    } else {
-      const sx = Math.fround(dx / steps);
-      const sy = Math.fround(dy / steps);
-      let fx = stroke.x;
-      let fy = stroke.y;
-      for (let i = 0; i < steps; i++) {
-        stamp(Math.floor(fx), Math.floor(fy), rect);
-        fx = Math.fround(fx + sx);
-        fy = Math.fround(fy + sy);
-      }
-    }
-    stroke.x = x;
-    stroke.y = y;
-    stroke.rect = {
-      left: Math.max(0, Math.min(stroke.rect.left, rect.left)),
-      top: Math.max(0, Math.min(stroke.rect.top, rect.top)),
-      right: Math.min(width, Math.max(stroke.rect.right, rect.right)),
-      bottom: Math.min(height, Math.max(stroke.rect.bottom, rect.bottom)),
-    };
-    show(rect);
+    const area = emptyRect();
+    paint(area);
+    if (area.left >= area.right) return;
+    const { rect } = stroke;
+    expandRect(rect, Math.max(0, area.left), Math.max(0, area.top), Math.min(width, area.right), Math.min(height, area.bottom));
+    show(area);
   };
 
   /** 線の前後の画素を、変えた範囲だけ記録する */
   const record = () => {
     if (!stroke) return;
-    const { layer, data, base, rect } = stroke;
+    const { layer, rect } = stroke;
+    const { data, base } = stroke.target;
     if (rect.left >= rect.right || rect.top >= rect.bottom) return;
     const before = cut(base, rect);
     const after = cut(data, rect);
@@ -187,33 +132,42 @@ export function createPainter(
     const rect = canvas.getBoundingClientRect();
     return [Math.floor(event.clientX - rect.left), Math.floor(event.clientY - rect.top)] as const;
   };
-  const move = (event: PointerEvent) => lineTo(...position(event));
+  const move = (event: PointerEvent) => {
+    if (!stroke) return;
+    const [x, y] = position(event);
+    if (x === stroke.x && y === stroke.y) return;
+    const { x: x0, y: y0, brush } = stroke;
+    draw((area) => brush.move(x0, y0, x, y, area));
+    stroke.x = x;
+    stroke.y = y;
+  };
   canvas.addEventListener("pointerdown", (event) => {
     const tool = toolbar.tool();
-    if (tool.name !== "鉛筆" || tool.draw !== FREEHAND) return;
+    const createBrush = BRUSHES[tool.name];
+    if (!createBrush || tool.draw !== FREEHAND) return;
     canvas.setPointerCapture(event.pointerId);
     const layer = toolbar.layers.current();
     const data = pixelsOf(layer);
     const color = toolbar.color();
-    const [x, y] = position(event);
-    stroke = {
-      layer,
+    const target: StrokeTarget = {
       data,
       base: data.slice(),
-      touched: new Uint8Array(width * height),
-      shape: PENCIL_SHAPES[tool.size]!,
+      width,
+      height,
       color: [1, 3, 5].map((index) => parseInt(color.slice(index, index + 2), 16)),
       alpha: tool.alpha,
-      x,
-      y,
-      rect: { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity },
+      size: tool.size,
     };
-    lineTo(x, y);
+    const [x, y] = position(event);
+    stroke = { layer, target, brush: createBrush(target), x, y, rect: emptyRect() };
+    const { brush } = stroke;
+    draw((area) => brush.down(x, y, area));
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener(
       "pointerup",
       () => {
         canvas.removeEventListener("pointermove", move);
+        brush.up();
         record();
         stroke = null;
       },
