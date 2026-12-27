@@ -10,7 +10,7 @@ export function createWater(target: StrokeTarget): Brush {
   const a = target.alpha / 255;
   // 拾った色を現在の色へ寄せる割合と、画素を近づける割合
   const mix = a / 3;
-  const strength = Math.pow(a, 1.1);
+  const strength = Math.pow(a, 1.05);
   // 現在の色（不透明）
   const pen = [color[0]!, color[1]!, color[2]!, 255];
 

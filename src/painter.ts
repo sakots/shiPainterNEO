@@ -13,7 +13,7 @@ import { createEin } from "./ein";
 import { createEraser, eraseSpans } from "./eraser";
 import { findFloodRegion } from "./flood-fill";
 import type { History } from "./history";
-import type { Layer } from "./layer";
+import { MAX_LAYER_ALPHA, type Layer } from "./layer";
 import { mergeRectangle, type MergeLayer } from "./merge";
 import { createMosaic } from "./mosaic";
 import { createPen } from "./pen";
@@ -40,9 +40,6 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
 };
 
 const rgb = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
-
-/** 0 から遠い側に丸める */
-const roundAway = (value: number) => (value < 0 ? -Math.ceil(-value - 1e-9) : Math.ceil(value - 1e-9));
 
 /** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。 */
 export function createPainter(
@@ -87,10 +84,11 @@ export function createPainter(
           const data = pixelsOf(layer);
           const a = data[index + 3]!;
           if (a === 0) continue;
-          const k = (a / 255) * (layer.alpha / 100);
-          r += roundAway((data[index]! - r) * k);
-          g += roundAway((data[index + 1]! - g) * k);
-          b += roundAway((data[index + 2]! - b) * k);
+          // Java 版と同じく、(色の差) × 画素の不透明度 × レイヤーの不透明度 ÷ 65025 を 0 に近い側へ切り捨てる
+          const k = a * layer.alpha;
+          r += Math.trunc(((data[index]! - r) * k) / 65025);
+          g += Math.trunc(((data[index + 1]! - g) * k) / 65025);
+          b += Math.trunc(((data[index + 2]! - b) * k) / 65025);
         }
         out[index] = r;
         out[index + 1] = g;
@@ -242,7 +240,7 @@ export function createPainter(
     if (destination.alpha === 0) return;
     const visible = toolbar.layers.list.filter((layer) => layer.alpha > 0);
     if (visible.length < 2) return;
-    const layers: MergeLayer[] = visible.map((layer) => ({ data: pixelsOf(layer), opacity: layer.alpha / 100 }));
+    const layers: MergeLayer[] = visible.map((layer) => ({ data: pixelsOf(layer), opacity: layer.alpha / MAX_LAYER_ALPHA }));
     mergeRectangle(rect, width, layers, layers[visible.indexOf(destination)]!, (data) => cut(data, rect));
     const changes = [];
     for (const { data, before } of layers) if (before) changes.push({ data, before });

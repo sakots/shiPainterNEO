@@ -83,7 +83,7 @@ it("色とAを反映し、右端からはみ出す字形は切り取る", () => 
   point(299, 30);
   editor().value = "ABC";
   key("Enter");
-  expect(rgb(299, 29)).toEqual([252, 203, 203]);
+  expect(rgb(299, 29)).toEqual([253, 204, 204]);
   expect(rgb(0, 30)).toEqual([255, 255, 255]);
 });
 

@@ -781,7 +781,7 @@ describe("四角消", () => {
     pointer(canvas(), "pointerup", 20, 30);
 
     const checkErased = () => {
-      expect(pixel(20, 30)).toEqual([122, 73, 73]);
+      expect(pixel(20, 30)).toEqual([123, 74, 74]);
       expect(pixel(49, 31)).toEqual(gray(191));
       expect(pixel(19, 30)).toEqual(gray(0));
       expect(pixel(50, 31)).toEqual(gray(130));
@@ -992,18 +992,48 @@ describe("不透明度と重なり", () => {
     expect(pixel(20, 20)).toEqual(gray(67));
     expect(pixel(15, 15)).toEqual(gray(130));
   });
+
+  it("色の違う半透明の線の交点は Java 版と同じ (189, 140, 140)", () => {
+    setAlpha(125);
+    stroke([10, 20], [30, 20]);
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    setAlpha(125);
+    stroke([20, 10], [20, 30]);
+    expect(pixel(20, 20)).toEqual([189, 140, 140]);
+  });
 });
 
 describe("レイヤーを重ねた表示", () => {
-  it("レイヤーの不透明度 88% で 145 と 89", () => {
+  it("レイヤーの不透明度 88%（255 段階の 226）で 145 と 89", () => {
     setAlpha(125);
     stroke([10, 10], [30, 30]);
     stroke([10, 30], [30, 10]);
     row().click();
-    pointer(layerBar("ﾚｲﾔｰ0"), "pointerdown", 88, 5);
-    pointer(layerBar("ﾚｲﾔｰ0"), "pointerup", 88, 5);
+    // バーの幅 100 の 88.7 は 255 段階の 226
+    pointer(layerBar("ﾚｲﾔｰ0"), "pointerdown", 88.7, 5);
+    pointer(layerBar("ﾚｲﾔｰ0"), "pointerup", 88.7, 5);
+    expect(layerBar("ﾚｲﾔｰ0").textContent).toBe("88%");
     expect(pixel(15, 15)).toEqual(gray(145));
     expect(pixel(20, 20)).toEqual(gray(89));
+  });
+
+  it("半透明の色は 0 に近い側へ切り捨てて重ねる（Java 版と同じ）", () => {
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    setAlpha(125);
+    stroke([10, 10], [30, 10]);
+    expect(pixel(20, 10)).toEqual([253, 204, 204]);
+    // 黒の上では暗い側へ切り捨てる
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(1)")!.click();
+    setAlpha(255);
+    chooseDraw("四角");
+    stroke([0, 40], [60, 60]);
+    row().click();
+    row().click();
+    chooseDraw("手書");
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    setAlpha(125);
+    stroke([10, 50], [30, 50]);
+    expect(pixel(20, 50)).toEqual([122, 73, 73]);
   });
 
   it("非表示のレイヤーは表示しない", () => {

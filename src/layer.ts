@@ -2,11 +2,12 @@ import type { History } from "./history";
 import { openLayerProperty, type BlendMode } from "./layer-property";
 import { createWindow } from "./window";
 
-const MAX_ALPHA = 100;
+/** レイヤーの不透明度の最大値。Java 版と同じ 256 段階で持つ。 */
+export const MAX_LAYER_ALPHA = 255;
 
 export interface Layer {
   name: string;
-  /** 不透明度（%）。0 は非表示。 */
+  /** 不透明度（0〜255）。0 は非表示。 */
   alpha: number;
   mode: BlendMode;
 }
@@ -31,7 +32,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   const layers: Layer[] = [];
   // 作ったレイヤーの通し番号。名前に使う。
   let created = 0;
-  const addLayer = () => layers.push({ name: `ﾚｲﾔｰ${created++}`, alpha: MAX_ALPHA, mode: "normal" });
+  const addLayer = () => layers.push({ name: `ﾚｲﾔｰ${created++}`, alpha: MAX_LAYER_ALPHA, mode: "normal" });
   for (let i = 0; i < count; i++) addLayer();
   let current = 0;
   let win: HTMLElement | null = null;
@@ -51,7 +52,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   };
   const toggleVisible = (layer: Layer) => {
     const before = layer.alpha;
-    setAlpha(layer, before === 0 ? MAX_ALPHA : 0);
+    setAlpha(layer, before === 0 ? MAX_LAYER_ALPHA : 0);
     recordAlpha(layer, before);
   };
 
@@ -71,8 +72,10 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       item.classList.toggle("neo-selected", index === current);
       item.classList.toggle("neo-hidden", alpha === 0);
       name.textContent = layers[index]!.name;
-      bar.textContent = `${alpha}%`;
-      bar.style.background = `linear-gradient(to right, #000000 ${alpha}%, transparent ${alpha}%)`;
+      // 表示は Java 版と同じく百分率を切り捨てる
+      bar.textContent = `${Math.floor((alpha * 100) / MAX_LAYER_ALPHA)}%`;
+      const filled = (alpha / MAX_LAYER_ALPHA) * 100;
+      bar.style.background = `linear-gradient(to right, #000000 ${filled}%, transparent ${filled}%)`;
     });
   };
 
@@ -95,8 +98,8 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     visible.addEventListener("click", () => toggleVisible(layer));
     const fromPosition = (event: PointerEvent) => {
       const rect = bar.getBoundingClientRect();
-      const alpha = Math.round(((event.clientX - rect.left) / rect.width) * MAX_ALPHA);
-      setAlpha(layer, Math.min(MAX_ALPHA, Math.max(0, alpha)));
+      const alpha = Math.floor(((event.clientX - rect.left) / rect.width) * MAX_LAYER_ALPHA);
+      setAlpha(layer, Math.min(MAX_LAYER_ALPHA, Math.max(0, alpha)));
     };
     bar.addEventListener("pointerdown", (event) => {
       bar.setPointerCapture(event.pointerId);
