@@ -4,6 +4,11 @@
 
 ShiPainterNEO（しぃペインターNEO）は、java版のしぃペインターをjavascriptで再現するプロジェクトです。
 
+## 仕様
+
+Typescriptで実装、pnpmを用いてjavascriptとしてリリース。
+APIその他の仕様は[neo](https://github.com/funige/neo)最新版に従う。
+
 ## 開発のサイクル
 
 開発は以下のサイクルで行うこと。
