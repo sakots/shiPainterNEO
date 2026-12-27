@@ -1,0 +1,58 @@
+/** 既定の色。`color_N` の番号順（先頭が `color_1`）。 */
+const DEFAULT_COLORS = [
+  "#ffffff", "#000000",
+  "#888888", "#b47575",
+  "#c096c0", "#fa9696",
+  "#8080ff", "#ffb6ff",
+  "#e7e58d", "#25c7c9",
+  "#99cb7b", "#e7962d",
+  "#f9ddcf", "#fcece2",
+];
+
+/** 番号順の位置を表示順（行ごとに左が偶数番号、右が奇数番号）の位置にする。逆変換も同じ。 */
+const toDisplayIndex = (index: number) => index ^ 1;
+
+/** ツールバーに置くパレットを作る。 */
+export function createPalette(config: Record<string, string>): HTMLElement {
+  const initial = DEFAULT_COLORS.map((color, index) => config[`color_${index + 1}`] ?? color);
+  const colors = [...initial];
+  let current = "#000000";
+  let selected = -1;
+
+  const palette = document.createElement("div");
+  palette.id = "neo-palette";
+  const frameColor = config["tool_color_frame"] ?? "#000000";
+  const tips = colors.map((_, displayIndex) => {
+    const tip = document.createElement("div");
+    tip.className = "neo-color-tip";
+    tip.style.borderColor = frameColor;
+    const index = toDisplayIndex(displayIndex);
+    tip.addEventListener("click", (event) => {
+      if (event.shiftKey) {
+        colors[index] = initial[index]!;
+      } else {
+        current = colors[index]!;
+        selected = index;
+      }
+      render();
+    });
+    tip.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      colors[index] = current;
+      render();
+    });
+    return tip;
+  });
+  palette.append(...tips);
+
+  const render = () => {
+    tips.forEach((tip, displayIndex) => {
+      const index = toDisplayIndex(displayIndex);
+      tip.style.backgroundColor = colors[index]!;
+      tip.classList.toggle("neo-selected", index === selected);
+    });
+  };
+
+  render();
+  return palette;
+}

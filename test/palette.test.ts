@@ -27,8 +27,9 @@ const tips = () => [...document.querySelectorAll<HTMLElement>("#neo-palette > .n
 /** 行・列（0 始まり、列は 0 が左）の色 */
 const tip = (row: number, column: number) => tips()[row * 2 + column]!;
 const toHex = (color: string) => {
-  const rgb = color.match(/\d+/g);
-  return rgb ? `#${rgb.slice(0, 3).map((value) => Number(value).toString(16).padStart(2, "0")).join("")}` : color;
+  if (color.startsWith("#")) return color.toLowerCase();
+  const rgb = color.match(/\d+/g) ?? [];
+  return `#${rgb.slice(0, 3).map((value) => Number(value).toString(16).padStart(2, "0")).join("")}`;
 };
 const colors = () => tips().map((element) => toHex(element.style.backgroundColor));
 const selected = () => tips().flatMap((element, index) => (element.classList.contains("neo-selected") ? [index] : []));

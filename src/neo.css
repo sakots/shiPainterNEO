@@ -63,6 +63,24 @@
   outline-offset: -2px;
 }
 
+#neo-palette {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 1px;
+}
+
+.neo-color-tip {
+  height: 19px;
+  border: 1px solid;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.neo-color-tip.neo-selected {
+  border-color: #ff0000 !important;
+}
+
 .neo-list {
   position: absolute;
   left: 0;
