@@ -43,10 +43,10 @@ const nameInput = () => dialog()!.querySelector("input")!;
 const modeSelect = () => dialog()!.querySelector("select")!;
 
 describe("メニューの開閉", () => {
-  it("メニューボタンで 3 項目の一覧を開く", () => {
+  it("メニューボタンで 4 項目の一覧を開く", () => {
     expect(menuButton().textContent).toBe("メニュー");
     menuButton().click();
-    expect(menuLabels()).toEqual(["新規レイヤー", "削除", "プロパティ"]);
+    expect(menuLabels()).toEqual(["新規レイヤー", "削除", "可視レイヤーの結合", "プロパティ"]);
   });
 
   it("一覧の外を押すと閉じ、レイヤーは変わらない", () => {

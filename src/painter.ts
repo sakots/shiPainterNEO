@@ -15,7 +15,7 @@ import { findFloodRegion } from "./flood-fill";
 import type { History } from "./history";
 import { MAX_LAYER_ALPHA, type Layer } from "./layer";
 import type { BlendMode } from "./layer-property";
-import { mergeRectangle, type MergeLayer } from "./merge";
+import { mergeRectangle, mergeVisibleLayers, type MergeLayer } from "./merge";
 import { createMosaic } from "./mosaic";
 import { createPen } from "./pen";
 import { createPencil, pencilBlend } from "./pencil";
@@ -258,6 +258,44 @@ export function createPainter(
     show(rect);
     record(rect, changes);
   };
+
+  /** 表示中のレイヤーを選択中のレイヤーにまとめ、ほかの表示中のレイヤーを透明にする */
+  const commitMergeVisible = () => {
+    const destination = toolbar.layers.current();
+    const visible = toolbar.layers.list.filter((layer) => layer.alpha > 0);
+    const merged = mergeVisibleLayers(
+      visible.map((layer) => ({ data: pixelsOf(layer), alpha: layer.alpha, mode: layer.mode })),
+      width * height,
+    );
+    const targets = visible.includes(destination) ? visible : [...visible, destination];
+    const states = targets.map((layer) => {
+      const data = pixelsOf(layer);
+      const before = { pixels: data.slice(), alpha: layer.alpha, mode: layer.mode };
+      if (layer === destination) {
+        data.set(merged);
+        layer.mode = "normal";
+      } else {
+        new Uint32Array(data.buffer).fill(TRANSPARENT_PIXEL);
+      }
+      if (layer.alpha > 0) layer.alpha = MAX_LAYER_ALPHA;
+      const after = { pixels: data.slice(), alpha: layer.alpha, mode: layer.mode };
+      return { layer, data, before, after };
+    });
+    const restore = (state: "before" | "after") => {
+      for (const entry of states) {
+        const { pixels: saved, alpha, mode } = entry[state];
+        entry.data.set(saved);
+        entry.layer.alpha = alpha;
+        entry.layer.mode = mode;
+      }
+      toolbar.layers.refresh();
+      showAll();
+    };
+    toolbar.layers.refresh();
+    showAll();
+    history.push({ undo: () => restore("before"), redo: () => restore("after") });
+  };
+  toolbar.layers.onMergeVisible = commitMergeVisible;
 
   const commitFlip = (rect: Rect, vertical: boolean) => {
     const data = pixelsOf(toolbar.layers.current());
