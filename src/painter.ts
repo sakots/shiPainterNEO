@@ -11,6 +11,7 @@ import { createLine, createLinePreview, type LinePreview } from "./line";
 import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
 import { createEraser, eraseSpans } from "./eraser";
+import { findFloodRegion } from "./flood-fill";
 import type { History } from "./history";
 import type { Layer } from "./layer";
 import { mergeRectangle, type MergeLayer } from "./merge";
@@ -20,7 +21,7 @@ import { createPencil, pencilBlend } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import { createSoftEraser } from "./soft-eraser";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
-import { BEZIER, CURVE, FREEHAND, LINE, OVAL, OVAL_OUTLINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
+import { BEZIER, CURVE, FILL, FREEHAND, LINE, OVAL, OVAL_OUTLINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
 
 /** 手書きで描けるツール */
@@ -201,6 +202,29 @@ export function createPainter(
       painted ||= start < end;
     });
     if (!painted) return;
+    show(rect);
+    record(rect, [{ data, before }]);
+  };
+  /** 塗潰しで塗るツール */
+  const FLOOD_TOOLS: Record<string, true> = { 鉛筆: true, ｴｱﾌﾞﾗｼ: true };
+  /** 押した画素と同じ色がつながる範囲を、鉛筆の重ね方で 1 回だけ塗る */
+  const commitFloodFill = (x: number, y: number) => {
+    const { alpha } = toolbar.tool();
+    if (alpha === 0 || x < 0 || y < 0 || x >= width || y >= height) return;
+    const data = pixelsOf(toolbar.layers.current());
+    const words = new Uint32Array(data.buffer);
+    const { spans, rect } = findFloodRegion(words, width, height, x, y);
+    const before = cut(data, rect);
+    const color = rgb(toolbar.color());
+    let changed = false;
+    for (let i = 0; i < spans.length; i += 2) {
+      for (let position = spans[i]!; position < spans[i + 1]!; position++) {
+        const old = words[position];
+        pencilBlend(data, data, position * 4, color, alpha);
+        changed ||= words[position] !== old;
+      }
+    }
+    if (!changed) return;
     show(rect);
     record(rect, [{ data, before }]);
   };
@@ -424,6 +448,10 @@ export function createPainter(
       event.preventDefault();
       textInput ??= createTextInput(canvas, commitText);
       textInput.open(...position(event));
+      return;
+    }
+    if (tool.draw === FILL) {
+      if (event.button === 0 && FLOOD_TOOLS[tool.name]) commitFloodFill(...position(event));
       return;
     }
     const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL || tool.draw === OVAL_OUTLINE)

@@ -335,9 +335,15 @@ describe("塗潰しで塗る", () => {
     expect(pixel(30, 120)).toEqual([189, 140, 140]);
     expect(pixel(80, 120)).toEqual(pixel(80, 130));
     expect(pixel(80, 120)).not.toEqual([189, 140, 140]);
-    expect(pixel(200, 200)).toEqual(gray(255));
+    // 何も描いていない所は、同じ色・A の鉛筆で描いた点と同じ色になる
+    chooseDraw("手書");
+    stroke([250, 250]);
+    const dot = pixel(250, 250);
+    chooseDraw("塗潰し");
     stroke([200, 200]);
-    expect(pixel(200, 200)).toEqual([253, 204, 204]);
+    expect(dot).not.toEqual(gray(255));
+    expect(pixel(200, 200)).toEqual(dot);
+    expect(pixel(250, 250)).toEqual(dot);
     expect(pixel(30, 120)).toEqual([189, 140, 140]);
   });
 
