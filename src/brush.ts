@@ -50,5 +50,5 @@ export interface Brush {
   /** 直前の位置 (x0, y0) から今の位置 (x, y) へ動かした */
   move(x0: number, y0: number, x: number, y: number, area: Rect): void;
   /** 離した */
-  up(): void;
+  up(area: Rect): void;
 }
