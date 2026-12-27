@@ -27,9 +27,14 @@ export function rgbToHsb(r: number, g: number, b: number): [number, number, numb
 
 /** H・S・B（0〜255）から R・G・B（0〜255）を求める */
 export function hsbToRgb(hue: number, saturation: number, brightness: number): [number, number, number] {
-  const h = f(hue / 255);
-  const s = f(saturation / 255);
-  const v = f(brightness / 255);
+  return hsbFractionToRgb(hue / 255, saturation / 255, brightness / 255);
+}
+
+/** H・S・B（0〜1 の実数）から、`Color.HSBtoRGB` と同じく単精度で R・G・B（0〜255）を求める */
+export function hsbFractionToRgb(hue: number, saturation: number, brightness: number): [number, number, number] {
+  const h = f(hue);
+  const s = f(saturation);
+  const v = f(brightness);
   const toByte = (value: number) => Math.trunc(f(f(value * 255) + 0.5));
   if (s === 0) {
     const gray = toByte(v);
