@@ -2,6 +2,7 @@ import { createAirbrush } from "./airbrush";
 import { emptyRect, expandRect, TRANSPARENT_PIXEL, type Brush, type Rect, type StrokeTarget } from "./brush";
 import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
+import { createCurve } from "./curve";
 import { createBurn, createDodge } from "./dodge";
 import { createEin } from "./ein";
 import { createEraser, eraseRectangle } from "./eraser";
@@ -14,7 +15,7 @@ import { createPencil } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import { createSoftEraser } from "./soft-eraser";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
-import { FREEHAND, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
+import { CURVE, FREEHAND, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 import { createWater } from "./water";
 
 /** 手書きで描けるツール */
@@ -370,7 +371,7 @@ export function createPainter(
       return;
     }
     const createBrush = BRUSHES[tool.name];
-    if (!createBrush || tool.draw !== FREEHAND) return;
+    if (!createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE)) return;
     canvas.setPointerCapture(event.pointerId);
     const layer = toolbar.layers.current();
     const data = pixelsOf(layer);
@@ -385,7 +386,7 @@ export function createPainter(
     };
     const [x, y] = position(event);
     const rect = emptyRect();
-    const brush = createBrush(target);
+    const brush = tool.draw === CURVE ? createCurve(createBrush(target)) : createBrush(target);
     stroke = { brush, x, y, rect };
     draw((area) => brush.down(x, y, area));
     canvas.addEventListener("pointermove", move);
@@ -393,7 +394,7 @@ export function createPainter(
       "pointerup",
       () => {
         canvas.removeEventListener("pointermove", move);
-        brush.up();
+        draw((area) => brush.up(area));
         if (rect.left < rect.right && rect.top < rect.bottom) record(rect, [{ data, before: cut(target.base, rect) }]);
         stroke = null;
       },
