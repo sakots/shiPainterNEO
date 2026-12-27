@@ -250,7 +250,7 @@ export function createPainter(
     if (destination.alpha === 0) return;
     const visible = toolbar.layers.list.filter((layer) => layer.alpha > 0);
     if (visible.length < 2) return;
-    const layers: MergeLayer[] = visible.map((layer) => ({ data: pixelsOf(layer), opacity: layer.alpha / MAX_LAYER_ALPHA }));
+    const layers: MergeLayer[] = visible.map((layer) => ({ data: pixelsOf(layer), alpha: layer.alpha, mode: layer.mode }));
     mergeRectangle(rect, width, layers, layers[visible.indexOf(destination)]!, (data) => cut(data, rect));
     const changes = [];
     for (const { data, before } of layers) if (before) changes.push({ data, before });
