@@ -55,9 +55,9 @@ it("下から上に重ね、逆向きに囲った範囲だけを選択中のレ�
   toggle(3);
   select(1);
   selectMerge();
-  // 線四でも枠内全体をまとめる。
+  // 線四角でも枠内全体をまとめる。
   pointer("pointerdown", [0, 0], document.querySelector("#neo-draw")!);
-  const outline = [...document.querySelectorAll(".neo-list > *")].find((item) => item.textContent === "線四")!;
+  const outline = [...document.querySelectorAll(".neo-list > *")].find((item) => item.textContent === "線四角")!;
   pointer("pointerup", [0, 0], outline);
   drag([120, 38], [100, 28]);
   toggle(0);

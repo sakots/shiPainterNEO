@@ -1,4 +1,5 @@
 import { trackPointer } from "./drag";
+import { messages } from "./i18n";
 import { MAX_MOVE } from "./tap";
 
 /** 右クリックに反応する部品 */
@@ -13,8 +14,8 @@ export function createRightButton(container: HTMLElement, config: Record<string,
   const button = document.createElement("button");
   button.type = "button";
   button.id = "neo-right";
-  button.textContent = "右";
-  button.title = "次に押した所を右クリックとして扱う";
+  button.textContent = messages().right;
+  button.title = messages().rightHint;
   button.style.setProperty("--neo-bk", config["window_color_bk"] ?? "#cfcfff");
   button.style.setProperty("--neo-text", config["window_color_text"] ?? "#505078");
   let armed = false;

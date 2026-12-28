@@ -86,6 +86,21 @@
 - **WHEN** バージョン `1.0.0-alpha.2` の描画画面が起動する
 - **THEN** 左下に `ShiPainterNEO 1.0.0α2` が表示される
 
+### Requirement: 表示する言語
+システムは、描画画面と再生画面の文字・確認・エラーを、起動パラメータ `neo_language`、無ければ起動対象かその外側でいちばん近い `lang` 属性の言語で表示しなければならない（SHALL）。対応する言語は日本語・英語・簡体字中国語・繁体字中国語・韓国語・スペイン語・ポルトガル語とし、対応していない言語なら英語、どちらの指定も無ければ日本語で表示しなければならない（SHALL）。
+
+#### Scenario: 掲示板の言語
+- **WHEN** `<html lang="es-MX">` のページで起動する
+- **THEN** スペイン語で表示される
+
+#### Scenario: パラメータの優先
+- **WHEN** `<html lang="ja">` のページで `neo_language` に `en` を指定して起動する
+- **THEN** 英語で表示される
+
+#### Scenario: 中国語の地域
+- **WHEN** `lang` が `zh-TW` のページで起動する
+- **THEN** 繁体字で表示される
+
 ### Requirement: 自動起動と開始通知
 システムは、`DOMContentLoaded` 時に `Neo.init()` が `true` を返した場合は `Neo.start()` を実行しなければならない（SHALL）。`Neo.start()` は `document.paintbbs` に `Neo` を設定し、ページに関数 `paintBBSCallback` があれば引数 `"start"` で呼ばなければならない（SHALL）。
 

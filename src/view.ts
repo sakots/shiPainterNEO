@@ -1,4 +1,5 @@
 import { trackPointer } from "./drag";
+import { messages } from "./i18n";
 
 /** 倍率の段階。ブラウザーの縮小は隣の 2 ドットまでしか混ぜず、1/3 以下では細い線が消えるので 1/2 までにする */
 const SCALES = [1 / 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -76,8 +77,8 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
     });
     return thumb;
   };
-  createButton("neo-zoom-in", "＋", "拡大", 1);
-  createButton("neo-zoom-out", "−", "縮小", -1);
+  createButton("neo-zoom-in", "＋", messages().zoomIn, 1);
+  createButton("neo-zoom-out", "−", messages().zoomOut, -1);
   const thumbX = createBar("neo-scroll-x", "clientX", () => x, (to) => { x = to; });
   const thumbY = createBar("neo-scroll-y", "clientY", () => y, (to) => { y = to; });
 

@@ -1,12 +1,17 @@
-import { createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+import { COLOR_ICON, createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
 import { createColorWindow } from "./color-window";
 import { hsbToRgb, rgbToHsb } from "./hsb";
 import type { History } from "./history";
+import { messages } from "./i18n";
 import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
 import { MAX_MOVE } from "./tap";
+import {
+  AIRBRUSH, BLUR, BURN, CLEAR, COPY, DODGE, EIN, ERASER, FLIP_HORIZONTAL, FLIP_VERTICAL, MERGE, MOSAIC, PEN, PENCIL,
+  RECT_ERASER, ROTATE, SOFT_ERASER, TEXT, WATER,
+} from "./tools";
 import { createWindow } from "./window";
 
 /** ボタンの中身をラベルと画像（あれば）にする */
@@ -15,15 +20,13 @@ const setContent = (button: HTMLElement, label: string, icon: string | undefined
   if (icon) button.append(createIcon(icon));
 };
 
-const DRAW_METHODS = ["手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕円", "塗潰し"];
-const MASK_MODES = ["通常", "マスク", "逆マスク"];
-
 /**
- * `draw` は DRAW_METHODS の初期インデックス。null は描画方法なし。
+ * `draw` は描画方法（`FREEHAND`〜`FILL`）の初期値。null は描画方法なし。
  * `alpha` は不透明度（0〜255）、`size` はサイズ（0〜`maxSize`）。
  */
 export interface Tool {
-  name: string;
+  /** `src/tools.ts` の番号 */
+  id: number;
   draw: number | null;
   alpha: number;
   size: number;
@@ -42,31 +45,31 @@ export const FILL = 8;
 
 const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   [
-    { name: "鉛筆", draw: FREEHAND, alpha: 255, size: 0, maxSize: 22 },
-    { name: "水彩", draw: FREEHAND, alpha: 180, size: 12, maxSize: 17 },
-    { name: "エアブラシ", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
-    { name: "ペン", draw: CURVE, alpha: 120, size: 1, maxSize: 31 },
-    { name: "Ein", draw: FREEHAND, alpha: 164, size: 0, maxSize: 7 },
-    { name: "モザイク", draw: FREEHAND, alpha: 50, size: 0, maxSize: 22 },
+    { id: PENCIL, draw: FREEHAND, alpha: 255, size: 0, maxSize: 22 },
+    { id: WATER, draw: FREEHAND, alpha: 180, size: 12, maxSize: 17 },
+    { id: AIRBRUSH, draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
+    { id: PEN, draw: CURVE, alpha: 120, size: 1, maxSize: 31 },
+    { id: EIN, draw: FREEHAND, alpha: 164, size: 0, maxSize: 7 },
+    { id: MOSAIC, draw: FREEHAND, alpha: 50, size: 0, maxSize: 22 },
   ],
   [
-    { name: "覆焼", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
-    { name: "焼込", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
-    { name: "ぼかし", draw: FREEHAND, alpha: 128, size: 10, maxSize: 22 },
-    { name: "ABC", draw: FILL, alpha: 255, size: 10, maxSize: 254 },
-    { name: "結合", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
+    { id: DODGE, draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
+    { id: BURN, draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
+    { id: BLUR, draw: FREEHAND, alpha: 128, size: 10, maxSize: 22 },
+    { id: TEXT, draw: FILL, alpha: 255, size: 10, maxSize: 254 },
+    { id: MERGE, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
   ],
   [
-    { name: "コピ", draw: null, alpha: 255, size: 0, maxSize: 22 },
-    { name: "左右", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
-    { name: "上下", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
-    { name: "傾け", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
+    { id: COPY, draw: null, alpha: 255, size: 0, maxSize: 22 },
+    { id: FLIP_HORIZONTAL, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
+    { id: FLIP_VERTICAL, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
+    { id: ROTATE, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
   ],
   [
-    { name: "消し", draw: FREEHAND, alpha: 255, size: 13, maxSize: 22 },
-    { name: "薄消", draw: FREEHAND, alpha: 255, size: 13, maxSize: 17 },
-    { name: "四角消", draw: RECT, alpha: 255, size: 0, maxSize: 254 },
-    { name: "全消", draw: null, alpha: 255, size: 0, maxSize: 22 },
+    { id: ERASER, draw: FREEHAND, alpha: 255, size: 13, maxSize: 22 },
+    { id: SOFT_ERASER, draw: FREEHAND, alpha: 255, size: 13, maxSize: 17 },
+    { id: RECT_ERASER, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
+    { id: CLEAR, draw: null, alpha: 255, size: 0, maxSize: 22 },
   ],
 ];
 
@@ -102,7 +105,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const frameColor = config["tool_color_frame"] ?? "#000000";
   const button2Color = config["tool_color_button2"] ?? "#f8daaa";
 
-  const toolbar = createWindow("neo-toolbar", "ツールバー", config);
+  const toolbar = createWindow("neo-toolbar", messages().toolbar, config);
 
   const createButton = (backgroundColor: string, id?: string): HTMLElement => {
     const button = document.createElement("div");
@@ -117,7 +120,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     createButton(config["tool_color_button"] ?? "#e8dfae", `neo-tool${group}`),
   );
   const colorButton = createButton(config["tool_color_button"] ?? "#e8dfae", "neo-color");
-  setContent(colorButton, "カラー", TOOL_ICONS["カラー"]);
+  setContent(colorButton, messages().color, COLOR_ICON);
   const drawButton = createButton(button2Color, "neo-draw");
   const maskButton = createButton(button2Color, "neo-mask");
   maskButton.classList.add("neo-has-list");
@@ -197,14 +200,14 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
 
   const render = () => {
     toolButtons.forEach((button, group) => {
-      const name = groups[group]![shown[group]!]!.name;
-      setContent(button, name, TOOL_ICONS[name]);
+      const { id } = groups[group]![shown[group]!]!;
+      setContent(button, messages().tools[id]!, TOOL_ICONS[id]);
       button.classList.toggle("neo-selected", group === selected);
     });
     const draw = filling ? FILL : currentTool().draw;
-    setContent(drawButton, draw === null ? "" : DRAW_METHODS[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
+    setContent(drawButton, draw === null ? "" : messages().draws[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
     drawButton.classList.toggle("neo-has-list", currentTool().draw !== null);
-    maskButton.textContent = MASK_MODES[mask]!;
+    maskButton.textContent = messages().masks[mask]!;
     maskStrip.style.backgroundColor = maskColor;
     maskButton.append(maskStrip);
     alphaSlider.setValue(currentTool().alpha);
@@ -240,7 +243,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const openList = (
     down: PointerEvent,
     button: HTMLElement,
-    labels: string[],
+    labels: readonly string[],
     icons: (string | undefined)[],
     choose: (index: number) => void,
   ) => {
@@ -302,9 +305,9 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   drawButton.addEventListener("pointerdown", (event) => {
     const tool = currentTool();
     if (tool.draw === null) return;
-    openList(event, drawButton, DRAW_METHODS, DRAW_ICONS, (index) => {
+    openList(event, drawButton, messages().draws, DRAW_ICONS, (index) => {
       tool.draw = index;
-      if (tool.name === "四角消") {
+      if (tool.id === RECT_ERASER) {
         // 図形の線幅は 254 まで、筆の先は 22 までしか無い
         tool.maxSize = index >= RECT && index <= OVAL_OUTLINE ? 254 : 22;
         tool.size = Math.min(tool.size, tool.maxSize);
@@ -319,7 +322,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   });
   maskButton.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
-    openList(event, maskButton, MASK_MODES, [], (index) => {
+    openList(event, maskButton, messages().masks, [], (index) => {
       mask = index;
     });
   });

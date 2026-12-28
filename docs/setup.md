@@ -65,6 +65,7 @@
 | `window_color_text` | ウインドウと上端のバーの文字色 | `#505078` |
 | `window_color_frame` | ウインドウの枠の色 | `#000000` |
 | `color_bar` | キャンバスの枠のスクロールバーのつまみの色 | `#6f6fae` |
+| `neo_language` | 表示する言語。`ja`・`en`・`zh-Hans`・`zh-Hant`・`ko`・`es`・`pt`（[表示する言語](#表示する言語)） | 掲示板の `lang` 属性 |
 | `image_canvas` | 起動時に最下層へ原寸で置く静止画のURL。相対URLはページ基準。別オリジンの画像はCORSが必要 | なし |
 | `pch_file` | 投稿時に受け取ったファイル（npch）のURL。レイヤーを元に戻して起動し、`image_canvas` と `layer_count` は使いません。読み込めないときは `image_canvas` の絵で起動します | なし |
 | `thumbnail_type` | `animation` なら、投稿のときにレイヤーと描いた手順のファイル（npch）も送ります | なし |
@@ -110,6 +111,16 @@ PaintBBS NEOと同じように、掲示板のCSSでも色を変えられます�
   - `paintBBSCallback("header")`: 送る直前。空でない文字列を返すと、`send_header` の代わりに拡張ヘッダとして送ります。
 - `neo:fullscreenchange`: 「窓」で表示を切り替えたときに `document` に届くイベントです。`event.detail.fullscreen` は、画面いっぱいなら `true`、戻したら `false` です。
 - `Neo.handleExit`: 関数を入れておくと、投稿できた後にページを移る代わりにこれを呼びます。
+
+## 表示する言語
+
+日本語・英語・簡体字中国語・繁体字中国語・韓国語・スペイン語・ポルトガル語で表示できます。次の順に決めます。
+
+1. 起動パラメータ `neo_language`
+2. 起動対象か、その外側でいちばん近い要素の `lang` 属性。普通は `<html lang="en">` のような掲示板の言語です
+3. どちらも無ければ日本語
+
+`en-US`・`zh-TW`・`pt-BR` のような地域付きの指定もできます。`zh` は簡体字、`zh-TW`・`zh-HK`・`zh-MO` は繁体字です。対応していない言語では英語で表示します。再生画面も同じです。言語は起動するときに決まります。
 
 ## 投稿の受け取り
 

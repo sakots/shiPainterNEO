@@ -307,10 +307,10 @@
 
 .neo-icon {
   position: absolute;
-  top: 1px;
+  top: 0;
   right: 1px;
-  width: 30px;
-  height: 14px;
+  width: 24px;
+  height: 11px;
   pointer-events: none;
 }
 
@@ -601,4 +601,16 @@
 .neo-list > .neo-tool-button:hover {
   outline: 1px solid #ff0000;
   outline-offset: -2px;
+}
+
+/* 「右」以外の言語では、文字数が多い */
+.NEO:not(:lang(ja)) > #neo-right {
+  font-size: 14px;
+}
+
+/* 欧文は語が長い */
+.neo-tool-button:is(:lang(en), :lang(es), :lang(pt)) {
+  padding-top: 9px;
+  font-size: 10px;
+  line-height: 12px;
 }

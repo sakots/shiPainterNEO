@@ -1,18 +1,19 @@
 import type { SpanVisitor } from "./brush";
+import { BLUR, BURN, DODGE, MOSAIC } from "./tools";
 
 /** 図形で効果をかけるツール */
-export const SHAPE_EFFECT_TOOLS: Record<string, true> = { モザイク: true, 覆焼: true, 焼込: true, ぼかし: true };
+export const SHAPE_EFFECT_TOOLS: ReadonlySet<number> = new Set([MOSAIC, DODGE, BURN, BLUR]);
 
 /**
- * Java 版と同じく、図形の画素（`spans` が上の行から順に、各行は左から渡す）に、ツール `name` の効果を 1 回ずつかける。
+ * Java 版と同じく、図形の画素（`spans` が上の行から順に、各行は左から渡す）に、ツール `tool` の効果を 1 回ずつかける。
  * `alpha` は選択中のツールの不透明度。
  */
 export function applyShapeEffect(
-  name: string, data: Uint8ClampedArray, width: number, height: number, alpha: number, spans: SpanVisitor,
+  tool: number, data: Uint8ClampedArray, width: number, height: number, alpha: number, spans: SpanVisitor,
 ): void {
   const scale = 1 + alpha / 255;
-  if (name === "覆焼" || name === "焼込") {
-    const darken = name === "焼込";
+  if (tool === DODGE || tool === BURN) {
+    const darken = tool === BURN;
     spans((start, end) => {
       for (let i = start * 4; i < end * 4; i += 4) {
         for (let k = i; k < i + 3; k++) {
@@ -22,7 +23,7 @@ export function applyShapeEffect(
     });
     return;
   }
-  if (name === "ぼかし") {
+  if (tool === BLUR) {
     // 今の値（先にぼかした画素も含む）の周囲 3 × 3 の平均へ近づける
     spans((start, end) => {
       for (let position = start; position < end; position++) {

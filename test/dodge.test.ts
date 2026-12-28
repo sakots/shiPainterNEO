@@ -55,7 +55,7 @@ const setAlpha255 = () => {
   pointer(bar, "pointerdown", 100, 5);
   pointer(bar, "pointerup", 100, 5);
 };
-/** 覆焼（サイズ 12・A64）を選ぶ */
+/** 覆い焼き（サイズ 12・A64）を選ぶ */
 const dodge = () => document.getElementById("neo-tool1")!.click();
 /** (30, y) から (230, y) まで 1 ドットずつ動かして引く */
 const line = (y: number) => {
@@ -65,10 +65,10 @@ const line = (y: number) => {
 };
 const gray = (value: number) => [value, value, value];
 
-describe("覆焼で描く", () => {
-  it("ツールは覆焼", () => {
+describe("覆い焼きで描く", () => {
+  it("ツールは覆い焼き", () => {
     dodge();
-    expect(document.getElementById("neo-tool1")!.textContent).toBe("覆焼");
+    expect(document.getElementById("neo-tool1")!.textContent).toBe("覆い焼き");
   });
 
   it("A255 で 1 回押すと 136 が Java 版の 168 から 1 段階以内になる", () => {

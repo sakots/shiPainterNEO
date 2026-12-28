@@ -5,6 +5,7 @@ import { readParams, type BootParams } from "./config";
 import { canvasSize, createContainer } from "./container";
 import { applyCssColors } from "./css-colors";
 import { createHistory, historyLimit } from "./history";
+import { messages, selectLanguage } from "./i18n";
 import { decodeNpch, type SavedLayers } from "./npch";
 import { createPainter } from "./painter";
 import { restoreOperations, type RestoredOperation } from "./restore-history";
@@ -85,14 +86,14 @@ async function loadInitial(config: Record<string, string>, layerFile?: string, i
       const operations = await restoreOperations(content, width, height, historyLimit(config)).catch(() => []);
       return { content, operations, errors };
     } catch {
-      errors.push("レイヤーを復元できませんでした。");
+      errors.push(messages().layersFailed);
     }
   }
   if (imageFile) {
     try {
       return { content: await loadImage(imageFile, width, height), errors };
     } catch {
-      errors.push("画像を読み込めませんでした。");
+      errors.push(messages().imageFailed);
     }
   }
   return { errors };
@@ -117,6 +118,7 @@ export const Neo: NeoApi = {
       Neo.applet = applet;
       Neo.config = readParams(applet, Neo.params ?? Neo.param, name);
       applyCssColors(Neo.config);
+      selectLanguage(Neo.config, applet);
       return true;
     }
     return false;

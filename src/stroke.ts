@@ -12,22 +12,25 @@ import { createPencil } from "./pencil";
 import { createSoftEraser } from "./soft-eraser";
 import { rgb } from "./surface";
 import { CURVE, LINE } from "./toolbar";
+import {
+  AIRBRUSH, BLUR, BURN, DODGE, EIN, ERASER, MOSAIC, PEN, PENCIL, RECT_ERASER, SOFT_ERASER, WATER,
+} from "./tools";
 import { createWater } from "./water";
 
-/** 手書きで描けるツール */
-export const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
-  鉛筆: createPencil,
-  水彩: createWater,
-  エアブラシ: createAirbrush,
-  ペン: createPen,
-  Ein: createEin,
-  モザイク: createMosaic,
-  覆焼: createDodge,
-  焼込: createBurn,
-  ぼかし: createBlur,
-  消し: createEraser,
-  薄消: createSoftEraser,
-  四角消: createEraser,
+/** 手書きで描けるツールの番号 → 筆 */
+export const BRUSHES: Record<number, (target: StrokeTarget) => Brush> = {
+  [PENCIL]: createPencil,
+  [WATER]: createWater,
+  [AIRBRUSH]: createAirbrush,
+  [PEN]: createPen,
+  [EIN]: createEin,
+  [MOSAIC]: createMosaic,
+  [DODGE]: createDodge,
+  [BURN]: createBurn,
+  [BLUR]: createBlur,
+  [ERASER]: createEraser,
+  [SOFT_ERASER]: createSoftEraser,
+  [RECT_ERASER]: createEraser,
 };
 
 /** マスクの色（`#rrggbb`）と、逆マスクかどうか */
@@ -38,7 +41,8 @@ export interface Mask {
 
 /** 1 本の線の描き方 */
 export interface StrokeStyle {
-  tool: string;
+  /** `src/tools.ts` の番号 */
+  tool: number;
   /** 描画方法（`FREEHAND`・`CURVE`・`LINE`） */
   draw: number;
   /** `#rrggbb` */

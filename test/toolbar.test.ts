@@ -32,10 +32,10 @@ const choose = (button: HTMLElement, label: string | null) => {
 };
 
 describe("ツールバーの表示", () => {
-  it("起動直後は鉛筆・手書・通常で、鉛筆が選択状態", () => {
+  it("起動直後は鉛筆・手書き・通常で、鉛筆が選択状態", () => {
     expect(byId("neo-toolbar").querySelector(".neo-window-title")?.textContent).toBe("ツールバー");
-    expect(toolLabels()).toEqual(["鉛筆", "覆焼", "コピ", "消し"]);
-    expect(draw().textContent).toBe("手書");
+    expect(toolLabels()).toEqual(["鉛筆", "覆い焼き", "コピー", "消しゴム"]);
+    expect(draw().textContent).toBe("手書き");
     expect(mask().textContent).toBe("通常");
     expect(selectedTools()).toEqual([0]);
   });
@@ -44,9 +44,9 @@ describe("ツールバーの表示", () => {
 describe("ツールの系統と切り替え", () => {
   it.each([
     [0, ["鉛筆", "水彩", "エアブラシ", "ペン", "Ein", "モザイク"]],
-    [1, ["覆焼", "焼込", "ぼかし", "ABC", "結合"]],
-    [2, ["コピ", "左右", "上下", "傾け"]],
-    [3, ["消し", "薄消", "四角消", "全消"]],
+    [1, ["覆い焼き", "焼き込み", "ぼかし", "ABC", "結合"]],
+    [2, ["コピー", "左右反転", "上下反転", "傾け"]],
+    [3, ["消しゴム", "薄消し", "四角消し", "全消し"]],
   ])("系統 %i は順に切り替わり、最後から先頭に戻る", (group, names) => {
     if (group !== 0) tool(group).click();
     const seen = [tool(group).textContent];
@@ -60,7 +60,7 @@ describe("ツールの系統と切り替え", () => {
 
   it("未選択のボタンを押すと表示はそのままで選択状態だけ移る", () => {
     tool(1).click();
-    expect(tool(1).textContent).toBe("覆焼");
+    expect(tool(1).textContent).toBe("覆い焼き");
     expect(selectedTools()).toEqual([1]);
   });
 
@@ -85,10 +85,10 @@ describe("描画方法", () => {
       }
     }
     expect(seen).toEqual([
-      ...["手書", "手書", "手書", "曲線", "手書", "手書"],
-      ...["手書", "手書", "手書", "塗潰し", "四角"],
+      ...["手書き", "手書き", "手書き", "曲線", "手書き", "手書き"],
+      ...["手書き", "手書き", "手書き", "塗潰し", "四角"],
       ...["", "四角", "四角", "四角"],
-      ...["手書", "手書", "四角", ""],
+      ...["手書き", "手書き", "四角", ""],
     ]);
   });
 
@@ -97,7 +97,7 @@ describe("描画方法", () => {
     expect(list()).toBeNull();
     expect(draw().textContent).toBe("直線");
     tool(0).click();
-    expect(draw().textContent).toBe("手書");
+    expect(draw().textContent).toBe("手書き");
     for (let i = 0; i < 5; i++) tool(0).click();
     expect(tool(0).textContent).toBe("鉛筆");
     expect(draw().textContent).toBe("直線");
@@ -106,14 +106,14 @@ describe("描画方法", () => {
   it("一覧には 9 種類が並ぶ", () => {
     pointer(draw(), "pointerdown");
     expect([...(list()?.children ?? [])].map((item) => item.textContent)).toEqual([
-      "手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕円", "塗潰し",
+      "手書き", "曲線", "直線", "ベジェ", "四角", "線四角", "楕円", "線楕円", "塗潰し",
     ]);
   });
 
   it("一覧の外で離すと変わらない", () => {
     choose(draw(), null);
     expect(list()).toBeNull();
-    expect(draw().textContent).toBe("手書");
+    expect(draw().textContent).toBe("手書き");
   });
 
   it("描画方法なしのツールでは一覧を開かない", () => {
@@ -146,7 +146,7 @@ describe("タップで開く一覧", () => {
     touch(draw(), "pointerdown");
     touch(item("曲線"), "pointerup", 5);
     expect(list()).not.toBeNull();
-    expect(draw().textContent).toBe("手書");
+    expect(draw().textContent).toBe("手書き");
   });
 
   it("同じボタンか外を押すと閉じ、キャンバスには描かない", () => {

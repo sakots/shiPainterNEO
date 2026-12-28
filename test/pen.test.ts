@@ -51,13 +51,13 @@ const setAlpha = (value: number) => {
   pointer(bar, "pointerdown", (value / 255) * 100, 5);
   pointer(bar, "pointerup", (value / 255) * 100, 5);
 };
-/** ペン（手書・黒・サイズ 1・A120）を選ぶ */
+/** ペン（手書き・黒・サイズ 1・A120）を選ぶ */
 const pen = () => {
   const button = document.getElementById("neo-tool0")!;
   for (let i = 0; i < 3; i++) button.click();
   const draw = document.getElementById("neo-draw")!;
   pointer(draw, "pointerdown");
-  const item = [...document.querySelector<HTMLElement>(".neo-list")!.children].find((child) => child.textContent === "手書");
+  const item = [...document.querySelector<HTMLElement>(".neo-list")!.children].find((child) => child.textContent === "手書き");
   pointer(item!, "pointerup");
   palette(0);
 };

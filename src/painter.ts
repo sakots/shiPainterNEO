@@ -5,6 +5,7 @@ import {
 } from "./brush";
 import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createBezierTool, type BezierTool } from "./bezier";
+import { messages } from "./i18n";
 import { createLinePreview, type LinePreview } from "./line";
 import { eraseSpans } from "./eraser";
 import { findFloodRegion } from "./flood-fill";
@@ -18,6 +19,9 @@ import { createRecorder, type Recorder } from "./recorder";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
 import type { RestoredOperation } from "./restore-history";
 import { beginStroke, BRUSHES, lockedPixels, type StrokeStyle } from "./stroke";
+import {
+  AIRBRUSH, CLEAR, COPY, EIN, ERASER, FLIP_HORIZONTAL, FLIP_VERTICAL, MERGE, PEN, PENCIL, RECT_ERASER, ROTATE, SOFT_ERASER, TEXT,
+} from "./tools";
 import { createSurface, rgb } from "./surface";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
 import { BEZIER, CURVE, FILL, FREEHAND, LINE, OVAL, OVAL_OUTLINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
@@ -170,9 +174,9 @@ export function createPainter(
 
   let selection: RectangleSelection | undefined;
   /** 四角で塗るツール */
-  const FILL_TOOLS: Record<string, true> = { 鉛筆: true, エアブラシ: true, ペン: true, Ein: true };
+  const FILL_TOOLS: ReadonlySet<number> = new Set([PENCIL, AIRBRUSH, PEN, EIN]);
   /** 四角や塗潰しで消すツール */
-  const ERASE_TOOLS: Record<string, true> = { 消し: true, 薄消: true, 四角消: true };
+  const ERASE_TOOLS: ReadonlySet<number> = new Set([ERASER, SOFT_ERASER, RECT_ERASER]);
   /** spans が渡す rect 内の画素を、鉛筆の重ね方で 1 回だけ塗る */
   const commitFill = (rect: Rect, spans: SpanVisitor) => {
     const { alpha } = toolbar.tool();
@@ -190,7 +194,7 @@ export function createPainter(
     record(rect, [{ data, before }]);
   };
   /** 塗潰しで塗るツール */
-  const FLOOD_TOOLS: Record<string, true> = { 鉛筆: true, エアブラシ: true };
+  const FLOOD_TOOLS: ReadonlySet<number> = new Set([PENCIL, AIRBRUSH]);
   /** 押した画素と同じ色がつながる範囲を、鉛筆の重ね方で 1 回だけ塗る */
   const commitFloodFill = (x: number, y: number) => {
     const { alpha } = toolbar.tool();
@@ -236,10 +240,10 @@ export function createPainter(
     record(rect, [{ data, before }]);
   };
   /** モザイク・覆焼・焼込・ぼかしの図形で、範囲の画素に効果をかける */
-  const commitShapeEffect = (rect: Rect, name: string, alpha: number, spans: SpanVisitor) => {
+  const commitShapeEffect = (rect: Rect, tool: number, alpha: number, spans: SpanVisitor) => {
     const data = pixelsOf(toolbar.layers.current());
     const before = cut(data, rect);
-    applyShapeEffect(name, data, width, height, alpha, spans);
+    applyShapeEffect(tool, data, width, height, alpha, spans);
     if (cut(data, rect).every((value, index) => value === before[index])) return;
     show(rect);
     record(rect, [{ data, before }]);
@@ -503,8 +507,8 @@ export function createPainter(
   };
   /** 選択中のツールで、描画方法 `draw` の線を描くときの描き方 */
   const strokeStyle = (draw: number): StrokeStyle => {
-    const { name, alpha, size } = toolbar.tool();
-    return { tool: name, draw, color: toolbar.color(), alpha, size, mask: toolbar.mask() };
+    const { id, alpha, size } = toolbar.tool();
+    return { tool: id, draw, color: toolbar.color(), alpha, size, mask: toolbar.mask() };
   };
 
   /** 1 本の線を履歴に積む。マスクで何も変わらなかったら積まない。 */
@@ -543,7 +547,7 @@ export function createPainter(
   canvas.addEventListener("pointerdown", (event) => {
     // 線を描いている間に触れた別の指は無視する
     if (stroke) return;
-    if (event.button === 2 && toolbar.tool().name !== "コピ") {
+    if (event.button === 2 && toolbar.tool().id !== COPY) {
       pickColor(event);
       trackPointer(canvas, event, pickColor);
       return;
@@ -554,7 +558,7 @@ export function createPainter(
       return;
     }
     const tool = toolbar.tool();
-    if (BRUSHES[tool.name] && tool.draw === BEZIER) {
+    if (BRUSHES[tool.id] && tool.draw === BEZIER) {
       bezierTool ??= createBezierTool(
         canvas, position, (linePreview ??= createLinePreview(canvas)), () => rgb(toolbar.color()), commitBezier,
       );
@@ -563,16 +567,16 @@ export function createPainter(
     }
     // 別の描き方に移ったら、途中の Bz曲を捨てる
     bezierTool?.cancel();
-    if (tool.name === "全消") {
-      if (event.button === 0 && window.confirm("非表示のレイヤーも含めて、絵をすべて消しますか？")) commitClear();
+    if (tool.id === CLEAR) {
+      if (event.button === 0 && window.confirm(messages().confirmClear)) commitClear();
       return;
     }
-    if (tool.name === "コピ") {
+    if (tool.id === COPY) {
       copyTool ??= createCopyTool(canvas, position, captureCopy, commitCopy);
       copyTool.start(event);
       return;
     }
-    if (tool.name === "ABC") {
+    if (tool.id === TEXT) {
       if (event.button !== 0) return;
       event.preventDefault();
       textInput ??= createTextInput(canvas, commitText);
@@ -581,16 +585,16 @@ export function createPainter(
     }
     if (tool.draw === FILL) {
       if (event.button !== 0) return;
-      if (FLOOD_TOOLS[tool.name]) commitFloodFill(...position(event));
-      else if (ERASE_TOOLS[tool.name]) commitFloodErase(...position(event));
+      if (FLOOD_TOOLS.has(tool.id)) commitFloodFill(...position(event));
+      else if (ERASE_TOOLS.has(tool.id)) commitFloodErase(...position(event));
       return;
     }
     const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL || tool.draw === OVAL_OUTLINE)
-      && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name] || SHAPE_EFFECT_TOOLS[tool.name]);
-    if (fillsShape || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け") {
+      && (FILL_TOOLS.has(tool.id) || ERASE_TOOLS.has(tool.id) || SHAPE_EFFECT_TOOLS.has(tool.id));
+    if (fillsShape || tool.id === MERGE || tool.id === FLIP_HORIZONTAL || tool.id === FLIP_VERTICAL || tool.id === ROTATE) {
       if (fillsShape || tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
-          const { name, draw, alpha, size } = toolbar.tool();
+          const { id, draw, alpha, size } = toolbar.tool();
           // 楕円は範囲に収まる楕円（線楕円はサイズ分内側までの輪郭）、線四は外周から内側へサイズ + 1 ドットの枠
           const border = draw === RECT_OUTLINE ? size + 1 : 0;
           const shape: SpanVisitor = draw === OVAL || draw === OVAL_OUTLINE
@@ -598,18 +602,18 @@ export function createPainter(
             : (visit) => forEachRectangleSpan(rect, width, border, visit);
           const locked = lockedPixels(pixelsOf(toolbar.layers.current()), toolbar.mask());
           const spans = locked ? unlockedSpans(shape, locked) : shape;
-          if (FILL_TOOLS[name]) commitFill(rect, spans);
-          else if (SHAPE_EFFECT_TOOLS[name]) commitShapeEffect(rect, name, alpha, spans);
-          else if (ERASE_TOOLS[name]) commitErase(rect, alpha, spans);
-          else if (name === "結合") commitMerge(rect);
-          else if (name === "傾け") commitRotate(rect);
-          else commitFlip(rect, name === "上下");
+          if (FILL_TOOLS.has(id)) commitFill(rect, spans);
+          else if (SHAPE_EFFECT_TOOLS.has(id)) commitShapeEffect(rect, id, alpha, spans);
+          else if (ERASE_TOOLS.has(id)) commitErase(rect, alpha, spans);
+          else if (id === MERGE) commitMerge(rect);
+          else if (id === ROTATE) commitRotate(rect);
+          else commitFlip(rect, id === FLIP_VERTICAL);
         });
         selection.start(event);
       }
       return;
     }
-    if (event.button !== 0 || !BRUSHES[tool.name] || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
+    if (event.button !== 0 || !BRUSHES[tool.id] || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
     const layer = toolbar.layers.current();
     const style = strokeStyle(tool.draw);
     const { target, brush } = beginStroke(style, pixelsOf(layer), width);

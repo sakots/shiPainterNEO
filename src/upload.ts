@@ -1,3 +1,4 @@
+import { messages } from "./i18n";
 import { encodeNpch, type SavedLayers } from "./npch";
 
 /** ページを移る。テストで差し替えられるようにオブジェクトにしている。 */
@@ -7,7 +8,6 @@ export const navigation = {
   },
 };
 
-const FAILED = "投稿に失敗しました。";
 
 /** 長さを 10 進 8 桁の 0 埋めにする */
 const length8 = (size: number): string => String(size).padStart(8, "0");
@@ -55,7 +55,7 @@ export function createUploader(
     const check = window.paintBBSCallback?.("check");
     if (check === false || check === 0 || check === "false" || check === "0") return;
     const skipConfirm = check === true || check === 1 || check === "true" || check === "1";
-    if (!skipConfirm && !window.confirm("絵を投稿しますか？")) return;
+    if (!skipConfirm && !window.confirm(messages().confirmSubmit)) return;
 
     button.disabled = true;
     const fail = (message: string) => {
@@ -67,7 +67,7 @@ export function createUploader(
       const layers = config["thumbnail_type"] === "animation" ? snapshot() : null;
       // 対象は ES2020 なので Promise.withResolvers は使えない
       const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (!png) return fail(FAILED);
+      if (!png) return fail(messages().submitFailed);
       const header = sendHeader(config);
       let npch: Blob | null = null;
       if (layers) {
@@ -78,10 +78,10 @@ export function createUploader(
         };
         const { animation, ...layersOnly } = layers;
         npch = await pack(layers);
-        let question = npch ? "" : "レイヤーを保存できません。絵だけを投稿しますか？";
+        let question = npch ? "" : messages().confirmWithoutLayers;
         if (!npch && animation) {
           npch = await pack(layersOnly);
-          if (npch) question = "手順が大きすぎて動画を保存できません。絵とレイヤーだけを投稿しますか？";
+          if (npch) question = messages().confirmWithoutSteps;
         }
         if (question && !window.confirm(question)) {
           button.disabled = false;
@@ -95,18 +95,18 @@ export function createUploader(
         headers: { "X-Requested-With": "PaintBBS" },
         body,
       });
-      if (!response.ok) return fail(FAILED);
+      if (!response.ok) return fail(messages().submitFailed);
       const text = await response.text();
       const error = /^error\n/m.exec(text);
       if (error) return fail(text.slice(error.index + error[0].length));
-      if (config["neo_validate_exact_ok_text_in_response"] === "true" && text !== "ok") return fail(FAILED);
+      if (config["neo_validate_exact_ok_text_in_response"] === "true" && text !== "ok") return fail(messages().submitFailed);
 
       const exit = handleExit();
       if (typeof exit === "function") return exit();
       const next = text.startsWith("URL:") ? text.slice(4) : config["url_exit"] || "finish.cgi";
       navigation.go(new URL(next, location.href).href);
     } catch {
-      fail(FAILED);
+      fail(messages().submitFailed);
     }
   };
 }

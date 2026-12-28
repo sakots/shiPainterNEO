@@ -1,5 +1,6 @@
 import { trackPointer } from "./drag";
 import type { History } from "./history";
+import { messages } from "./i18n";
 import { openLayerProperty, type BlendMode } from "./layer-property";
 import { createWindow, keepInside } from "./window";
 
@@ -50,7 +51,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   const layers: Layer[] = [];
   // 作ったレイヤーの通し番号。名前に使う。
   let created = 0;
-  const addLayer = () => layers.push({ name: `レイヤー${created++}`, alpha: MAX_LAYER_ALPHA, mode: "normal" });
+  const addLayer = () => layers.push({ name: `${messages().layer}${created++}`, alpha: MAX_LAYER_ALPHA, mode: "normal" });
   for (let i = 0; i < count; i++) addLayer();
   let current = 0;
   let win: HTMLElement | null = null;
@@ -195,8 +196,8 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       document.removeEventListener("pointerdown", close);
     };
     for (const [label, action] of [
-      ["移動", () => shiftLayer(source, target)],
-      ["結合", () => {
+      [messages().moveLayer, () => shiftLayer(source, target)],
+      [messages().mergeLayers, () => {
         result.onMergeLayers(source, target);
         current = layers.indexOf(target);
         render();
@@ -227,7 +228,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
 
   const MENU: [string, () => void][] = [
     [
-      "新規レイヤー",
+      messages().newLayer,
       () => {
         addLayer();
         rebuild();
@@ -236,9 +237,9 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       },
     ],
     [
-      "削除",
+      messages().deleteLayer,
       () => {
-        if (layers.length < 2 || !window.confirm(`${layers[current]!.name}を削除しますか？`)) return;
+        if (layers.length < 2 || !window.confirm(messages().confirmDelete(layers[current]!.name))) return;
         layers.splice(current, 1);
         current = Math.min(current, layers.length - 1);
         rebuild();
@@ -247,13 +248,13 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       },
     ],
     [
-      "可視レイヤーの結合",
+      messages().mergeVisible,
       () => {
-        if (window.confirm("可視レイヤーを結合しますか？")) result.onMergeVisible();
+        if (window.confirm(messages().confirmMerge)) result.onMergeVisible();
       },
     ],
     [
-      "プロパティ",
+      messages().property,
       () => {
         const layer = layers[current]!;
         openLayerProperty(container, config, layer, (name, mode) => {
@@ -269,7 +270,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   const createMenuButton = (layerWindow: HTMLElement) => {
     const button = document.createElement("div");
     button.className = "neo-layer-menu";
-    button.textContent = "メニュー";
+    button.textContent = messages().menu;
     button.addEventListener("click", () => {
       const menu = document.createElement("div");
       menu.className = "neo-list";
@@ -299,7 +300,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
           const check = document.createElement("input");
           check.type = "checkbox";
           check.checked = usePreview;
-          item.append(check, "プレビュー表示");
+          item.append(check, messages().preview);
         },
         () => {
           usePreview = !usePreview;
@@ -312,7 +313,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   };
 
   const createLayerWindow = () => {
-    const layerWindow = createWindow("neo-layer-window", "レイヤー", config, () => {
+    const layerWindow = createWindow("neo-layer-window", messages().layer, config, () => {
       layerWindow.hidden = true;
     });
     layerWindow.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";

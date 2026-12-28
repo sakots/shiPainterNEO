@@ -1,17 +1,13 @@
 import { emptyRect, TRANSPARENT_PIXEL, type Brush, type Rect } from "./brush";
 import { canvasSize } from "./container";
+import { language, messages } from "./i18n";
 import type { Layer } from "./layer";
 import { decompressPatch, writePatch, type SavedLayers, type Step } from "./npch";
 import { beginStroke } from "./stroke";
 import { createSurface } from "./surface";
 
-/** 速さの名前と、1 秒に進む線の点の数 */
-const SPEEDS: readonly [string, number][] = [
-  ["最速", Infinity],
-  ["早い", 1500],
-  ["普通", 400],
-  ["遅い", 100],
-];
+/** 速い順の、1 秒に進む線の点の数 */
+const SPEEDS: readonly number[] = [Infinity, 1500, 400, 100];
 const FASTEST = 0;
 const NORMAL = 2;
 const SLOW = 3;
@@ -28,6 +24,7 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
   const neo = document.createElement("div");
   neo.id = "NEO";
   neo.className = "NEO";
+  neo.lang = language();
   const container = document.createElement("div");
   container.id = "neo-container";
   container.className = "neo-viewer";
@@ -83,7 +80,7 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
     const progress = document.createElement("span");
     const setPlaying = (value: boolean) => {
       playing = value;
-      toggle.textContent = value ? "停止" : "再生";
+      toggle.textContent = value ? messages().stop : messages().play;
       if (value) wake();
     };
     const showProgress = (count: number) => {
@@ -113,7 +110,7 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
         if (run !== current) return false;
         const now = performance.now();
         deadline = now + FRAME_BUDGET;
-        if (speed !== FASTEST) credit += (SPEEDS[speed]![1] * Math.min(100, now - before)) / 1000;
+        if (speed !== FASTEST) credit += (SPEEDS[speed]! * Math.min(100, now - before)) / 1000;
       }
       if (speed === FASTEST) credit = 0;
       else credit -= cost;
@@ -184,13 +181,13 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
       if (run === current) finish();
     };
 
-    const toggle = createButton("停止", () => {
+    const toggle = createButton(messages().stop, () => {
       if (finished) void start();
       else setPlaying(!playing);
     });
     const select = document.createElement("select");
-    select.title = "速さ";
-    for (const [label] of SPEEDS) {
+    select.title = messages().speed;
+    for (const label of messages().speeds) {
       const option = document.createElement("option");
       option.textContent = label;
       select.append(option);
@@ -199,15 +196,15 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
     select.addEventListener("change", () => {
       speed = select.selectedIndex;
     });
-    bar.replaceChildren(toggle, createButton("最初から", () => void start()), createButton("最後へ", finish), select, progress);
+    bar.replaceChildren(toggle, createButton(messages().toStart, () => void start()), createButton(messages().toEnd, finish), select, progress);
     void start();
   };
 
-  bar.textContent = "読み込み中…";
+  bar.textContent = messages().loading;
   file.then((saved) => {
     if (!saved.animation) throw new Error("npch: no steps");
     play(saved, saved.animation);
   }).catch(() => {
-    bar.textContent = "動画を再生できません。";
+    bar.textContent = messages().playFailed;
   });
 }
