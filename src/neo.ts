@@ -5,6 +5,7 @@ import { createHistory } from "./history";
 import { createPainter } from "./painter";
 import { createToolbar } from "./toolbar";
 import { createTopbar } from "./topbar";
+import { createUploader } from "./upload";
 
 export interface NeoApi {
   version: string;
@@ -15,6 +16,8 @@ export interface NeoApi {
   param: BootParams | undefined;
   /** `init()` が見つけた起動対象 */
   applet: HTMLElement | null;
+  /** ページが設定すると、投稿できた後にページを移る代わりに呼ぶ */
+  handleExit?: (() => void) | undefined;
   init(): boolean;
   start(): void;
 }
@@ -52,10 +55,12 @@ export const Neo: NeoApi = {
     if (!Neo.applet) return;
     const container = createContainer(Neo.applet, Neo.config);
     const history = createHistory(Neo.config);
+    const canvas = container.querySelector("canvas")!;
+    const upload = createUploader(canvas, Neo.config, () => Neo.handleExit);
     // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
-    createTopbar(container, Neo.config, history, () => toolbar.startFill());
+    createTopbar(container, Neo.config, history, upload, () => toolbar.startFill());
     const toolbar = createToolbar(container, Neo.config, history);
-    createPainter(container.querySelector("canvas")!, Neo.config, toolbar, history);
+    createPainter(canvas, Neo.config, toolbar, history);
     Neo.applet = null;
     document.paintbbs = Neo;
     window.paintBBSCallback?.("start");

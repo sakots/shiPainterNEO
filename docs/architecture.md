@@ -23,6 +23,7 @@ ShiPainterNEOの内部構成です。機能ごとの詳しい要件と受け入�
 | `src/layer-property.ts` | レイヤーのプロパティのダイアログ |
 | `src/window.ts` | タイトルをドラッグして動かせるウインドウ |
 | `src/topbar.ts` | 上端のバーと、取り消し・やり直しのショートカット |
+| `src/upload.ts` | 投稿。表示中の絵をPNGにして送り、応答に従ってページを移る |
 | `src/history.ts` | 取り消し・やり直しの記録 |
 
 ## 描画

@@ -1,0 +1,45 @@
+## ADDED Requirements
+
+### Requirement: 投稿の確認
+システムは、上端のバーの「投稿」が押されたら、「絵を投稿しますか？」と確認し、了承されたときだけ送らなければならない（SHALL）。ページに `paintBBSCallback` があれば先に `"check"` で呼び、`false`・`"false"`・`0`・`"0"` が返ったら送ってはならず（SHALL NOT）、`true`・`"true"`・`1`・`"1"` が返ったら確認を出さずに送らなければならない（SHALL）。送信中は「投稿」を押せないようにしなければならない（SHALL）。
+
+#### Scenario: 確認を断る
+- **WHEN** 「投稿」を押し、確認を断る
+- **THEN** 何も送られない
+
+#### Scenario: コールバックで確認を省く
+- **WHEN** `paintBBSCallback("check")` が `"true"` を返すページで「投稿」を押す
+- **THEN** 確認を出さずに送る
+
+### Requirement: 送信の形式
+システムは、表示中の絵（背景色の上に表示中のレイヤーを重ねた画像）を PNG にし、`url_save` にページの URL を基準として POST しなければならない（SHALL）。本体は、識別文字（`header_magic`、既定は `S`）、拡張ヘッダのバイト数（10 進 8 桁、0 埋め）、拡張ヘッダ、PNG のバイト数（8 桁）、`\r\n`、PNG の順でなければならない（SHALL）。`neo_send_with_formdata` が `true` なら、代わりに `header` と `picture`（PNG）を持つ FormData を送らなければならない（SHALL）。どちらも `X-Requested-With: PaintBBS` を付けなければならない（SHALL）。
+
+#### Scenario: 既定の形式
+- **WHEN** `send_header` が `foo=1&bar=2` で、300×300 の絵を投稿する
+- **THEN** 本体は `S00000011foo=1&bar=2`、PNG のバイト数 8 桁、`\r\n`、300×300 の PNG の順になる
+
+#### Scenario: FormData
+- **WHEN** `neo_send_with_formdata` が `true` で投稿する
+- **THEN** FormData の `header` に拡張ヘッダ、`picture` に PNG が入る
+
+### Requirement: 拡張ヘッダ
+システムは、拡張ヘッダを、`paintBBSCallback("header")` が空でない文字列を返せばその文字列、そうでなければ `send_header`（無ければ空）としなければならない（SHALL）。`send_header_image_type` が `true` なら先頭に `image_type=png&` を付けなければならない（SHALL）。
+
+#### Scenario: 画像の種類
+- **WHEN** `send_header_image_type` が `true`、`send_header` が `a=1` で投稿する
+- **THEN** 拡張ヘッダは `image_type=png&a=1` になる
+
+### Requirement: 応答の扱い
+システムは、応答のどこかの行頭が `error` とその改行なら、その後ろの文字を表示し、描画画面に残って「投稿」を押せるように戻さなければならない（SHALL）。`neo_validate_exact_ok_text_in_response` が `true` で応答が `ok` でないとき、HTTP のエラー、通信の失敗のときは、「投稿に失敗しました」と表示して同じく戻さなければならない（SHALL）。それ以外は、`Neo.handleExit` が関数ならそれを呼び、そうでなければ応答が `URL:` で始まればその後ろ、始まらなければ `url_exit`（無ければ `finish.cgi`）へ、ページの URL を基準に移らなければならない（SHALL）。
+
+#### Scenario: 成功
+- **WHEN** `url_exit` が `exit.html` で、応答が `ok`
+- **THEN** `exit.html` に移る
+
+#### Scenario: 応答で移動先を指定する
+- **WHEN** 応答が `URL:done.html?x=1`
+- **THEN** `done.html?x=1` に移る
+
+#### Scenario: エラー
+- **WHEN** 応答が `error\nだめです`
+- **THEN** 「だめです」と表示され、描画画面に残り、また「投稿」を押せる

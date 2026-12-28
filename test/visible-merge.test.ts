@@ -48,8 +48,8 @@ const mergeVisible = (ok = true) => {
   run("可視レイヤーの結合");
   return confirm;
 };
-const undo = () => click("#neo-topbar button:nth-child(2)");
-const redo = () => click("#neo-topbar button:nth-child(1)");
+const undo = () => click("#neo-topbar button:nth-child(3)");
+const redo = () => click("#neo-topbar button:nth-child(2)");
 const pixel = (x: number, y: number) => [...shown.data.slice((y * 300 + x) * 4, (y * 300 + x) * 4 + 3)];
 const gray = (v: number) => [v, v, v];
 

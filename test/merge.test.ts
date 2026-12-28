@@ -120,12 +120,12 @@ it("レイヤーの不透明度と選択を保ち、結合を一操作で取り�
   expect(pixel(110, 30)).toEqual(gray(128));
   expect(pixel(120, 30)).toEqual(gray(0));
   select(2);
-  click("#neo-topbar button:nth-child(2)");
+  click("#neo-topbar button:nth-child(3)");
   expect(pixel(110, 30)).toEqual(gray(0));
   expect(document.querySelector("#neo-layer")!.textContent).toBe("ﾚｲﾔｰ2");
-  click("#neo-topbar button:nth-child(1)");
-  expect(pixel(110, 30)).toEqual(gray(128));
   click("#neo-topbar button:nth-child(2)");
+  expect(pixel(110, 30)).toEqual(gray(128));
+  click("#neo-topbar button:nth-child(3)");
   toggle(1);
   expect(pixel(110, 30)).toEqual(gray(255));
 });
@@ -144,6 +144,6 @@ it.each(["タップ", "キャンセル", "ツール切り替え", "結合先が�
   pointer(reason === "キャンセル" ? "pointercancel" : "pointerup", end);
   const y = reason === "空の範囲" ? 50 : 30;
   expect(pixel(110, y)).toEqual(gray(0));
-  click("#neo-topbar button:nth-child(2)");
+  click("#neo-topbar button:nth-child(3)");
   expect(pixel(110, y)).toEqual(gray(255));
 });

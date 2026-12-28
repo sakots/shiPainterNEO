@@ -126,7 +126,7 @@ describe("直線で描く", () => {
     expect(overlay.hidden).toBe(true);
     expect(pixel(30, 100)).toEqual([250, 150, 150]);
     expect(pixel(20, 130)).toEqual(gray(255));
-    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
     expect(pixel(30, 100)).toEqual(gray(255));
     expect(pixel(30, 20)).toEqual(gray(0));
   });
@@ -137,13 +137,13 @@ describe("直線で描く", () => {
     stroke([100, 100], [140, 120], [100, 100]);
     expect(pixel(100, 100)).toEqual(gray(255));
     expect(pixel(120, 110)).toEqual(gray(255));
-    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
     expect(pixel(30, 20)).toEqual(gray(255));
   });
 });
 
 describe("四角で塗る", () => {
-  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
 
   it("鉛筆の重ね方で一様に塗り、右・下端は含めず、1 回ずつ取り消せる", () => {
     chooseDraw("四角");
@@ -207,7 +207,7 @@ describe("楕円で塗る", () => {
   });
 
   it("鉛筆の重ね方で 1 回だけ重ね、半径 0 の範囲では描かず、1 回ずつ取り消せる", () => {
-    const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
     chooseDraw("楕円");
     setAlpha(125);
     stroke([10, 160], [70, 200]);
@@ -280,7 +280,7 @@ describe("線楕円で輪郭を描く", () => {
     expect(pixel(169, 180)).toEqual(gray(130));
     expect(pixel(140, 209)).toEqual(gray(130));
     expect(pixel(169, 209)).toEqual(gray(255));
-    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
     expect(pixel(169, 180)).toEqual(gray(255));
 
     chooseDraw("四角");
@@ -296,8 +296,8 @@ describe("線楕円で輪郭を描く", () => {
 
 describe("塗潰しで塗る", () => {
   const red = () => document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
-  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
-  const redo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
+  const redo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
 
   it("枠の内側だけを塗り、斜めの線は越えず、1 回で取り消せる", () => {
     chooseDraw("線四");
@@ -399,7 +399,7 @@ describe("線四で枠を描く", () => {
     expect([79, 80, 83, 84, 115, 116, 119, 120].map((y) => pixel(45, y)[0])).toEqual([255, 130, 130, 255, 255, 130, 130, 255]);
     expect(pixel(20, 80)).toEqual(gray(130));
     expect(pixel(69, 119)).toEqual(gray(130));
-    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
     expect(pixel(20, 80)).toEqual(gray(255));
   });
 
@@ -437,7 +437,7 @@ describe("Bz曲で描く", () => {
     pointer(canvas(), "pointerdown", x, y);
     pointer(canvas(), "pointerup", x, y);
   };
-  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
   const previewAt = (x: number, y: number) => preview!.data[(y * 300 + x) * 4 + 3];
   // Java 版で同じ操作をしたときの曲線上のドット
   const onCurve = [[100, 129], [140, 149], [180, 170], [220, 178]] as const;
@@ -521,7 +521,7 @@ describe("曲線でなぞって描く", () => {
     expect(pixel(140, 232)).toEqual(gray(255));
     pointer(canvas(), "pointerup", ...points[2]!);
     expect(pixel(140, 232)).toEqual(gray(0));
-    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
     expect(pixel(60, 212)).toEqual(gray(255));
     expect(pixel(30, 20)).toEqual(gray(0));
   });
@@ -531,7 +531,7 @@ describe("曲線でなぞって描く", () => {
     chooseDraw("曲線");
     stroke([100, 100]);
     expect(pixel(100, 100)).toEqual(gray(255));
-    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
     expect(pixel(30, 20)).toEqual(gray(255));
   });
 
@@ -550,9 +550,9 @@ it("左右は逆向きに囲った範囲だけを反転し、取り消し・や�
   stroke([16, 22], [11, 19]);
   const row = () => [10, 11, 12, 13, 14, 15, 16].map((x) => pixel(x, 20)[0]);
   expect(row()).toEqual([0, 255, 255, 255, 0, 0, 255]);
-  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
   expect(row()).toEqual([0, 0, 0, 255, 255, 255, 255]);
-  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
+  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
   expect(row()).toEqual([0, 255, 255, 255, 0, 0, 255]);
 });
 
@@ -562,15 +562,15 @@ it("上下は枠内の行だけを入れ替え、取り消し・やり直しで�
   stroke([11, 20], [16, 25]);
   const samples = () => [[10, 20], [11, 20], [11, 24], [14, 24], [11, 25]].map(([x, y]) => pixel(x!, y!)[0]);
   expect(samples()).toEqual([0, 255, 0, 255, 255]);
-  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
   expect(samples()).toEqual([0, 0, 255, 255, 255]);
-  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
+  document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
   expect(samples()).toEqual([0, 255, 0, 255, 255]);
 });
 
 describe("消し", () => {
   const select = () => document.getElementById("neo-tool3")!.click();
-  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 1})`)!.click();
 
   it("A255で下のレイヤーが見え、1本の消しを取り消し・やり直しできる", () => {
     document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
@@ -625,7 +625,7 @@ describe("薄消", () => {
   const select = () => {
     for (let i = 0; i < 2; i++) document.getElementById("neo-tool3")!.click();
   };
-  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 1})`)!.click();
 
   it("中心ほど強く消え、重ねた点を取り消し・やり直しできる", () => {
     stroke([10, 50], [140, 50]);
@@ -701,7 +701,7 @@ describe("全消", () => {
   const select = () => {
     for (let i = 0; i < 4; i++) document.getElementById("neo-tool3")!.click();
   };
-  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 1})`)!.click();
 
   it("確認後に非表示を含む全レイヤーを消し、設定を保ったまま一括で戻せる", () => {
     confirmClear(true);
@@ -760,7 +760,7 @@ describe("四角消", () => {
   const select = () => {
     for (let i = 0; i < 3; i++) document.getElementById("neo-tool3")!.click();
   };
-  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 1})`)!.click();
 
   it("逆向きの四角は離してから選択中のレイヤーだけを消し、範囲を一度に戻せる", () => {
     const swatch = (n: number) => document.querySelector<HTMLElement>(`#neo-palette .neo-color-tip:nth-child(${n})`)!.click();
@@ -860,9 +860,9 @@ describe("傾け", () => {
       pixel(20, 24)[0], pixel(21, 24)[0], pixel(24, 24)[0],
     ];
     expect(samples()).toEqual([255, 255, 0, 0, 255, 0]);
-    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
     expect(samples()).toEqual([0, 0, 255, 255, 0, 0]);
-    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(1)")!.click();
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(2)")!.click();
     expect(samples()).toEqual([255, 255, 0, 0, 255, 0]);
   });
 
@@ -892,7 +892,7 @@ describe("傾け", () => {
 
 describe("コピ", () => {
   const copy = () => document.getElementById("neo-tool2")!.click();
-  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n})`)!.click();
+  const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 1})`)!.click();
 
   it("元を残し、透明部分も貼り付け先を置き換え、取り消し・やり直しできる", () => {
     stroke([10, 15], [30, 15]);

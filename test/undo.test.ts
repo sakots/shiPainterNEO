@@ -55,8 +55,9 @@ const alpha = (name: string) => item(name).querySelector(".neo-layer-alpha")!.te
 const selectLayer = (name: string) => item(name).querySelector<HTMLElement>(".neo-layer-name")!.click();
 
 describe("上端のバー", () => {
-  it("「進む」「戻る」「塗潰し」をこの順で並べる", () => {
+  it("「投稿」「進む」「戻る」「塗潰し」をこの順で並べる", () => {
     expect([...document.querySelectorAll("#neo-topbar button")].map((element) => element.textContent)).toEqual([
+      "投稿",
       "進む",
       "戻る",
       "塗潰し",
