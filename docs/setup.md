@@ -63,6 +63,7 @@
 | `window_color_bk` | ウインドウと上端のバーの背景色 | `#cfcfff` |
 | `window_color_text` | ウインドウと上端のバーの文字色 | `#505078` |
 | `window_color_frame` | ウインドウの枠の色 | `#000000` |
+| `color_bar` | キャンバスの枠のスクロールバーのつまみの色 | `#6f6fae` |
 | `image_canvas` | 起動時に最下層へ原寸で置く静止画のURL。相対URLはページ基準。別オリジンの画像はCORSが必要 | なし |
 | `url_save` | 投稿の送り先。ページのURLを基準にします | なし |
 | `url_exit` | 投稿できた後に移るページ | `finish.cgi` |
