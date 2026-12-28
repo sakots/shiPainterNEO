@@ -19,6 +19,10 @@ export interface Layers {
   /** 下のレイヤーが先頭 */
   list: readonly Layer[];
   current(): Layer;
+  /** 並び以外の保存する状態。`created` は作ったレイヤーの数。 */
+  state(): { current: number; created: number };
+  /** 起動時に、レイヤーを保存した構成に置き換える */
+  restore(restored: Layer[], state: { current: number; created: number }): void;
   /** 不透明度・表示・追加・削除のたびに呼ぶ */
   onChange: () => void;
   /** メニューの「可視レイヤーの結合」が了承されたら呼ぶ */
@@ -335,6 +339,12 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     row,
     list: layers,
     current: () => layers[current]!,
+    state: () => ({ current, created }),
+    restore(restored, state) {
+      layers.splice(0, layers.length, ...restored);
+      ({ current, created } = state);
+      render();
+    },
     onChange: () => {},
     onMergeVisible: () => {},
     refresh: () => render(),

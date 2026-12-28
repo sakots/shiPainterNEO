@@ -2,13 +2,15 @@ import { createView } from "./view";
 import { createWindowView } from "./window-view";
 import { version } from "../package.json";
 import { readParams, type BootParams } from "./config";
-import { createContainer } from "./container";
+import { canvasSize, createContainer } from "./container";
 import { createHistory } from "./history";
+import { decodeNpch, type SavedLayers } from "./npch";
 import { createPainter } from "./painter";
 import { createToolbar } from "./toolbar";
 import { deliverTaps } from "./tap";
 import { createTopbar } from "./topbar";
 import { createUploader } from "./upload";
+import { createViewer } from "./viewer";
 
 export interface NeoApi {
   version: string;
@@ -36,19 +38,61 @@ declare global {
   }
 }
 
-const APPLET_SELECTOR =
-  'applet[name="paintbbs"], applet-dummy[name="paintbbs"], .neo-applet-paintbbs';
+/** 描画画面と再生画面の起動対象の名前。先に見つかった方で起動する。 */
+const APPLET_NAMES = ["paintbbs", "pch"] as const;
+const findApplet = (name: string) =>
+  document.querySelector<HTMLElement>(`applet[name="${name}"], applet-dummy[name="${name}"], .neo-applet-${name}`);
 
-function readInitialPixels(canvas: HTMLCanvasElement, image: HTMLImageElement): ImageData {
-  const scratch = document.createElement("canvas");
-  scratch.width = canvas.width;
-  scratch.height = canvas.height;
-  const ctx = scratch.getContext("2d")!;
-  ctx.drawImage(image, 0, 0);
-  return ctx.getImageData(0, 0, scratch.width, scratch.height);
+/** 起動時に置く絵と、読み込めなかったときに知らせる文 */
+interface Initial {
+  content?: SavedLayers | ImageData;
+  errors: string[];
 }
 
-let loadingImage = false;
+const resolveUrl = (path: string) => new URL(path, location.href).href;
+
+async function loadLayers(path: string, width: number, height: number): Promise<SavedLayers> {
+  const response = await fetch(resolveUrl(path));
+  if (!response.ok) throw new Error(`npch: ${response.status}`);
+  return decodeNpch(new Uint8Array(await response.arrayBuffer()), width, height);
+}
+
+async function loadImage(path: string, width: number, height: number): Promise<ImageData> {
+  const image = new Image();
+  image.crossOrigin = "anonymous";
+  image.src = resolveUrl(path);
+  await image.decode();
+  const scratch = document.createElement("canvas");
+  Object.assign(scratch, { width, height });
+  const ctx = scratch.getContext("2d")!;
+  ctx.drawImage(image, 0, 0);
+  return ctx.getImageData(0, 0, width, height);
+}
+
+/** レイヤーのファイルを読み、無いか読めなければ静止画を読む */
+async function loadInitial(config: Record<string, string>, layerFile?: string, imageFile?: string): Promise<Initial> {
+  const { width, height } = canvasSize(config);
+  const errors: string[] = [];
+  if (layerFile) {
+    try {
+      return { content: await loadLayers(layerFile, width, height), errors };
+    } catch {
+      errors.push("レイヤーを復元できませんでした。");
+    }
+  }
+  if (imageFile) {
+    try {
+      return { content: await loadImage(imageFile, width, height), errors };
+    } catch {
+      errors.push("画像を読み込めませんでした。");
+    }
+  }
+  return { errors };
+}
+
+let loading = false;
+/** 起動対象の名前 */
+let appletName: (typeof APPLET_NAMES)[number] = "paintbbs";
 
 export const Neo: NeoApi = {
   version,
@@ -58,52 +102,48 @@ export const Neo: NeoApi = {
   applet: null,
 
   init() {
-    const applet = document.querySelector<HTMLElement>(APPLET_SELECTOR);
-    if (!applet) return false;
-    Neo.applet = applet;
-    Neo.config = readParams(applet, Neo.params ?? Neo.param);
-    return true;
+    for (const name of APPLET_NAMES) {
+      const applet = findApplet(name);
+      if (!applet) continue;
+      appletName = name;
+      Neo.applet = applet;
+      Neo.config = readParams(applet, Neo.params ?? Neo.param, name);
+      return true;
+    }
+    return false;
   },
 
   start() {
     const { applet, config } = Neo;
-    if (!applet || loadingImage) return;
-    const startDrawing = (image?: HTMLImageElement, failed = false) => {
+    if (!applet || loading) return;
+    if (appletName === "pch") {
+      const { width, height } = canvasSize(config);
+      createViewer(applet, config, loadLayers(config["pch_file"]?.trim() ?? "", width, height));
+      Neo.applet = null;
+      return;
+    }
+    const startDrawing = ({ content, errors }: Initial) => {
       const container = createContainer(applet, config);
       const history = createHistory(config);
       const canvas = container.querySelector("canvas")!;
       const toggleWindow = createWindowView(container, createView(container, canvas, config));
-      let initial: ImageData | undefined;
-      if (image) {
-        try {
-          initial = readInitialPixels(canvas, image);
-        } catch {
-          failed = true;
-        }
-      }
-      const upload = createUploader(canvas, config, () => Neo.handleExit);
+      const upload = createUploader(canvas, config, () => snapshot(), () => Neo.handleExit);
       // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
       createTopbar(container, config, history, upload, toggleWindow, () => toolbar.startFill());
       const toolbar = createToolbar(container, config, history);
       deliverTaps(container);
-      createPainter(canvas, config, toolbar, history, initial);
+      const snapshot = createPainter(canvas, config, toolbar, history, content);
       Neo.applet = null;
-      loadingImage = false;
+      loading = false;
       document.paintbbs = Neo;
-      if (failed) window.alert("画像を読み込めませんでした。");
+      if (errors.length > 0) window.alert(errors.join("\n"));
       window.paintBBSCallback?.("start");
     };
 
-    const source = config["image_canvas"]?.trim();
-    if (!source) return startDrawing();
-    loadingImage = true;
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    try {
-      image.src = new URL(source, location.href).href;
-    } catch {
-      return startDrawing(undefined, true);
-    }
-    void image.decode().then(() => startDrawing(image), () => startDrawing(undefined, true));
+    const layerFile = config["pch_file"]?.trim();
+    const imageFile = config["image_canvas"]?.trim();
+    if (!layerFile && !imageFile) return startDrawing({ errors: [] });
+    loading = true;
+    void loadInitial(config, layerFile, imageFile).then(startDrawing);
   },
 };

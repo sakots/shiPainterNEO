@@ -6,7 +6,7 @@
 ## Requirements
 
 ### Requirement: 起動対象の検出
-システムは、文書順で最初に見つかった `name="paintbbs"` の `applet` 要素、`name="paintbbs"` の `applet-dummy` 要素、または `neo-applet-paintbbs` クラスを持つ要素を起動対象としなければならない（SHALL）。`Neo.init()` は起動対象が見つかれば `true`、無ければ `false` を返さなければならない（SHALL）。
+システムは、文書順で最初に見つかった `name="paintbbs"` の `applet` 要素、`name="paintbbs"` の `applet-dummy` 要素、または `neo-applet-paintbbs` クラスを持つ要素を起動対象としなければならない（SHALL）。無ければ、同じ書き方で名前が `pch` の要素を再生画面の起動対象とし、起動パラメータは `Neo.params` の `pch` から読まなければならない（SHALL）。`Neo.init()` は起動対象が見つかれば `true`、無ければ `false` を返さなければならない（SHALL）。
 
 #### Scenario: applet-dummy タグを検出する
 - **WHEN** ページに `<applet-dummy name="paintbbs">` があり `Neo.init()` を呼ぶ
@@ -16,8 +16,12 @@
 - **WHEN** ページに `<div class="neo-applet-paintbbs">` があり `Neo.init()` を呼ぶ
 - **THEN** `true` が返る
 
+#### Scenario: 再生画面
+- **WHEN** ページに `<div class="neo-applet-pch">` だけがあり、`Neo.init()` と `Neo.start()` を呼ぶ
+- **THEN** その位置に再生画面が表示される
+
 #### Scenario: 起動対象が無い
-- **WHEN** ページに起動対象が無いか、`name="pch"` の要素しか無い状態で `Neo.init()` を呼ぶ
+- **WHEN** ページに起動対象が無い状態で `Neo.init()` を呼ぶ
 - **THEN** `false` が返り、ページは変更されない
 
 ### Requirement: 起動パラメータの読み込み
@@ -117,3 +121,17 @@
 #### Scenario: ボタンの色と文字寄せを指定する掲示板
 - **WHEN** 中央寄せの場所に描画画面を置き、掲示板のCSSが `button` の背景色を `!important` で青にしている
 - **THEN** 上端のバーのボタンの背景は透明のままで、バーとツールバーの文字は左寄せで表示される
+
+### Requirement: レイヤーを復元して描画を再開する
+システムは、`pch_file` が指定されたらページの URL を基準に npch を読み込み、開始通知までに、レイヤーの絵・名前・不透明度・合成方法・並び順と選択中のレイヤーを復元しなければならない（SHALL）。このとき `image_canvas` と `layer_count` は使わず（SHALL NOT）、復元を取り消し履歴に含めてはならない（SHALL NOT）。
+
+#### Scenario: 投稿したレイヤーに描き足す
+- **WHEN** 半透明の絵がある上のレイヤーを乗算・不透明度 50% にして投稿し、その npch を `pch_file` に指定して起動する
+- **THEN** 投稿時と同じ表示になり、下のレイヤーだけを消しても上のレイヤーの絵は変わらない
+
+### Requirement: レイヤーを復元できないとき
+システムは、npch を取得できない、壊れている、またはキャンバスと大きさが違うときは、復元できないことを利用者に通知し、`image_canvas` があればその画像、無ければ空のキャンバスで起動しなければならない（SHALL）。
+
+#### Scenario: ファイルが壊れている
+- **WHEN** 壊れた npch と `image_canvas` を指定して起動する
+- **THEN** 通知の後、`image_canvas` の絵が最下層に置かれ、描ける

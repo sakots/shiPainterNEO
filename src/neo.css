@@ -186,6 +186,40 @@
   background: #ffffff !important;
 }
 
+/* 再生画面。置いた場所が狭ければ絵ごと縮む */
+#neo-container.neo-viewer {
+  max-width: 100%;
+  margin: auto;
+}
+
+.neo-viewer > #neo-canvas {
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  touch-action: auto;
+}
+
+.neo-viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  font-size: 13px;
+}
+
+.neo-viewer-bar :is(button, select) {
+  height: 22px;
+  margin: 0;
+  padding: 0 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.neo-viewer-bar span {
+  margin-left: auto;
+}
+
 .neo-window {
   position: absolute;
   top: 32px;

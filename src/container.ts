@@ -3,6 +3,12 @@ import { version } from "../package.json";
 const toInt = (value: string | null | undefined, fallback: number): number =>
   parseInt(value ?? "", 10) || fallback;
 
+/** キャンバスの大きさ */
+export const canvasSize = (config: Record<string, string>) => ({
+  width: toInt(config["image_width"], 300),
+  height: toInt(config["image_height"], 300),
+});
+
 /** 起動対象を、キャンバスの入った描画画面に置き換える。描画画面を返す。 */
 export function createContainer(applet: HTMLElement, config: Record<string, string>): HTMLElement {
   const container = document.createElement("div");
@@ -13,8 +19,7 @@ export function createContainer(applet: HTMLElement, config: Record<string, stri
 
   const canvas = document.createElement("canvas");
   canvas.id = "neo-canvas";
-  canvas.width = toInt(config["image_width"], 300);
-  canvas.height = toInt(config["image_height"], 300);
+  Object.assign(canvas, canvasSize(config));
 
   const neo = document.createElement("div");
   neo.id = "NEO";

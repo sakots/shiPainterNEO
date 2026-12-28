@@ -65,6 +65,10 @@
 | `window_color_frame` | ウインドウの枠の色 | `#000000` |
 | `color_bar` | キャンバスの枠のスクロールバーのつまみの色 | `#6f6fae` |
 | `image_canvas` | 起動時に最下層へ原寸で置く静止画のURL。相対URLはページ基準。別オリジンの画像はCORSが必要 | なし |
+| `pch_file` | 投稿時に受け取ったファイル（npch）のURL。レイヤーを元に戻して起動し、`image_canvas` と `layer_count` は使いません。読み込めないときは `image_canvas` の絵で起動します | なし |
+| `thumbnail_type` | `animation` なら、投稿のときにレイヤーと描いた手順のファイル（npch）も送ります | なし |
+| `neo_record_steps` | `false` なら、npchに描いた手順を入れません。レイヤーは入れます | `true` |
+| `neo_max_pch` | 拡張ヘッダ・PNG・npchの合計の上限（MB）。超えるときは、手順を除くか、絵だけを投稿するかを確認します。0以下なら無制限 | なし |
 | `url_save` | 投稿の送り先。ページのURLを基準にします | なし |
 | `url_exit` | 投稿できた後に移るページ | `finish.cgi` |
 | `send_header` | 投稿のときに送る拡張ヘッダ | なし |
@@ -92,8 +96,9 @@
 1. 識別文字（`header_magic`、既定は `S`）
 2. 拡張ヘッダの長さと、拡張ヘッダ
 3. PNGの長さ、`\r\n`、PNG
+4. `thumbnail_type` が `animation` のときだけ、npchの長さと、npch
 
-`neo_send_with_formdata` が `true` なら、代わりにFormDataで送ります。
+`neo_send_with_formdata` が `true` なら、代わりにFormDataで送ります。npchは `pch` に入ります。
 
 応答は次のように扱います。
 
@@ -101,6 +106,37 @@
 - `URL:` で始まる: その後ろのURLに移ります。
 - それ以外: `url_exit` に移ります。
 
+## レイヤーを保存して続きから描く
+
+1. 起動パラメータに `thumbnail_type` = `animation` を指定します。ファイルの受け取りに対応していない掲示板では指定しないでください。
+2. 投稿で届いた npch を、PNGと対にして保存します。中身はバイナリで、先頭の4バイトは `NPCH` です。
+3. 続きから描くページで、`pch_file` に npch のURL、`image_canvas` にPNGのURLを指定します。
+
+npchには、非表示のレイヤーや、ほかの絵に隠れて見えない部分、途中で消した絵も入ります。公開される場所に置くと、取得した人が見られます。
+
+## 動画を再生する
+
+再生画面では、`s-neo.css` と `s-neo.js` を読み込み、名前が `pch` の起動対象を置きます。描画画面と同じ書き方で、`Neo.params` を使うときは `pch` に指定します。`paintbbs` の起動対象があるページでは使えません。
+
+```html
+<div class="neo-applet-pch">
+  <param name="image_width" value="300">
+  <param name="image_height" value="300">
+  <param name="pch_file" value="img/1.npch">
+</div>
+```
+
+| 名前 | 内容 | 既定値 |
+| --- | --- | --- |
+| `image_width`・`image_height` | 絵の大きさ。npchと同じでなければ再生できません | `300` |
+| `pch_file` | npchのURL | なし |
+| `speed` | 最初の速さ。負なら最速、10以上なら遅い、それ以外は普通 | 普通 |
+| `image_bkcolor` | 絵の背景色 | `#ffffff` |
+
+画面は絵の幅に合わせ、置いた場所が狭ければ縮みます。
+
+手順が入っているかは、npchの見出しで分かります。5〜8バイト目が見出しの長さ（リトルエンディアン32ビット）、9バイト目からがJSONで、手順があれば `animation` を持ちます。
+
 ## まだ対応していないこと
 
-元のレイヤー構成や描画履歴の復元、動画の記録、サムネイル・JPEGの送信、`send_header_count`・`send_header_timer` とセキュリティ関連のパラメータにはまだ対応していません。
+続きから描いたときの取り消し履歴の復元、サムネイル・JPEGの送信、`send_header_count`・`send_header_timer` とセキュリティ関連のパラメータにはまだ対応していません。
