@@ -1244,3 +1244,36 @@ describe("マスク", () => {
     expect(pixel(20, 80)).toEqual(gray(255));
   });
 });
+
+describe("別の指と中断", () => {
+  const fire = (type: string, pointerId: number, x: number, y: number) =>
+    canvas().dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId }));
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
+
+  it.each(["手書", "直線", "Bz曲"])("%s の途中で触れた別の指を無視する", (label) => {
+    chooseDraw(label);
+    fire("pointerdown", 1, 20, 20);
+    fire("pointermove", 1, 40, 20);
+    fire("pointerdown", 2, 200, 200);
+    fire("pointermove", 2, 240, 200);
+    fire("pointerup", 2, 240, 200);
+    fire("pointermove", 1, 60, 20);
+    fire("pointerup", 1, 60, 20);
+    if (label === "Bz曲") for (let i = 0; i < 2; i++) stroke([40, 20]);
+    expect(pixel(50, 20)).toEqual(gray(0));
+    expect(pixel(220, 200)).toEqual(gray(255));
+    undo();
+    expect(pixel(30, 20)).toEqual(gray(255));
+  });
+
+  it("中断されたら、そこまでの線を確定して伸ばさない", () => {
+    fire("pointerdown", 1, 20, 20);
+    fire("pointermove", 1, 40, 20);
+    fire("pointercancel", 1, 0, 0);
+    fire("pointermove", 1, 80, 20);
+    expect(pixel(30, 20)).toEqual(gray(0));
+    expect(pixel(60, 20)).toEqual(gray(255));
+    undo();
+    expect(pixel(30, 20)).toEqual(gray(255));
+  });
+});

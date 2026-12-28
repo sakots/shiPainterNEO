@@ -228,3 +228,26 @@ describe("ツールバーの配色", () => {
     expect(title.style.color).toBe("#6789ab");
   });
 });
+
+describe("操作の中断", () => {
+  const bars = { "A のスライダー": "#neo-slider-a .neo-slider-bar", サイズ: ".neo-size-view" };
+
+  it.each(Object.entries(bars))("%s は中断された後に動かしても変わらない", (_, selector) => {
+    const bar = document.querySelector<HTMLElement>(selector)!;
+    bar.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+    const fire = (type: string, at: number) =>
+      bar.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: at, clientY: at, pointerId: 1 }));
+    fire("pointerdown", 50);
+    const value = bar.textContent;
+    fire("pointercancel", 0);
+    fire("pointermove", 90);
+    expect(bar.textContent).toBe(value);
+  });
+
+  it("開いた一覧は選ばずに閉じる", () => {
+    mask().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1 }));
+    document.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 1 }));
+    expect(document.querySelector(".neo-list")).toBeNull();
+    expect(mask().textContent).toBe("通常");
+  });
+});
