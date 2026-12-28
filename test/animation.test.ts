@@ -216,7 +216,7 @@ describe("再開した絵の取り消し", () => {
       top!.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: 5, clientY: y, pointerId: 1 }));
     }
     [...document.querySelectorAll<HTMLElement>(".neo-layer-drop .neo-menu-item")].find((e) => e.textContent === "移動")!.click();
-    expect(names()).toEqual(["ﾚｲﾔｰ0", "ﾚｲﾔｰ1"]);
+    expect(names()).toEqual(["レイヤー0", "レイヤー1"]);
     for (let i = 0; i < 4; i++) document.querySelector<HTMLElement>("#neo-tool3")!.click();
     pointer("pointerdown", 1, 1);
     pointer("pointerup", 1, 1);
@@ -227,9 +227,9 @@ describe("再開した絵の取り消し", () => {
     expect(pixel(5, 1)).toEqual([0, 0, 0]);
     button("戻る").click();
     row().click();
-    expect(names()).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+    expect(names()).toEqual(["レイヤー1", "レイヤー0"]);
     button("進む").click();
-    expect(names()).toEqual(["ﾚｲﾔｰ0", "ﾚｲﾔｰ1"]);
+    expect(names()).toEqual(["レイヤー0", "レイヤー1"]);
   });
 
   it("可視レイヤーの結合は、絵とレイヤーの状態が 1 回で戻る", async () => {
@@ -397,4 +397,15 @@ it("手順がおかしくても、レイヤーは復元する", async () => {
   const patch = { layer: 0, left: 0, top: 0, right: 41, bottom: 1, pixels: new Uint8Array() };
   const broken: SavedLayers = { ...saved, animation: [saved.animation![0]!, { type: "paint", patches: [patch] }] };
   expect((await decodeNpch(await encodeNpch(broken, WIDTH, HEIGHT), WIDTH, HEIGHT)).animation).toBeUndefined();
+});
+
+it("半角カタカナのツール名で記録された手順も読み込む", async () => {
+  await boot();
+  drag([1, 1], [9, 1]);
+  const saved = await decodeNpch(await post(), WIDTH, HEIGHT);
+  for (const [old, tool] of [["ｴｱﾌﾞﾗｼ", "エアブラシ"], ["ﾓｻﾞｲｸ", "モザイク"]] as const) {
+    const animation = saved.animation!.map((step) => (step.type === "stroke" ? { ...step, tool: old } : step));
+    const decoded = await decodeNpch(await encodeNpch({ ...saved, animation }, WIDTH, HEIGHT), WIDTH, HEIGHT);
+    expect(decoded.animation!.find((step) => step.type === "stroke")).toMatchObject({ tool });
+  }
 });

@@ -53,7 +53,7 @@ describe("メニューの開閉", () => {
     menuButton().click();
     document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     expect(menuList()).toBeNull();
-    expect(names()).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+    expect(names()).toEqual(["レイヤー1", "レイヤー0"]);
   });
 
   it("項目を実行すると閉じる", () => {
@@ -66,18 +66,18 @@ describe("新規レイヤー", () => {
   it("一番上に通し番号の名前で追加し、選択は変えない", () => {
     run("新規レイヤー");
     run("新規レイヤー");
-    expect(names()).toEqual(["ﾚｲﾔｰ3", "ﾚｲﾔｰ2", "ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
-    expect(selected()).toBe("ﾚｲﾔｰ0");
+    expect(names()).toEqual(["レイヤー3", "レイヤー2", "レイヤー1", "レイヤー0"]);
+    expect(selected()).toBe("レイヤー0");
     expect(win().querySelector(".neo-layer-alpha")?.textContent).toBe("100%");
   });
 
   it("削除の後も同じ名前を作らない", () => {
     answer(true);
     run("新規レイヤー");
-    select("ﾚｲﾔｰ2");
+    select("レイヤー2");
     run("削除");
     run("新規レイヤー");
-    expect(names()).toEqual(["ﾚｲﾔｰ3", "ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+    expect(names()).toEqual(["レイヤー3", "レイヤー1", "レイヤー0"]);
   });
 });
 
@@ -86,26 +86,26 @@ describe("削除", () => {
     const confirm = answer(true);
     run("新規レイヤー");
     run("新規レイヤー");
-    select("ﾚｲﾔｰ2");
+    select("レイヤー2");
     run("削除");
-    expect(confirm).toHaveBeenCalledWith("ﾚｲﾔｰ2を削除しますか？");
-    expect(names()).toEqual(["ﾚｲﾔｰ3", "ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
-    expect(selected()).toBe("ﾚｲﾔｰ3");
-    expect(row().textContent).toBe("ﾚｲﾔｰ3");
+    expect(confirm).toHaveBeenCalledWith("レイヤー2を削除しますか？");
+    expect(names()).toEqual(["レイヤー3", "レイヤー1", "レイヤー0"]);
+    expect(selected()).toBe("レイヤー3");
+    expect(row().textContent).toBe("レイヤー3");
   });
 
   it("一番上を消すとその下を選ぶ", () => {
     answer(true);
-    select("ﾚｲﾔｰ1");
+    select("レイヤー1");
     run("削除");
-    expect(names()).toEqual(["ﾚｲﾔｰ0"]);
-    expect(selected()).toBe("ﾚｲﾔｰ0");
+    expect(names()).toEqual(["レイヤー0"]);
+    expect(selected()).toBe("レイヤー0");
   });
 
   it("確認を取り消すと変わらない", () => {
     answer(false);
     run("削除");
-    expect(names()).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+    expect(names()).toEqual(["レイヤー1", "レイヤー0"]);
   });
 
   it("1 枚しか無いときは確認も出さない", () => {
@@ -113,7 +113,7 @@ describe("削除", () => {
     const confirm = answer(true);
     run("削除");
     expect(confirm).not.toHaveBeenCalled();
-    expect(names()).toEqual(["ﾚｲﾔｰ0"]);
+    expect(names()).toEqual(["レイヤー0"]);
   });
 
   it("消した後もレイヤーの行で切り替えられる", () => {
@@ -121,23 +121,23 @@ describe("削除", () => {
     run("新規レイヤー");
     run("削除");
     row().click();
-    expect([row().textContent, selected()]).toEqual(["ﾚｲﾔｰ2", "ﾚｲﾔｰ2"]);
+    expect([row().textContent, selected()]).toEqual(["レイヤー2", "レイヤー2"]);
     row().click();
-    expect([row().textContent, selected()]).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ1"]);
+    expect([row().textContent, selected()]).toEqual(["レイヤー1", "レイヤー1"]);
   });
 });
 
 describe("プロパティ", () => {
   it("名前と合成方法を了解で変え、開き直すと入っている", () => {
     run("プロパティ");
-    expect(nameInput().value).toBe("ﾚｲﾔｰ0");
+    expect(nameInput().value).toBe("レイヤー0");
     expect([...modeSelect().options].map((option) => option.text)).toEqual(["ノーマル", "乗算", "反転"]);
     expect(modeSelect().selectedOptions[0]?.text).toBe("ノーマル");
     nameInput().value = "下書き";
     modeSelect().value = "multiply";
     dialog()!.querySelector<HTMLElement>(".neo-dialog-ok")!.click();
     expect(dialog()).toBeNull();
-    expect(names()).toEqual(["ﾚｲﾔｰ1", "下書き"]);
+    expect(names()).toEqual(["レイヤー1", "下書き"]);
     expect(row().textContent).toBe("下書き");
     run("プロパティ");
     expect([nameInput().value, modeSelect().selectedOptions[0]?.text]).toEqual(["下書き", "乗算"]);
@@ -148,6 +148,6 @@ describe("プロパティ", () => {
     nameInput().value = "下書き";
     dialog()!.querySelector<HTMLElement>(".neo-window-close")!.click();
     expect(dialog()).toBeNull();
-    expect(names()).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+    expect(names()).toEqual(["レイヤー1", "レイヤー0"]);
   });
 });

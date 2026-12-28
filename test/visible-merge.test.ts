@@ -13,7 +13,7 @@ const drag = (start: Point, end: Point) => {
   pointer("pointerup", end);
 };
 const layer = (n: number) => [...document.querySelectorAll<HTMLElement>(".neo-layer-item")]
-  .find((item) => item.querySelector(".neo-layer-name")!.textContent === `ﾚｲﾔｰ${n}`)!;
+  .find((item) => item.querySelector(".neo-layer-name")!.textContent === `レイヤー${n}`)!;
 const select = (n: number) => layer(n).querySelector<HTMLElement>(".neo-layer-name")!.click();
 const toggle = (n: number) => layer(n).querySelector<HTMLElement>(".neo-layer-visible")!.click();
 const alphaText = (n: number) => layer(n).querySelector(".neo-layer-alpha")!.textContent;
