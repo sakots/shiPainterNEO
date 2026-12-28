@@ -6,6 +6,7 @@ import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
+import { MAX_MOVE } from "./tap";
 import { createWindow } from "./window";
 
 /** ボタンの中身をラベルと画像（あれば）にする */
@@ -119,6 +120,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   setContent(colorButton, "カラー", TOOL_ICONS["カラー"]);
   const drawButton = createButton(button2Color, "neo-draw");
   const maskButton = createButton(button2Color, "neo-mask");
+  maskButton.classList.add("neo-has-list");
   const maskStrip = document.createElement("div");
   maskStrip.className = "neo-mask-color";
   // 上の 3 本は現在の色の R・G・B か H・S・B、A は選択中のツールの不透明度
@@ -205,6 +207,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     });
     const draw = filling ? FILL : currentTool().draw;
     setContent(drawButton, draw === null ? "" : DRAW_METHODS[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
+    drawButton.classList.toggle("neo-has-list", currentTool().draw !== null);
     maskButton.textContent = MASK_MODES[mask]!;
     maskStrip.style.backgroundColor = maskColor;
     maskButton.append(maskStrip);
@@ -237,17 +240,14 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     });
   });
 
-  // 押している間だけ一覧を開き、離した項目を選ぶ
+  // ボタンを押すと一覧を開く。押したまま選んで離すか、ボタンの上で離してから項目を押す
   const openList = (
-    event: PointerEvent,
+    down: PointerEvent,
     button: HTMLElement,
     labels: string[],
     icons: (string | undefined)[],
     choose: (index: number) => void,
   ) => {
-    event.preventDefault();
-    // タッチの暗黙キャプチャを外し、離した位置の要素に pointerup が届くようにする
-    button.releasePointerCapture(event.pointerId);
     const list = document.createElement("div");
     list.className = "neo-list";
     list.style.top = `${button.offsetTop + button.offsetHeight}px`;
@@ -257,19 +257,50 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       list.append(item);
     });
     toolbar.append(list);
-    // 押したボタンの外で離すので、文書全体で待つ
-    const end = (up: PointerEvent) => {
-      if (up.pointerId !== event.pointerId) return;
-      document.removeEventListener("pointerup", end);
-      document.removeEventListener("pointercancel", end);
+    const listening = new AbortController();
+    const close = () => {
+      listening.abort();
       list.remove();
-      const index = up.type === "pointercancel" ? -1 : [...list.children].findIndex((item) => item === up.target);
+    };
+    let pressed: PointerEvent | undefined;
+    const press = (event: PointerEvent) => {
+      event.preventDefault();
+      pressed = event;
+      // タッチの暗黙キャプチャを外し、離した位置の要素に pointerup が届くようにする
+      (event.target as Element).releasePointerCapture(event.pointerId);
+    };
+    press(down);
+    // 一覧の外でも押したり離したりするので、文書全体で、各部品より先に受ける
+    const options = { capture: true, signal: listening.signal };
+    document.addEventListener("pointerdown", (event) => {
+      if (pressed) return;
+      const target = event.target as Element;
+      if (list.contains(target)) return press(event);
+      close();
+      // 閉じるために押しただけなので、開き直したり描いたりしない
+      if (!button.contains(target) && target.id !== "neo-canvas") return;
+      event.stopPropagation();
+      event.preventDefault();
+    }, options);
+    document.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== pressed?.pointerId) return;
+      const start = pressed;
+      pressed = undefined;
+      const target = event.target as Node;
+      if (start === down) {
+        const distance = Math.max(Math.abs(event.clientX - start.clientX), Math.abs(event.clientY - start.clientY));
+        // 一覧はすぐ下に開くので、タップの指が少しずれても項目を選んだことにしない
+        if (button.contains(target) || (event.pointerType === "touch" && distance <= MAX_MOVE)) return;
+      }
+      close();
+      const index = [...list.children].findIndex((item) => item.contains(target));
       if (index < 0) return;
       choose(index);
       render();
-    };
-    document.addEventListener("pointerup", end);
-    document.addEventListener("pointercancel", end);
+    }, { signal: listening.signal });
+    document.addEventListener("pointercancel", (event) => {
+      if (event.pointerId === pressed?.pointerId) close();
+    }, options);
   };
 
   drawButton.addEventListener("pointerdown", (event) => {
