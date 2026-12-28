@@ -60,17 +60,17 @@ const paintRedWithBlackLine = () => {
   palette(0);
   stroke([30, 0], [30, 120]);
 };
-/** ﾓｻﾞｲｸを選び、サイズを size にする */
+/** モザイクを選び、サイズを size にする */
 const mosaic = (size: number) => {
   const button = document.getElementById("neo-tool0")!;
   for (let i = 0; i < 5; i++) button.click();
   sizeDown(size);
 };
 
-describe("ﾓｻﾞｲｸで描く", () => {
-  it("ツールはﾓｻﾞｲｸ", () => {
+describe("モザイクで描く", () => {
+  it("ツールはモザイク", () => {
     mosaic(0);
-    expect(document.getElementById("neo-tool0")!.textContent).toBe("ﾓｻﾞｲｸ");
+    expect(document.getElementById("neo-tool0")!.textContent).toBe("モザイク");
   });
 
   it("A50 のブロックは 6 ドット四方で、x 25〜30 が 1 色になる", () => {

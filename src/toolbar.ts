@@ -16,7 +16,7 @@ const setContent = (button: HTMLElement, label: string, icon: string | undefined
 };
 
 const DRAW_METHODS = ["手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕円", "塗潰し"];
-const MASK_MODES = ["通常", "ﾏｽｸ", "逆ﾏｽｸ"];
+const MASK_MODES = ["通常", "マスク", "逆マスク"];
 
 /**
  * `draw` は DRAW_METHODS の初期インデックス。null は描画方法なし。
@@ -44,10 +44,10 @@ const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   [
     { name: "鉛筆", draw: FREEHAND, alpha: 255, size: 0, maxSize: 22 },
     { name: "水彩", draw: FREEHAND, alpha: 180, size: 12, maxSize: 17 },
-    { name: "ｴｱﾌﾞﾗｼ", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
+    { name: "エアブラシ", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },
     { name: "ペン", draw: CURVE, alpha: 120, size: 1, maxSize: 31 },
     { name: "Ein", draw: FREEHAND, alpha: 164, size: 0, maxSize: 7 },
-    { name: "ﾓｻﾞｲｸ", draw: FREEHAND, alpha: 50, size: 0, maxSize: 22 },
+    { name: "モザイク", draw: FREEHAND, alpha: 50, size: 0, maxSize: 22 },
   ],
   [
     { name: "覆焼", draw: FREEHAND, alpha: 64, size: 12, maxSize: 17 },

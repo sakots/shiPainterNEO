@@ -54,7 +54,7 @@ const setAlpha255 = () => {
 describe("エアブラシで描く", () => {
   it("ツールはエアブラシ", () => {
     airbrush();
-    expect(document.getElementById("neo-tool0")!.textContent).toBe("ｴｱﾌﾞﾗｼ");
+    expect(document.getElementById("neo-tool0")!.textContent).toBe("エアブラシ");
   });
 
   it("A255 で 1 回押すと中心は Java 版と同じ 195", () => {

@@ -33,7 +33,7 @@ const runMenu = (label: string) => {
     .find((item) => item.textContent === label)!
     .dispatchEvent(new MouseEvent("click", { bubbles: true }));
 };
-/** ﾚｲﾔｰ0 の左半分を鉛筆の「四角」で黒く塗る */
+/** レイヤー0 の左半分を鉛筆の「四角」で黒く塗る */
 const paintLeftHalf = () => {
   const draw = document.getElementById("neo-draw")!;
   draw.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1 }));
@@ -48,16 +48,16 @@ const paintLeftHalf = () => {
 it("名前に乗せている間だけ、白地に縮小したレイヤーの絵を表示する", () => {
   paintLeftHalf();
   expect(shown()).toBe(false);
-  name("ﾚｲﾔｰ0").dispatchEvent(new PointerEvent("pointerenter"));
+  name("レイヤー0").dispatchEvent(new PointerEvent("pointerenter"));
   expect(shown()).toBe(true);
   expect([preview().width, preview().height]).toEqual([56, 56]);
   expect(pixel(10, 28)).toEqual([0, 0, 0]);
   expect(pixel(45, 28)).toEqual([255, 255, 255]);
-  name("ﾚｲﾔｰ0").dispatchEvent(new PointerEvent("pointerleave"));
+  name("レイヤー0").dispatchEvent(new PointerEvent("pointerleave"));
   expect(shown()).toBe(false);
-  name("ﾚｲﾔｰ1").dispatchEvent(new PointerEvent("pointerenter"));
+  name("レイヤー1").dispatchEvent(new PointerEvent("pointerenter"));
   expect(pixel(10, 28)).toEqual([255, 255, 255]);
-  name("ﾚｲﾔｰ1").click();
+  name("レイヤー1").click();
   expect(shown()).toBe(false);
 });
 
@@ -68,12 +68,12 @@ it("メニューの「プレビュー表示」で使うかどうかを切り替�
   expect(checked()).toEqual([true]);
   document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
   runMenu("プレビュー表示");
-  name("ﾚｲﾔｰ0").dispatchEvent(new PointerEvent("pointerenter"));
+  name("レイヤー0").dispatchEvent(new PointerEvent("pointerenter"));
   expect(shown()).toBe(false);
   document.querySelector<HTMLElement>("#neo-layer-window .neo-layer-menu")!.click();
   expect(checked()).toEqual([false]);
   document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
   runMenu("プレビュー表示");
-  name("ﾚｲﾔｰ0").dispatchEvent(new PointerEvent("pointerenter"));
+  name("レイヤー0").dispatchEvent(new PointerEvent("pointerenter"));
   expect(shown()).toBe(true);
 });

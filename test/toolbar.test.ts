@@ -43,7 +43,7 @@ describe("ツールバーの表示", () => {
 
 describe("ツールの系統と切り替え", () => {
   it.each([
-    [0, ["鉛筆", "水彩", "ｴｱﾌﾞﾗｼ", "ペン", "Ein", "ﾓｻﾞｲｸ"]],
+    [0, ["鉛筆", "水彩", "エアブラシ", "ペン", "Ein", "モザイク"]],
     [1, ["覆焼", "焼込", "ぼかし", "ABC", "結合"]],
     [2, ["コピ", "左右", "上下", "傾け"]],
     [3, ["消し", "薄消", "四角消", "全消"]],
@@ -138,8 +138,8 @@ describe("タップで開く一覧", () => {
     expect(list()).toBeNull();
     expect(draw().textContent).toBe("直線");
     tap(mask());
-    tap(item("逆ﾏｽｸ"));
-    expect(mask().textContent).toBe("逆ﾏｽｸ");
+    tap(item("逆マスク"));
+    expect(mask().textContent).toBe("逆マスク");
   });
 
   it("指が少しずれて項目の上で離しても、開いたままにする", () => {
@@ -232,11 +232,11 @@ describe("マスク", () => {
 
   it("一覧から選び、ツールを変えても変わらない", () => {
     pointer(mask(), "pointerdown");
-    expect([...(list()?.children ?? [])].map((item) => item.textContent)).toEqual(["通常", "ﾏｽｸ", "逆ﾏｽｸ"]);
+    expect([...(list()?.children ?? [])].map((item) => item.textContent)).toEqual(["通常", "マスク", "逆マスク"]);
     pointer(document.body, "pointerup");
-    choose(mask(), "ﾏｽｸ");
+    choose(mask(), "マスク");
     tool(1).click();
-    expect(mask().textContent).toBe("ﾏｽｸ");
+    expect(mask().textContent).toBe("マスク");
   });
 });
 

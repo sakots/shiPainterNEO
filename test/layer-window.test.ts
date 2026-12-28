@@ -15,7 +15,7 @@ const row = () => document.getElementById("neo-layer") as HTMLElement;
 const win = () => document.getElementById("neo-layer-window");
 const items = () => [...(win()?.querySelectorAll<HTMLElement>(".neo-layer-item") ?? [])];
 /** 番号 `layer` の行 */
-const item = (layer: number) => items().find((element) => element.querySelector(".neo-layer-name")?.textContent === `ﾚｲﾔｰ${layer}`)!;
+const item = (layer: number) => items().find((element) => element.querySelector(".neo-layer-name")?.textContent === `レイヤー${layer}`)!;
 const name = (layer: number) => item(layer).querySelector<HTMLElement>(".neo-layer-name")!;
 const bar = (layer: number) => item(layer).querySelector<HTMLElement>(".neo-layer-alpha")!;
 const eye = (layer: number) => item(layer).querySelector<HTMLElement>(".neo-layer-visible")!;
@@ -35,24 +35,24 @@ describe("ウインドウを開く", () => {
     row().click();
     expect(win()?.hidden).toBe(false);
     expect(win()?.querySelector(".neo-window-title")?.textContent).toContain("レイヤー");
-    expect(row().textContent).toBe("ﾚｲﾔｰ0");
+    expect(row().textContent).toBe("レイヤー0");
   });
 });
 
 describe("レイヤーの一覧", () => {
   beforeEach(() => row().click());
 
-  it("番号の大きい順に並び、すべて 100% で ﾚｲﾔｰ0 に赤枠", () => {
-    expect(items().map((element) => element.querySelector(".neo-layer-name")?.textContent)).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+  it("番号の大きい順に並び、すべて 100% で レイヤー0 に赤枠", () => {
+    expect(items().map((element) => element.querySelector(".neo-layer-name")?.textContent)).toEqual(["レイヤー1", "レイヤー0"]);
     expect([alpha(1), alpha(0)]).toEqual(["100%", "100%"]);
     expect(filled(0)).toBe(100);
-    expect(selected()).toEqual(["ﾚｲﾔｰ0"]);
+    expect(selected()).toEqual(["レイヤー0"]);
   });
 
   it("レイヤーの行での切り替えが一覧に出る", () => {
     row().click();
-    expect(row().textContent).toBe("ﾚｲﾔｰ1");
-    expect(selected()).toEqual(["ﾚｲﾔｰ1"]);
+    expect(row().textContent).toBe("レイヤー1");
+    expect(selected()).toEqual(["レイヤー1"]);
   });
 });
 
@@ -60,8 +60,8 @@ describe("名前で選ぶ", () => {
   it("名前のクリックで選択し、レイヤーの行にも出る", () => {
     row().click();
     name(1).click();
-    expect(selected()).toEqual(["ﾚｲﾔｰ1"]);
-    expect(row().textContent).toBe("ﾚｲﾔｰ1");
+    expect(selected()).toEqual(["レイヤー1"]);
+    expect(row().textContent).toBe("レイヤー1");
   });
 });
 
@@ -71,7 +71,7 @@ describe("不透明度", () => {
   it("バーを押すと選択し、押した位置の不透明度になる", () => {
     pointer(bar(1), "pointerdown", 150);
     pointer(bar(1), "pointerup", 150);
-    expect(selected()).toEqual(["ﾚｲﾔｰ1"]);
+    expect(selected()).toEqual(["レイヤー1"]);
     // 255 段階の 127 は、切り捨てて 49%
     expect(alpha(1)).toBe("49%");
     expect(filled(1)).toBeCloseTo((127 / 255) * 100, 3);
@@ -98,7 +98,7 @@ describe("表示・非表示", () => {
     expect([alpha(1), isHidden(1)]).toEqual(["0%", true]);
     eye(1).click();
     expect([alpha(1), isHidden(1)]).toEqual(["100%", false]);
-    expect(selected()).toEqual(["ﾚｲﾔｰ0"]);
+    expect(selected()).toEqual(["レイヤー0"]);
   });
 
   it("レイヤーの行の右クリックもウインドウに出る", () => {
@@ -125,7 +125,7 @@ describe("ウインドウの移動と開閉", () => {
     expect(win()?.hidden).toBe(true);
     row().click();
     expect(win()?.hidden).toBe(false);
-    expect(row().textContent).toBe("ﾚｲﾔｰ1");
+    expect(row().textContent).toBe("レイヤー1");
     expect([win()!.style.left, win()!.style.top]).toEqual([`${left + 30}px`, `${top + 50}px`]);
   });
 });

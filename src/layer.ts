@@ -50,7 +50,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
   const layers: Layer[] = [];
   // 作ったレイヤーの通し番号。名前に使う。
   let created = 0;
-  const addLayer = () => layers.push({ name: `ﾚｲﾔｰ${created++}`, alpha: MAX_LAYER_ALPHA, mode: "normal" });
+  const addLayer = () => layers.push({ name: `レイヤー${created++}`, alpha: MAX_LAYER_ALPHA, mode: "normal" });
   for (let i = 0; i < count; i++) addLayer();
   let current = 0;
   let win: HTMLElement | null = null;
@@ -317,7 +317,6 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     });
     layerWindow.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
     layerWindow.style.color = config["window_color_text"] ?? "#505078";
-    layerWindow.style.borderColor = frameColor;
     list = document.createElement("div");
     layerWindow.append(createMenuButton(layerWindow), list, preview);
     container.append(layerWindow);

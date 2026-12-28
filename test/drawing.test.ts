@@ -1063,9 +1063,9 @@ describe("レイヤーを重ねた表示", () => {
     stroke([10, 30], [30, 10]);
     row().click();
     // バーの幅 100 の 88.7 は 255 段階の 226
-    pointer(layerBar("ﾚｲﾔｰ0"), "pointerdown", 88.7, 5);
-    pointer(layerBar("ﾚｲﾔｰ0"), "pointerup", 88.7, 5);
-    expect(layerBar("ﾚｲﾔｰ0").textContent).toBe("88%");
+    pointer(layerBar("レイヤー0"), "pointerdown", 88.7, 5);
+    pointer(layerBar("レイヤー0"), "pointerup", 88.7, 5);
+    expect(layerBar("レイヤー0").textContent).toBe("88%");
     expect(pixel(15, 15)).toEqual(gray(145));
     expect(pixel(20, 20)).toEqual(gray(89));
   });
@@ -1106,7 +1106,7 @@ describe("レイヤーを重ねた表示", () => {
     chooseDraw("四角");
     stroke([0, 0], [60, 60]);
     row().click();
-    [...document.querySelectorAll<HTMLElement>(".neo-layer-name")].find((name) => name.textContent === "ﾚｲﾔｰ1")!.click();
+    [...document.querySelectorAll<HTMLElement>(".neo-layer-name")].find((name) => name.textContent === "レイヤー1")!.click();
     chooseDraw("手書");
     tip(4);
     stroke([10, 20], [30, 20]);
@@ -1170,23 +1170,23 @@ describe("マスク", () => {
     chooseDraw("手書");
   };
 
-  it("ﾏｽｸは指定した色を守り、逆ﾏｽｸはその色だけに描く", () => {
-    paintPair("ﾏｽｸ");
+  it("マスクは指定した色を守り、逆マスクはその色だけに描く", () => {
+    paintPair("マスク");
     stroke([15, 20], [120, 20]);
     expect([30, 70, 100].map((x) => pixel(x, 20))).toEqual([RED, BLUE, BLUE]);
     swatch(5);
-    chooseMask("逆ﾏｽｸ");
+    chooseMask("逆マスク");
     swatch(8);
     stroke([15, 30], [120, 30]);
     expect([30, 70, 100].map((x) => pixel(x, 30))).toEqual([BLUE, gray(0), gray(255)]);
   });
 
   it.each([
-    ["鉛筆", "neo-tool0", 0], ["水彩", "neo-tool0", 1], ["ｴｱﾌﾞﾗｼ", "neo-tool0", 2], ["ペン", "neo-tool0", 3],
-    ["Ein", "neo-tool0", 4], ["ﾓｻﾞｲｸ", "neo-tool0", 5], ["覆焼", "neo-tool1", 1], ["焼込", "neo-tool1", 2],
+    ["鉛筆", "neo-tool0", 0], ["水彩", "neo-tool0", 1], ["エアブラシ", "neo-tool0", 2], ["ペン", "neo-tool0", 3],
+    ["Ein", "neo-tool0", 4], ["モザイク", "neo-tool0", 5], ["覆焼", "neo-tool1", 1], ["焼込", "neo-tool1", 2],
     ["ぼかし", "neo-tool1", 3], ["消し", "neo-tool3", 1], ["薄消", "neo-tool3", 2], ["四角消", "neo-tool3", 3],
   ])("%s の筆と図形は守った色を変えない", (_, id, clicks) => {
-    paintPair("ﾏｽｸ");
+    paintPair("マスク");
     click(id, clicks);
     for (const draw of ["手書", "四角"]) {
       chooseDraw(draw);
@@ -1201,13 +1201,13 @@ describe("マスク", () => {
     setAlpha(125);
     stroke([10, 10], [50, 50]);
     const pale = pixel(20, 20);
-    chooseMask("ﾏｽｸ");
+    chooseMask("マスク");
     setAlpha(255);
     swatch(8);
     stroke([10, 10], [80, 30]);
     expect([20, 70].map((x) => pixel(x, 20))).toEqual([pale, BLUE]);
     swatch(2);
-    chooseMask("ﾏｽｸ");
+    chooseMask("マスク");
     swatch(1);
     stroke([10, 40], [80, 50]);
     expect([20, 70].map((x) => pixel(x, 45))).toEqual([gray(0), gray(255)]);
@@ -1217,7 +1217,7 @@ describe("マスク", () => {
     swatch(5);
     chooseDraw("四角");
     stroke([10, 10], [50, 90]);
-    chooseMask("ﾏｽｸ");
+    chooseMask("マスク");
     swatch(8);
     document.getElementById("neo-tool0")!.click();
     stroke([20, 40], [80, 40]);
@@ -1226,7 +1226,7 @@ describe("マスク", () => {
   });
 
   it("塗潰しと左右はマスクに従わない", () => {
-    paintPair("ﾏｽｸ");
+    paintPair("マスク");
     chooseDraw("塗潰し");
     stroke([20, 20]);
     expect(pixel(40, 80)).toEqual(BLUE);
@@ -1236,7 +1236,7 @@ describe("マスク", () => {
   });
 
   it("守った色だけをなぞっても履歴は増えない", () => {
-    paintPair("ﾏｽｸ");
+    paintPair("マスク");
     stroke([15, 20], [40, 20]);
     chooseDraw("四角");
     stroke([15, 20], [40, 40]);

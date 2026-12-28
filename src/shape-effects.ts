@@ -1,7 +1,7 @@
 import type { SpanVisitor } from "./brush";
 
 /** 図形で効果をかけるツール */
-export const SHAPE_EFFECT_TOOLS: Record<string, true> = { ﾓｻﾞｲｸ: true, 覆焼: true, 焼込: true, ぼかし: true };
+export const SHAPE_EFFECT_TOOLS: Record<string, true> = { モザイク: true, 覆焼: true, 焼込: true, ぼかし: true };
 
 /**
  * Java 版と同じく、図形の画素（`spans` が上の行から順に、各行は左から渡す）に、ツール `name` の効果を 1 回ずつかける。
@@ -46,7 +46,7 @@ export function applyShapeEffect(
     });
     return;
   }
-  // ﾓｻﾞｲｸ: キャンバスの (2, 1) を起点に並ぶブロックの、かける前の平均に置き換える
+  // モザイク: キャンバスの (2, 1) を起点に並ぶブロックの、かける前の平均に置き換える
   const block = Math.floor(alpha / 10) + 1;
   const source = data.slice();
   const averages = new Map<number, number[]>();

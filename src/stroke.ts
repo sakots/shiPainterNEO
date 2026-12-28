@@ -18,10 +18,10 @@ import { createWater } from "./water";
 export const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   鉛筆: createPencil,
   水彩: createWater,
-  ｴｱﾌﾞﾗｼ: createAirbrush,
+  エアブラシ: createAirbrush,
   ペン: createPen,
   Ein: createEin,
-  ﾓｻﾞｲｸ: createMosaic,
+  モザイク: createMosaic,
   覆焼: createDodge,
   焼込: createBurn,
   ぼかし: createBlur,

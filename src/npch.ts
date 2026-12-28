@@ -182,12 +182,14 @@ async function decodeSteps(file: Uint8Array, bytes: number, width: number, heigh
         last = step.layers.length;
         return step;
       case "stroke": {
-        const { layer, tool, draw, color, alpha, size, mask, points } = step;
+        const { layer, draw, color, alpha, size, mask, points } = step;
+        // 1.0.0α13 までの手順では、ツール名が半角カタカナ
+        const tool = String(step.tool).normalize("NFKC");
         check(known.has(layer) && Object.prototype.hasOwnProperty.call(BRUSHES, tool) && isIndex(draw, LINE + 1) && isColor(color));
         check(isIndex(alpha, 256) && isIndex(size, 255));
         check(mask === null || (isColor(mask.color) && typeof mask.reverse === "boolean"));
         check(Array.isArray(points) && points.length >= 2 && points.length % 2 === 0 && points.every(isPosition));
-        return step;
+        return { ...step, tool };
       }
       case "paint":
         check(step.kind === undefined || step.kind === "start" || step.kind === "merge");

@@ -79,6 +79,27 @@
 | `neo_send_with_formdata` | `true` なら、`header`（拡張ヘッダ）と `picture`（PNG）を持つFormDataで送ります | `false` |
 | `neo_validate_exact_ok_text_in_response` | `true` なら、応答が `ok` でないときは投稿の失敗とします | `false` |
 
+### CSSで色を変える
+
+PaintBBS NEOと同じように、掲示板のCSSでも色を変えられます。PaintBBS NEO用のテーマがあれば、そのまま使えます。
+
+```css
+.NEO .color_bk { color: #999; }
+.NEO .color_bk2 { color: #567; }
+.NEO .window_color_bk { color: #333; }
+```
+
+クラス名は、上の表の `color_bk`・`color_bk2`・`color_bar` と、`tool_color_`・`window_color_` で始まるパラメータと同じです。どのクラスも `color` で指定します。同じ色を起動パラメータでも指定したときは、起動パラメータを使います。CSSは起動する前に読み込まれている必要があります。
+
+`window_color_` で始まる色はPaintBBS NEOにはないので、どこにも指定がなければ、次のクラスの色で補います。
+
+| 色 | 補うクラス |
+| --- | --- |
+| `window_color_bk` | `color_icon` |
+| `window_color_text`・`window_color_bar_text` | `color_text` |
+| `window_color_bar` | `color_bar` |
+| `window_color_frame` | `tool_color_frame` |
+
 ここに無いパラメータは読み込みますが、まだ使いません。
 
 ## スクリプトから使えるもの

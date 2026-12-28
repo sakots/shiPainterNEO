@@ -8,13 +8,13 @@ const click = (selector: string) => document.querySelector<HTMLElement>(selector
 const pointer = (type: string, [clientX, clientY]: Point, target: EventTarget = canvas()) =>
   target.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX, clientY }));
 const items = () => [...document.querySelectorAll<HTMLElement>(".neo-layer-item")];
-const item = (n: number) => items().find((element) => element.querySelector(".neo-layer-name")!.textContent === `ﾚｲﾔｰ${n}`)!;
+const item = (n: number) => items().find((element) => element.querySelector(".neo-layer-name")!.textContent === `レイヤー${n}`)!;
 const names = () => items().map((element) => element.querySelector(".neo-layer-name")!.textContent);
 const selected = () => document.querySelector(".neo-layer-item.neo-selected .neo-layer-name")!.textContent;
 const alphaText = (n: number) => item(n).querySelector(".neo-layer-alpha")!.textContent;
 /** 一覧の上から `index` 番目の行の中ほどの高さ（各行は高さ 20） */
 const rowY = (index: number) => 110 + index * 20;
-/** ﾚｲﾔｰ `from` の名前を、上から `to` 番目の行までドラッグして離す */
+/** レイヤー `from` の名前を、上から `to` 番目の行までドラッグして離す */
 const dragName = (from: number, to: number) => {
   const name = item(from).querySelector(".neo-layer-name")!;
   const start = rowY(items().indexOf(item(from)));
@@ -28,7 +28,7 @@ const choose = (label: string) =>
   [...document.querySelectorAll<HTMLElement>("#neo-layer-window .neo-layer-drop > *")].find((element) => element.textContent === label)!.click();
 const undo = () => click("#neo-topbar button:nth-child(4)");
 const pixel = (x: number, y: number) => [...shown.data.slice((y * 300 + x) * 4, (y * 300 + x) * 4 + 3)];
-/** ﾚｲﾔｰ `n` に、パレットの `swatch` 番目の色で x0〜x1 の帯を鉛筆の「四角」で塗る */
+/** レイヤー `n` に、パレットの `swatch` 番目の色で x0〜x1 の帯を鉛筆の「四角」で塗る */
 const band = (n: number, swatch: number, x0: number, x1: number) => {
   item(n).querySelector<HTMLElement>(".neo-layer-name")!.click();
   click(`#neo-palette .neo-color-tip:nth-child(${swatch})`);
@@ -64,16 +64,16 @@ beforeEach(() => {
 
 it("別の行で離すと「移動」「結合」を選べ、「移動」でその位置へ並びを変え、1 回で取り消せる", () => {
   setAlpha(2, 50);
-  expect(names()).toEqual(["ﾚｲﾔｰ2", "ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+  expect(names()).toEqual(["レイヤー2", "レイヤー1", "レイヤー0"]);
   dragName(2, 2);
   expect(choices()).toEqual(["移動", "結合"]);
   choose("移動");
-  expect(names()).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0", "ﾚｲﾔｰ2"]);
-  expect(selected()).toBe("ﾚｲﾔｰ2");
+  expect(names()).toEqual(["レイヤー1", "レイヤー0", "レイヤー2"]);
+  expect(selected()).toBe("レイヤー2");
   expect(alphaText(2)).toBe("49%");
   expect(choices()).toEqual([]);
   undo();
-  expect(names()).toEqual(["ﾚｲﾔｰ2", "ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+  expect(names()).toEqual(["レイヤー2", "レイヤー1", "レイヤー0"]);
 });
 
 it("「結合」で 2 枚を離した行のレイヤーにまとめ、Java 版と同じ色になり、1 回で取り消せる", () => {
@@ -87,7 +87,7 @@ it("「結合」で 2 枚を離した行のレイヤーにまとめ、Java 版�
   choose("結合");
   expect([pixel(150, 150), pixel(250, 150)]).toEqual([[188, 188, 255], [218, 237, 208]]);
   expect([alphaText(1), alphaText(2)]).toEqual(["72%", "49%"]);
-  expect(selected()).toBe("ﾚｲﾔｰ1");
+  expect(selected()).toBe("レイヤー1");
   item(1).querySelector<HTMLElement>(".neo-layer-visible")!.click();
   expect(pixel(250, 150)).toEqual([255, 255, 255]);
   undo();
@@ -101,5 +101,5 @@ it("自分の行で離したときと、一覧の外を押したときは何も�
   dragName(1, 0);
   document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
   expect(choices()).toEqual([]);
-  expect(names()).toEqual(["ﾚｲﾔｰ2", "ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+  expect(names()).toEqual(["レイヤー2", "レイヤー1", "レイヤー0"]);
 });

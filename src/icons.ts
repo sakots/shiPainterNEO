@@ -15,12 +15,12 @@ const eraser = (body: string) =>
 export const TOOL_ICONS: Record<string, string> = {
   鉛筆: path("M8 1 L28 12", K, 1.5) + `<circle cx="28" cy="12" r="1" fill="${K}"/>`,
   水彩: path("M6 2 L26 11", "#226622", 3) + path("M20 8 L28 12", "#33cc33", 2),
-  ｴｱﾌﾞﾗｼ: path("M6 2 L22 10", "#226622", 2) +
-    [[24, 9], [26, 12], [27, 8], [28, 11], [25, 13]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.7" fill="#33cc33"/>`).join(""),
+  エアブラシ: path("M6 1.5 L22 6", "#226622", 2) +
+    [[24, 5], [25, 8], [26.5, 4], [27, 6.5], [28.5, 8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.7" fill="#33cc33"/>`).join(""),
   ペン: path("M6 2 L28 12", "#225555", 1.5),
   Ein: path("M12 4 Q16 1 24 3 L28 7 Q24 12 16 11 Z", K, 1, "#ffffff") + path("M14 7 L22 7 M15 9 L21 9", K),
-  ﾓｻﾞｲｸ: [["#8888ff", 10, 2], ["#ccccff", 16, 2], ["#ff99cc", 22, 2], ["#ccccff", 10, 7], ["#99ccff", 16, 7], ["#8888ff", 22, 7]]
-    .map(([c, x, y]) => `<rect x="${x}" y="${y}" width="6" height="5" fill="${c}"/>`).join(""),
+  モザイク: [["#8888ff", 10, 1], ["#ccccff", 16, 1], ["#ff99cc", 22, 1], ["#ccccff", 10, 5], ["#99ccff", 16, 5], ["#8888ff", 22, 5]]
+    .map(([c, x, y]) => `<rect x="${x}" y="${y}" width="6" height="4" fill="${c}"/>`).join(""),
   覆焼: screen(path("M19 4 L19 10 M16 7 L22 7", K, 2)),
   焼込: screen(path("M16 7 L22 7", K, 2.5)),
   ぼかし: `<rect x="9.5" y="1.5" width="19" height="11" rx="3" fill="#000000" stroke="#8888ff" stroke-width="2"/>` +

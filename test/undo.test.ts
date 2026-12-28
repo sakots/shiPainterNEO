@@ -121,41 +121,41 @@ describe("取り消せる操作", () => {
 
   it("選択中でないレイヤーへの線も取り消し、選択は変えない", () => {
     line(10);
-    selectLayer("ﾚｲﾔｰ1");
+    selectLayer("レイヤー1");
     line(20);
-    selectLayer("ﾚｲﾔｰ0");
+    selectLayer("レイヤー0");
     undo();
     expect(lines(10, 20)).toEqual([10]);
-    expect(row().textContent).toBe("ﾚｲﾔｰ0");
+    expect(row().textContent).toBe("レイヤー0");
   });
 
   it("不透明度の変更を取り消し、線は残す", () => {
     line(10);
-    const bar = item("ﾚｲﾔｰ0").querySelector<HTMLElement>(".neo-layer-alpha")!;
+    const bar = item("レイヤー0").querySelector<HTMLElement>(".neo-layer-alpha")!;
     pointer(bar, "pointerdown", 30, 5);
     pointer(bar, "pointermove", 48, 5);
     pointer(bar, "pointerup", 48, 5);
     undo();
-    expect(alpha("ﾚｲﾔｰ0")).toBe("100%");
+    expect(alpha("レイヤー0")).toBe("100%");
     expect(lines(10)).toEqual([10]);
   });
 
   it("表示の丸とレイヤーの行の右クリックを取り消す", () => {
-    item("ﾚｲﾔｰ0").querySelector<HTMLElement>(".neo-layer-visible")!.click();
+    item("レイヤー0").querySelector<HTMLElement>(".neo-layer-visible")!.click();
     undo();
-    expect(alpha("ﾚｲﾔｰ0")).toBe("100%");
+    expect(alpha("レイヤー0")).toBe("100%");
     row().dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     undo();
-    expect(alpha("ﾚｲﾔｰ0")).toBe("100%");
+    expect(alpha("レイヤー0")).toBe("100%");
     redo();
-    expect(alpha("ﾚｲﾔｰ0")).toBe("0%");
+    expect(alpha("レイヤー0")).toBe("0%");
   });
 
   it("レイヤーの選択は取り消さない", () => {
     line(10);
-    selectLayer("ﾚｲﾔｰ1");
+    selectLayer("レイヤー1");
     undo();
-    expect(row().textContent).toBe("ﾚｲﾔｰ1");
+    expect(row().textContent).toBe("レイヤー1");
     expect(lines(10)).toEqual([]);
   });
 });

@@ -103,7 +103,7 @@ describe("投稿と再開", () => {
       await boot({ pch_file: "1.npch", image_canvas: "1.png" });
       expect(window.alert).toHaveBeenCalledTimes(1);
       expect(pixel(0)).toEqual([255, 0, 0]);
-      expect(document.querySelector("#neo-layer")!.textContent).toBe("ﾚｲﾔｰ0");
+      expect(document.querySelector("#neo-layer")!.textContent).toBe("レイヤー0");
     }
   });
 
