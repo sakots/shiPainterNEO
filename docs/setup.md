@@ -70,6 +70,7 @@
 | `send_header` | 投稿のときに送る拡張ヘッダ | なし |
 | `send_header_image_type` | `true` なら拡張ヘッダの先頭に `image_type=png&` を付けます | `false` |
 | `header_magic` | 送るデータの先頭の識別文字 | `S` |
+| `neo_show_right_button` | `true` なら、タッチできない端末でも、右クリックの代わりをする「右」ボタンを上端のバーに出します | `false` |
 | `neo_send_with_formdata` | `true` なら、`header`（拡張ヘッダ）と `picture`（PNG）を持つFormDataで送ります | `false` |
 | `neo_validate_exact_ok_text_in_response` | `true` なら、応答が `ok` でないときは投稿の失敗とします | `false` |
 

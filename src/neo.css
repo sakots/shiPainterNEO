@@ -167,6 +167,17 @@
   cursor: pointer;
 }
 
+#neo-topbar #neo-right {
+  float: right;
+  margin-right: 0;
+  touch-action: manipulation;
+}
+
+#neo-container #neo-right[aria-pressed="true"] {
+  border-color: #8f8f8f #ffffff #ffffff #8f8f8f !important;
+  background: #ffffff !important;
+}
+
 .neo-window {
   position: absolute;
   top: 32px;
