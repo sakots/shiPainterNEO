@@ -1,3 +1,4 @@
+import { trackPointer } from "./drag";
 import type { History } from "./history";
 import { openLayerProperty, type BlendMode } from "./layer-property";
 import { createWindow } from "./window";
@@ -125,29 +126,22 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     // 名前を押したまま動かすと行が付いて動き、別の行で離すと「移動」「結合」を選べる
     name.addEventListener("pointerdown", (down) => {
       if (down.button !== 0) return;
-      name.setPointerCapture(down.pointerId);
       let dragging = false;
       const move = (event: PointerEvent) => {
         const dy = event.clientY - down.clientY;
         dragging ||= Math.abs(dy) > 2;
         if (dragging) item.style.transform = `translateY(${dy}px)`;
       };
-      name.addEventListener("pointermove", move);
-      name.addEventListener(
-        "pointerup",
-        (up) => {
-          name.removeEventListener("pointermove", move);
-          item.style.transform = "";
-          if (!dragging) return;
-          const target = items.find(({ item: row }) => {
-            const rect = row.getBoundingClientRect();
-            return up.clientY >= rect.top && up.clientY < rect.bottom;
-          });
-          const targetLayer = target ? layers[items.indexOf(target)]! : undefined;
-          if (targetLayer && targetLayer !== layer) openDropMenu(layer, targetLayer, up);
-        },
-        { once: true },
-      );
+      trackPointer(name, down, move, (up) => {
+        item.style.transform = "";
+        if (!dragging || up.type === "pointercancel") return;
+        const target = items.find(({ item: row }) => {
+          const rect = row.getBoundingClientRect();
+          return up.clientY >= rect.top && up.clientY < rect.bottom;
+        });
+        const targetLayer = target ? layers[items.indexOf(target)]! : undefined;
+        if (targetLayer && targetLayer !== layer) openDropMenu(layer, targetLayer, up);
+      });
     });
     visible.addEventListener("click", () => toggleVisible(layer));
     const fromPosition = (event: PointerEvent) => {
@@ -156,19 +150,10 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       setAlpha(layer, Math.min(MAX_LAYER_ALPHA, Math.max(0, alpha)));
     };
     bar.addEventListener("pointerdown", (event) => {
-      bar.setPointerCapture(event.pointerId);
       const before = layer.alpha;
       current = layers.indexOf(layer);
       fromPosition(event);
-      bar.addEventListener("pointermove", fromPosition);
-      bar.addEventListener(
-        "pointerup",
-        () => {
-          bar.removeEventListener("pointermove", fromPosition);
-          recordAlpha(layer, before);
-        },
-        { once: true },
-      );
+      trackPointer(bar, event, fromPosition, () => recordAlpha(layer, before));
     });
     return { item, name, bar };
   };

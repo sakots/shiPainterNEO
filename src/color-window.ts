@@ -1,3 +1,4 @@
+import { trackPointer } from "./drag";
 import { hsbFractionToRgb } from "./hsb";
 import { createWindow } from "./window";
 
@@ -89,10 +90,8 @@ export function createColorWindow(
     canvas.height = SQUARE;
     canvas.addEventListener("pointerdown", (down) => {
       if (down.button !== 0) return;
-      canvas.setPointerCapture(down.pointerId);
       pick(down);
-      canvas.addEventListener("pointermove", pick);
-      canvas.addEventListener("pointerup", () => canvas.removeEventListener("pointermove", pick), { once: true });
+      trackPointer(canvas, down, pick);
     });
     const boxes = document.createElement("div");
     boxes.className = "neo-color-boxes";

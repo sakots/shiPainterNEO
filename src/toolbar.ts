@@ -248,17 +248,19 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       list.append(item);
     });
     toolbar.append(list);
-    document.addEventListener(
-      "pointerup",
-      (up) => {
-        list.remove();
-        const index = [...list.children].findIndex((item) => item === up.target);
-        if (index < 0) return;
-        choose(index);
-        render();
-      },
-      { once: true },
-    );
+    // 押したボタンの外で離すので、文書全体で待つ
+    const end = (up: PointerEvent) => {
+      if (up.pointerId !== event.pointerId) return;
+      document.removeEventListener("pointerup", end);
+      document.removeEventListener("pointercancel", end);
+      list.remove();
+      const index = up.type === "pointercancel" ? -1 : [...list.children].findIndex((item) => item === up.target);
+      if (index < 0) return;
+      choose(index);
+      render();
+    };
+    document.addEventListener("pointerup", end);
+    document.addEventListener("pointercancel", end);
   };
 
   drawButton.addEventListener("pointerdown", (event) => {

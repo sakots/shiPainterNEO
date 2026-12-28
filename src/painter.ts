@@ -1,3 +1,4 @@
+import { trackPointer } from "./drag";
 import { createAirbrush } from "./airbrush";
 import {
   emptyRect, expandRect, forEachEllipseSpan, forEachRectangleSpan, TRANSPARENT_PIXEL,
@@ -573,6 +574,8 @@ export function createPainter(
     if (toolbar.tool().name === "コピ") event.preventDefault();
   });
   canvas.addEventListener("pointerdown", (event) => {
+    // 線を描いている間に触れた別の指は無視する
+    if (stroke) return;
     if (toolbar.filling()) {
       bezierTool?.cancel();
       if (event.button === 0) commitReplaceFill(...position(event));
@@ -636,7 +639,6 @@ export function createPainter(
     }
     const createBrush = BRUSHES[tool.name];
     if (!createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
-    canvas.setPointerCapture(event.pointerId);
     const target = strokeTarget(tool.alpha, tool.size);
     const [x, y] = position(event);
     const rect = emptyRect();
@@ -648,18 +650,12 @@ export function createPainter(
       stroke.onMove = (x1, y1) => preview.show([[x, y, x1, y1]], target.color);
     }
     draw((area) => brush.down(x, y, area));
-    canvas.addEventListener("pointermove", move);
-    canvas.addEventListener(
-      "pointerup",
-      () => {
-        canvas.removeEventListener("pointermove", move);
-        linePreview?.hide();
-        draw((area) => brush.up(area));
-        recordStroke(target, rect);
-        stroke = null;
-      },
-      { once: true },
-    );
+    trackPointer(canvas, event, move, () => {
+      linePreview?.hide();
+      draw((area) => brush.up(area));
+      recordStroke(target, rect);
+      stroke = null;
+    });
   });
 
   showAll();

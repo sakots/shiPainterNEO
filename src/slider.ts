@@ -1,3 +1,5 @@
+import { trackPointer } from "./drag";
+
 const MAX = 255;
 
 export interface Slider {
@@ -59,10 +61,8 @@ export function createSlider(
   };
   bar.addEventListener("pointerdown", (down) => {
     if (down.button !== 0) return;
-    bar.setPointerCapture(down.pointerId);
     fromPosition(down);
-    bar.addEventListener("pointermove", fromPosition);
-    bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", fromPosition), { once: true });
+    trackPointer(bar, down, fromPosition);
   });
 
   render();
