@@ -1,5 +1,4 @@
 import type { History } from "./history";
-import { createRightButton } from "./right-button";
 
 /**
  * 描画画面の上端に「投稿」「窓」「進む」「戻る」「塗潰し」のバーを置き、取り消し・やり直しのショートカットを受ける。
@@ -41,7 +40,6 @@ export function createTopbar(
     button.addEventListener("click", action);
     bar.append(button);
   }
-  createRightButton(container, bar, config);
   container.append(bar);
 
   // neo と同じく、Ctrl+Z・Ctrl+U で取り消し、Ctrl+Y・Ctrl+Alt+Z でやり直す

@@ -31,6 +31,8 @@ const boot = (touch: number, params: Record<string, string> = {}) => {
 
 beforeEach(() => {
   shown = undefined;
+  // happy-dom には無い
+  vi.stubGlobal("visualViewport", Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 0, width: 400, height: 700 }));
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
     return {
       putImageData: (image: ImageData) => {
@@ -145,8 +147,6 @@ describe("「右」ボタン", () => {
   });
 
   it("上下にドラッグすると画面の中で動き、押したことにならない", () => {
-    vi.stubGlobal("visualViewport", Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 0, width: 400, height: 700 }));
-    boot(5);
     Object.defineProperties(right()!, { offsetWidth: { value: 44 }, offsetHeight: { value: 44 } });
     const drag = (y: number) => {
       fire(right()!, "pointerdown", 380, 300);

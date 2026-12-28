@@ -11,6 +11,8 @@ const nativeClick = (target: HTMLElement) =>
 const tip = (n: number) => query(`#neo-palette .neo-color-tip:nth-child(${n})`);
 
 beforeEach(() => {
+  // happy-dom には無い
+  vi.stubGlobal("visualViewport", Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 0, width: 400, height: 700 }));
   Object.defineProperty(navigator, "maxTouchPoints", { value: 5, configurable: true });
   Neo.params = { paintbbs: {} };
   document.body.innerHTML = '<div class="neo-applet-paintbbs"></div>';
@@ -19,6 +21,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   delete (navigator as { maxTouchPoints?: number }).maxTouchPoints;
 });
 
