@@ -386,7 +386,7 @@ it("手順がおかしくても、レイヤーは復元する", async () => {
   const saved = await decodeNpch(await post(), WIDTH, HEIGHT);
   const stroke = saved.animation!.find((step) => step.type === "stroke")!;
   for (const change of [
-    { points: [1, 1, 1e9, 1] }, { points: [1] }, { points: [1, null] }, { tool: "constructor" }, { size: 1e6 },
+    { points: [1, 1, 1e9, 1] }, { points: [1] }, { points: [1, null] }, { tool: "constructor" as unknown as number }, { tool: 9 }, { size: 1e6 },
     { alpha: 256 }, { color: "red" }, { layer: 99 }, { draw: 9 }, { mask: {} }, { type: "unknown" },
   ]) {
     const broken = { ...saved, animation: [saved.animation![0]!, { ...stroke, ...change } as Step] } satisfies SavedLayers;
@@ -399,13 +399,15 @@ it("手順がおかしくても、レイヤーは復元する", async () => {
   expect((await decodeNpch(await encodeNpch(broken, WIDTH, HEIGHT), WIDTH, HEIGHT)).animation).toBeUndefined();
 });
 
-it("半角カタカナのツール名で記録された手順も読み込む", async () => {
+it("ツールを名前で記録した以前の動画は再生できず、レイヤーは復元する", async () => {
   await boot();
   drag([1, 1], [9, 1]);
   const saved = await decodeNpch(await post(), WIDTH, HEIGHT);
-  for (const [old, tool] of [["ｴｱﾌﾞﾗｼ", "エアブラシ"], ["ﾓｻﾞｲｸ", "モザイク"]] as const) {
-    const animation = saved.animation!.map((step) => (step.type === "stroke" ? { ...step, tool: old } : step));
-    const decoded = await decodeNpch(await encodeNpch({ ...saved, animation }, WIDTH, HEIGHT), WIDTH, HEIGHT);
-    expect(decoded.animation!.find((step) => step.type === "stroke")).toMatchObject({ tool });
-  }
+  expect(saved.animation!.find((step) => step.type === "stroke")).toMatchObject({ tool: 0 });
+  const animation = saved.animation!.map((step) => (step.type === "stroke" ? { ...step, tool: "鉛筆" as unknown as number } : step));
+  const file = await encodeNpch({ ...saved, animation }, WIDTH, HEIGHT);
+  await boot({}, file);
+  expect(pixel(5, 1)).toEqual([0, 0, 0]);
+  await view(file);
+  await vi.waitFor(() => expect(document.body.textContent).toContain("動画を再生できません。"));
 });
