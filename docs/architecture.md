@@ -28,6 +28,7 @@ ShiPainterNEOの内部構成です。機能ごとの詳しい要件と受け入�
 | `src/tap.ts` | 指のタップを、ブラウザーの `click` を待たずに部品へ届ける |
 | `src/window-view.ts` | 「窓」。描画画面を画面いっぱいに広げ、元に戻す |
 | `src/right-button.ts` | 「右」ボタン。次に押した操作を右クリックに置き換える |
+| `src/npch.ts` | レイヤーのファイル（npch）の作成と読み込み |
 | `src/upload.ts` | 投稿。表示中の絵をPNGにして送り、応答に従ってページを移る |
 | `src/history.ts` | 取り消し・やり直しの記録 |
 

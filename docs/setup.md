@@ -65,6 +65,9 @@
 | `window_color_frame` | ウインドウの枠の色 | `#000000` |
 | `color_bar` | キャンバスの枠のスクロールバーのつまみの色 | `#6f6fae` |
 | `image_canvas` | 起動時に最下層へ原寸で置く静止画のURL。相対URLはページ基準。別オリジンの画像はCORSが必要 | なし |
+| `pch_file` | 投稿時に受け取ったレイヤーのファイル（npch）のURL。レイヤーを元に戻して起動し、`image_canvas` と `layer_count` は使いません。読み込めないときは `image_canvas` の絵で起動します | なし |
+| `thumbnail_type` | `animation` なら、投稿のときにレイヤーのファイル（npch）も送ります | なし |
+| `neo_max_pch` | 拡張ヘッダ・PNG・npchの合計の上限（MB）。超えるときは、絵だけを投稿するか確認します。0以下なら無制限 | なし |
 | `url_save` | 投稿の送り先。ページのURLを基準にします | なし |
 | `url_exit` | 投稿できた後に移るページ | `finish.cgi` |
 | `send_header` | 投稿のときに送る拡張ヘッダ | なし |
@@ -92,8 +95,9 @@
 1. 識別文字（`header_magic`、既定は `S`）
 2. 拡張ヘッダの長さと、拡張ヘッダ
 3. PNGの長さ、`\r\n`、PNG
+4. `thumbnail_type` が `animation` のときだけ、npchの長さと、npch
 
-`neo_send_with_formdata` が `true` なら、代わりにFormDataで送ります。
+`neo_send_with_formdata` が `true` なら、代わりにFormDataで送ります。npchは `pch` に入ります。
 
 応答は次のように扱います。
 
@@ -101,6 +105,14 @@
 - `URL:` で始まる: その後ろのURLに移ります。
 - それ以外: `url_exit` に移ります。
 
+## レイヤーを保存して続きから描く
+
+1. 起動パラメータに `thumbnail_type` = `animation` を指定します。ファイルの受け取りに対応していない掲示板では指定しないでください。
+2. 投稿で届いた npch を、PNGと対にして保存します。中身はバイナリで、先頭の4バイトは `NPCH` です。
+3. 続きから描くページで、`pch_file` に npch のURL、`image_canvas` にPNGのURLを指定します。
+
+npchには、非表示のレイヤーや、ほかの絵に隠れて見えない部分も入ります。公開される場所に置くと、取得した人が見られます。描いた手順は入らないので、動画としては再生できません。
+
 ## まだ対応していないこと
 
-元のレイヤー構成や描画履歴の復元、動画の記録、サムネイル・JPEGの送信、`send_header_count`・`send_header_timer` とセキュリティ関連のパラメータにはまだ対応していません。
+描画履歴の復元、動画の記録、サムネイル・JPEGの送信、`send_header_count`・`send_header_timer` とセキュリティ関連のパラメータにはまだ対応していません。
