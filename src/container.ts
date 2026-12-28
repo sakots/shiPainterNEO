@@ -1,3 +1,5 @@
+import { version } from "../package.json";
+
 const toInt = (value: string | null | undefined, fallback: number): number =>
   parseInt(value ?? "", 10) || fallback;
 
@@ -17,7 +19,12 @@ export function createContainer(applet: HTMLElement, config: Record<string, stri
   const neo = document.createElement("div");
   neo.id = "NEO";
   neo.className = "NEO";
-  container.append(canvas);
+  const versionLabel = document.createElement("div");
+  versionLabel.id = "neo-version";
+  versionLabel.textContent = `ShiPainterNEO ${version.replace(/-alpha$/, "α")}`;
+  versionLabel.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
+  versionLabel.style.color = config["window_color_text"] ?? "#505078";
+  container.append(canvas, versionLabel);
   neo.append(container);
   applet.replaceWith(neo);
   return container;
