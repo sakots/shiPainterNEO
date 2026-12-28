@@ -149,6 +149,153 @@ describe("手順の記録", () => {
   });
 });
 
+describe("再開した絵の取り消し", () => {
+  const color = (n: number) => document.querySelector<HTMLElement>(`#neo-palette .neo-color-tip:nth-child(${n})`)!.click();
+  const row = () => document.querySelector<HTMLElement>("#neo-layer")!;
+  const menu = (label: string) => {
+    document.querySelector<HTMLElement>(".neo-layer-menu")!.click();
+    [...document.querySelectorAll<HTMLElement>(".neo-menu-item")].find((e) => e.textContent === label)!.click();
+  };
+  const names = () => [...document.querySelectorAll(".neo-layer-name")].map((e) => e.textContent);
+  /** 今の絵から「戻る」を `count` 回押し、そのつどの絵を返す */
+  const undoAll = (count: number) => Array.from({ length: count }, () => (button("戻る").click(), last(frames)));
+
+  it("前回の線を取り消して投稿すると、手順からも消える", async () => {
+    await boot();
+    drag([1, 1], [9, 1]);
+    drag([1, 3], [9, 3]);
+    await boot({}, await post());
+    button("戻る").click();
+    expect(pixel(5, 3)).toEqual([255, 255, 255]);
+    expect(pixel(5, 1)).toEqual([0, 0, 0]);
+    expect(strokes(await stepsOf(await post()))).toEqual([[1, 1, 9, 1]]);
+    button("進む").click();
+    expect(pixel(5, 3)).toEqual([0, 0, 0]);
+    expect(strokes(await stepsOf(await post()))).toEqual([[1, 1, 9, 1], [1, 3, 9, 3]]);
+  });
+
+  it("描き足した線、前回の操作の順に戻り、逆の順にやり直せる", async () => {
+    await boot();
+    const states = [last(frames)];
+    const step = (action: () => void) => {
+      action();
+      states.push(last(frames));
+    };
+    color(5);
+    step(() => drag([2, 2], [30, 9], [12, 15]));
+    chooseDraw("四角");
+    color(8);
+    step(() => drag([5, 5], [25, 12]));
+    step(() => row().dispatchEvent(new MouseEvent("contextmenu", { bubbles: true })));
+    row().click();
+    row().click();
+    step(() => drag([0, 0], [10, 10]));
+    const file = await post();
+    await boot({}, file);
+    expect(last(frames)).toEqual(states[4]);
+    states.push((drag([1, 18], [38, 18]), last(frames)));
+    expect(undoAll(5)).toEqual([...states].reverse().slice(1));
+    button("戻る").click();
+    expect(last(frames)).toEqual(states[0]);
+    for (const state of states.slice(1)) {
+      button("進む").click();
+      expect(last(frames)).toEqual(state);
+    }
+  });
+
+  it("全消とレイヤーの並びも戻る", async () => {
+    await boot();
+    drag([1, 1], [9, 1]);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const index = [...document.querySelectorAll(".neo-layer-item")].indexOf(this);
+      return index < 0 ? new DOMRect(0, 0, WIDTH, HEIGHT) : new DOMRect(0, index * 20, 100, 20);
+    });
+    row().click();
+    const [top] = document.querySelectorAll(".neo-layer-name");
+    for (const [type, y] of [["pointerdown", 5], ["pointermove", 25], ["pointerup", 25]] as const) {
+      top!.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: 5, clientY: y, pointerId: 1 }));
+    }
+    [...document.querySelectorAll<HTMLElement>(".neo-layer-drop .neo-menu-item")].find((e) => e.textContent === "移動")!.click();
+    expect(names()).toEqual(["ﾚｲﾔｰ0", "ﾚｲﾔｰ1"]);
+    for (let i = 0; i < 4; i++) document.querySelector<HTMLElement>("#neo-tool3")!.click();
+    pointer("pointerdown", 1, 1);
+    pointer("pointerup", 1, 1);
+    expect(pixel(5, 1)).toEqual([255, 255, 255]);
+    await boot({}, await post());
+    // レイヤーウインドウを開く前でも、並びを戻せる
+    button("戻る").click();
+    expect(pixel(5, 1)).toEqual([0, 0, 0]);
+    button("戻る").click();
+    row().click();
+    expect(names()).toEqual(["ﾚｲﾔｰ1", "ﾚｲﾔｰ0"]);
+    button("進む").click();
+    expect(names()).toEqual(["ﾚｲﾔｰ0", "ﾚｲﾔｰ1"]);
+  });
+
+  it("可視レイヤーの結合は、絵とレイヤーの状態が 1 回で戻る", async () => {
+    await boot();
+    color(5);
+    drag([1, 1], [30, 1]);
+    row().click();
+    row().click();
+    drag([1, 1], [9, 1]);
+    const [bar] = document.querySelectorAll<HTMLElement>(".neo-layer-alpha");
+    bar!.getBoundingClientRect = () => new DOMRect(0, 0, 100, 10);
+    for (const type of ["pointerdown", "pointerup"]) bar!.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: 50, pointerId: 1 }));
+    const before = last(frames);
+    menu("可視レイヤーの結合");
+    const file = await post();
+    const alphas = (saved: SavedLayers) => saved.layers.map((layer) => layer.alpha);
+    expect(alphas(await decodeNpch(file, WIDTH, HEIGHT))).toEqual([255, 255]);
+    await boot({}, file);
+    button("戻る").click();
+    expect(last(frames)).toEqual(before);
+    expect(alphas(await decodeNpch(await post(), WIDTH, HEIGHT))).toEqual([255, 127]);
+  });
+
+  it("レイヤーの追加より前と、始めたときの絵は取り消せない", async () => {
+    await boot();
+    drag([1, 1], [9, 1]);
+    row().click();
+    menu("新規レイヤー");
+    drag([1, 3], [9, 3]);
+    await boot({}, await post());
+    undoAll(3);
+    expect(pixel(5, 3)).toEqual([255, 255, 255]);
+    expect(pixel(5, 1)).toEqual([0, 0, 0]);
+
+    // 手順の無い絵から始めても同じ
+    await boot({ neo_record_steps: "false" });
+    drag([1, 1], [9, 1]);
+    await boot({}, await post());
+    drag([1, 3], [9, 3]);
+    await boot({}, await post());
+    undoAll(3);
+    expect(pixel(5, 3)).toEqual([255, 255, 255]);
+    expect(pixel(5, 1)).toEqual([0, 0, 0]);
+  });
+
+  it("取り消せる回数は、起動パラメータに従う", async () => {
+    await boot();
+    for (let y = 1; y <= 9; y++) drag([1, y], [9, y]);
+    await boot({ undo: "5", undo_in_mg: "1" }, await post());
+    undoAll(9);
+    expect([5, 6].map((y) => pixel(5, y)[0])).toEqual([0, 255]);
+  });
+
+  it("描き直した絵が保存したレイヤーと違えば、取り消さずにそのまま始める", async () => {
+    await boot();
+    drag([1, 1], [9, 1]);
+    const saved = await decodeNpch(await post(), WIDTH, HEIGHT);
+    saved.layers[0]!.pixels.set([1, 2, 3, 255], (10 * WIDTH + 10) * 4);
+    await boot({}, await encodeNpch(saved, WIDTH, HEIGHT));
+    button("戻る").click();
+    expect(pixel(5, 1)).toEqual([0, 0, 0]);
+    expect(pixel(10, 10)).toEqual([1, 2, 3]);
+    expect(window.alert).not.toHaveBeenCalled();
+  });
+});
+
 describe("再生", () => {
   it("線・図形・レイヤーの操作を重ねた絵を、手順だけから同じ絵に描き直す", async () => {
     await boot();
