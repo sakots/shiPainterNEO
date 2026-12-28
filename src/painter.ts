@@ -1,6 +1,6 @@
 import { trackPointer } from "./drag";
 import {
-  emptyRect, expandRect, forEachEllipseSpan, forEachRectangleSpan, TRANSPARENT_PIXEL,
+  cutPixels, emptyRect, expandRect, forEachEllipseSpan, forEachRectangleSpan, TRANSPARENT_PIXEL,
   unlockedSpans, type Brush, type Rect, type SpanVisitor, type StrokeTarget,
 } from "./brush";
 import { createCopyTool, type CopyTool } from "./copy-tool";
@@ -16,6 +16,7 @@ import { applyShapeEffect, SHAPE_EFFECT_TOOLS } from "./shape-effects";
 import { pencilBlend } from "./pencil";
 import { createRecorder, type Recorder } from "./recorder";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
+import type { RestoredOperation } from "./restore-history";
 import { beginStroke, BRUSHES, lockedPixels, type StrokeStyle } from "./stroke";
 import { createSurface, rgb } from "./surface";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
@@ -28,6 +29,7 @@ export function createPainter(
   toolbar: Toolbar,
   history: History,
   initial?: SavedLayers | ImageData,
+  restored: readonly RestoredOperation[] = [],
 ): () => SavedLayers {
   const { width, height } = canvas;
   const surface = createSurface(canvas, config["image_bkcolor"] ?? "#ffffff", () => toolbar.layers.list);
@@ -51,11 +53,13 @@ export function createPainter(
     // 手順の無い絵から始めたら、その絵を最初の手順にする
     const rect = { left: 0, top: 0, right: width, bottom: height };
     const drawn = toolbar.layers.list.filter((layer) => surface.existing(layer));
-    recorder.paint(drawn.map((layer) => ({ layer, rect, after: pixelsOf(layer) })));
+    recorder.paint(drawn.map((layer) => ({ layer, rect, after: pixelsOf(layer) })), "start");
   }
   /** 操作を履歴に積み、手順に加える */
-  const commit = (operation: Operation, addStep: (to: Recorder) => (active: boolean) => void) => {
-    const setActive = recorder && addStep(recorder);
+  const commit = (operation: Operation, addStep: (to: Recorder) => (active: boolean) => void) =>
+    pushOperation(operation, recorder && addStep(recorder));
+  /** 操作を履歴に積む。`setActive` は、取り消し・やり直しに合わせて手順から外す・戻す関数。 */
+  const pushOperation = (operation: Operation, setActive?: (active: boolean) => void) => {
     history.push({
       undo() {
         operation.undo();
@@ -68,16 +72,7 @@ export function createPainter(
     });
   };
 
-  /** `rect` の範囲の画素を切り出す */
-  const cut = (data: Uint8ClampedArray, rect: Rect) => {
-    const rowLength = (rect.right - rect.left) * 4;
-    const part = new Uint8ClampedArray(rowLength * (rect.bottom - rect.top));
-    for (let y = rect.top; y < rect.bottom; y++) {
-      const start = (y * width + rect.left) * 4;
-      part.set(data.subarray(start, start + rowLength), (y - rect.top) * rowLength);
-    }
-    return part;
-  };
+  const cut = (data: Uint8ClampedArray, rect: Rect) => cutPixels(data, width, rect);
   /** 切り出した画素を `rect` の範囲に書き戻す */
   const paste = (data: Uint8ClampedArray, part: Uint8ClampedArray, rect: Rect) => {
     const rowLength = (rect.right - rect.left) * 4;
@@ -85,6 +80,20 @@ export function createPainter(
       data.set(part.subarray((y - rect.top) * rowLength, (y - rect.top + 1) * rowLength), (y * width + rect.left) * 4);
     }
   };
+
+  // 前回までの操作を、取り消せるように積む
+  const saved = [...toolbar.layers.list];
+  for (const { step, changes, states } of restored) {
+    const restore = (state: "before" | "after") => {
+      for (const { layer, rect, [state]: part } of changes) {
+        paste(pixelsOf(saved[layer]!), part, rect);
+        show(rect);
+      }
+      if (!states) return;
+      toolbar.layers.arrange(states[state].map(({ layer, ...values }) => Object.assign(saved[layer]!, values)));
+    };
+    pushOperation({ undo: () => restore("before"), redo: () => restore("after") }, step === undefined ? undefined : recorder?.previous(step));
+  }
 
   // 1 本の線の状態
   let stroke: {
@@ -270,6 +279,7 @@ export function createPainter(
 
   /** 表示中のレイヤーを選択中のレイヤーにまとめ、ほかの表示中のレイヤーを透明にする */
   const commitMergeVisible = () => {
+    recorder?.sync();
     const destination = toolbar.layers.current();
     const visible = toolbar.layers.list.filter((layer) => layer.alpha > 0);
     const merged = mergeVisibleLayers(
@@ -305,7 +315,7 @@ export function createPainter(
     const rect = { left: 0, top: 0, right: width, bottom: height };
     commit(
       { undo: () => restore("before"), redo: () => restore("after") },
-      (to) => to.paint(states.map(({ layer, before, after }) => ({ layer, rect, before: before.pixels, after: after.pixels }))),
+      (to) => to.paint(states.map(({ layer, before, after }) => ({ layer, rect, before: before.pixels, after: after.pixels })), "merge"),
     );
   };
   toolbar.layers.onMergeVisible = commitMergeVisible;

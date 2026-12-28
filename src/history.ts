@@ -14,10 +14,15 @@ export interface History {
 
 const toCount = (value: string | undefined, fallback: number) => Math.max(1, parseInt(value ?? "", 10) || fallback);
 
-/** 起動パラメータ `undo`・`undo_in_mg` で決まる回数まで操作を記録する。 */
-export function createHistory(config: Record<string, string>): History {
+/** 起動パラメータ `undo`・`undo_in_mg` で決まる、取り消せる回数 */
+export function historyLimit(config: Record<string, string>): number {
   const group = toCount(config["undo_in_mg"], 15);
-  const limit = Math.ceil(toCount(config["undo"], 90) / group) * group - 1;
+  return Math.ceil(toCount(config["undo"], 90) / group) * group - 1;
+}
+
+/** `historyLimit` の回数まで操作を記録する。 */
+export function createHistory(config: Record<string, string>): History {
+  const limit = historyLimit(config);
   const operations: Operation[] = [];
   // 取り消していない操作の数
   let position = 0;

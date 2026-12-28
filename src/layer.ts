@@ -23,6 +23,8 @@ export interface Layers {
   state(): { current: number; created: number };
   /** 起動時に、レイヤーを保存した構成に置き換える */
   restore(restored: Layer[], state: { current: number; created: number }): void;
+  /** レイヤーを並べ替える。下が先頭。 */
+  arrange(order: readonly Layer[]): void;
   /** 不透明度・表示・追加・削除のたびに呼ぶ */
   onChange: () => void;
   /** メニューの「可視レイヤーの結合」が了承されたら呼ぶ */
@@ -162,6 +164,12 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     return { item, name, bar };
   };
 
+  const arrange = (order: readonly Layer[]) => {
+    layers.splice(0, layers.length, ...order);
+    if (list) rebuild();
+    else render();
+    result.onChange();
+  };
   /** `source` を `target` の位置へ移し、移したレイヤーを選ぶ。並びは 1 回で取り消せる。 */
   const shiftLayer = (source: Layer, target: Layer) => {
     const before = [...layers];
@@ -170,13 +178,8 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     layers.splice(to, 0, source);
     const after = [...layers];
     current = to;
-    const apply = (order: Layer[]) => {
-      layers.splice(0, layers.length, ...order);
-      rebuild();
-      result.onChange();
-    };
-    apply(after);
-    history.push({ undo: () => apply(before), redo: () => apply(after) });
+    arrange(after);
+    history.push({ undo: () => arrange(before), redo: () => arrange(after) });
   };
   /** 名前を離した位置に「移動」「結合」の一覧を開く */
   const openDropMenu = (source: Layer, target: Layer, at: PointerEvent) => {
@@ -345,6 +348,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       ({ current, created } = state);
       render();
     },
+    arrange,
     onChange: () => {},
     onMergeVisible: () => {},
     refresh: () => render(),

@@ -1,6 +1,6 @@
 import { TRANSPARENT_PIXEL, type Rect } from "./brush";
 import type { Layer } from "./layer";
-import { compress, UNCHANGED, type Patch, type Step } from "./npch";
+import { compress, UNCHANGED, type PaintKind, type Patch, type Step } from "./npch";
 import type { StrokeStyle } from "./stroke";
 
 /** `layer` の `rect` の範囲を `before` から `after` に変えた。画素は RGBA で、`before` が無ければ透明だった。 */
@@ -12,10 +12,14 @@ export interface Change {
 }
 
 export interface Recorder {
+  /** 今のレイヤーの状態を手順に加える。`merge` の前に、状態を変えてしまわないうちに呼ぶ。 */
+  sync(): void;
   /** 操作を加え、取り消し・やり直しに合わせて手順から外す・戻す関数を返す。取り消したままの操作は捨てる。 */
   stroke(layer: Layer, style: StrokeStyle, points: number[]): (active: boolean) => void;
-  paint(changes: readonly Change[]): (active: boolean) => void;
+  paint(changes: readonly Change[], kind?: PaintKind): (active: boolean) => void;
   clear(): (active: boolean) => void;
+  /** 前の手順の `index` 番目を外す・戻す関数を返す */
+  previous(index: number): (active: boolean) => void;
   /** 今までの手順。取り消した操作は含まない。 */
   steps(): Step[];
 }
@@ -34,6 +38,7 @@ function compressChange({ before, after }: Change): Promise<Uint8Array> {
 /** 描いた手順を記録する。`layers` は今のレイヤー（下が先頭）、`previous` は続きから描くときの前の手順。 */
 export function createRecorder(layers: () => readonly Layer[], previous: readonly Step[] = []): Recorder {
   let entries: { step: Step; active: boolean }[] = previous.map((step) => ({ step, active: true }));
+  const restored = entries;
   const ids = new Map<Layer, number>();
   let nextId = 0;
   for (const step of previous) {
@@ -59,24 +64,29 @@ export function createRecorder(layers: () => readonly Layer[], previous: readonl
     if (recorded && recorded === active[active.length - 1]) recorded.step = step;
     else entries.push({ step, active: true });
   };
+  const toggle = (entry: { active: boolean }) => (active: boolean) => {
+    entry.active = active;
+  };
   const add = (step: Step) => {
     entries = entries.filter((entry) => entry.active);
-    sync();
+    // 可視レイヤーの結合は、変わった後のレイヤーの状態を絵の後に加える
+    if (!(step.type === "paint" && step.kind === "merge")) sync();
     const entry = { step, active: true };
     entries.push(entry);
-    return (active: boolean) => {
-      entry.active = active;
-    };
+    return toggle(entry);
   };
 
   return {
+    sync,
     stroke: (layer, style, points) => add({ type: "stroke", layer: idOf(layer), ...style, points }),
-    paint: (changes) =>
+    paint: (changes, kind) =>
       add({
         type: "paint",
+        ...(kind && { kind }),
         patches: changes.map((change): Patch => ({ ...change.rect, layer: idOf(change.layer), pixels: compressChange(change) })),
       }),
     clear: () => add({ type: "clear" }),
+    previous: (index) => toggle(restored[index]!),
     steps() {
       sync();
       return entries.filter((entry) => entry.active).map((entry) => entry.step);
