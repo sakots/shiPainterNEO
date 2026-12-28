@@ -1,5 +1,7 @@
 # ShiPainterNEOの使い方
 
+日本語 · [English](en/usage.md) · [简体中文](zh-Hans/usage.md) · [繁體中文](zh-Hant/usage.md) · [한국어](ko/usage.md) · [Español](es/usage.md) · [Português](pt/usage.md)
+
 描画画面で絵を描く方向けの説明です。ShiPainterNEOは開発中で、Java版しぃペインターのうち、ここに書いた操作だけが使えます。
 
 ## 画面の構成
@@ -166,6 +168,6 @@
 
 Java版と違う所は[Java版との違い](java-differences.md)にまとめています。
 
-- 続きから描いたときに、前回までの操作を取り消すこと
+- 描いた手順が保存されていない絵の続きを描くときに、前回までの操作を取り消すこと
 
 操作がうまくいかない場合は[困ったときは](troubleshooting.md)を参照してください。
