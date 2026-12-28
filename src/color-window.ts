@@ -84,6 +84,7 @@ export function createColorWindow(
       element.remove();
       win = null;
     });
+    element.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
     canvas = document.createElement("canvas");
     canvas.className = "neo-color-picker";
     canvas.width = HUE_LEFT + HUE_WIDTH;

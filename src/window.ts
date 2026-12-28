@@ -29,6 +29,7 @@ export function createWindow(
   const win = document.createElement("div");
   win.id = id;
   win.className = "neo-window";
+  win.style.borderColor = config["window_color_frame"] ?? "#000000";
 
   const title = document.createElement("div");
   title.className = "neo-window-title";

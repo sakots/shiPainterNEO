@@ -317,7 +317,6 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     });
     layerWindow.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
     layerWindow.style.color = config["window_color_text"] ?? "#505078";
-    layerWindow.style.borderColor = frameColor;
     list = document.createElement("div");
     layerWindow.append(createMenuButton(layerWindow), list, preview);
     container.append(layerWindow);

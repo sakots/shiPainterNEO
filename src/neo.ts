@@ -3,6 +3,7 @@ import { createWindowView } from "./window-view";
 import { version } from "../package.json";
 import { readParams, type BootParams } from "./config";
 import { canvasSize, createContainer } from "./container";
+import { applyCssColors } from "./css-colors";
 import { createHistory, historyLimit } from "./history";
 import { decodeNpch, type SavedLayers } from "./npch";
 import { createPainter } from "./painter";
@@ -115,6 +116,7 @@ export const Neo: NeoApi = {
       appletName = name;
       Neo.applet = applet;
       Neo.config = readParams(applet, Neo.params ?? Neo.param, name);
+      applyCssColors(Neo.config);
       return true;
     }
     return false;

@@ -20,7 +20,6 @@ export function openLayerProperty(
   const dialog = createWindow("neo-layer-property", "プロパティ", config, () => dialog.remove());
   dialog.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
   dialog.style.color = config["window_color_text"] ?? "#505078";
-  dialog.style.borderColor = config["window_color_frame"] ?? "#000000";
 
   const name = document.createElement("input");
   name.value = layer.name;
