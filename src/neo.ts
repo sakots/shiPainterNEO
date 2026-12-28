@@ -6,6 +6,7 @@ import { createContainer } from "./container";
 import { createHistory } from "./history";
 import { createPainter } from "./painter";
 import { createToolbar } from "./toolbar";
+import { deliverTaps } from "./tap";
 import { createTopbar } from "./topbar";
 import { createUploader } from "./upload";
 
@@ -84,6 +85,7 @@ export const Neo: NeoApi = {
       // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
       createTopbar(container, config, history, upload, toggleWindow, () => toolbar.startFill());
       const toolbar = createToolbar(container, config, history);
+      deliverTaps(container);
       createPainter(canvas, config, toolbar, history, initial);
       Neo.applet = null;
       loadingImage = false;
