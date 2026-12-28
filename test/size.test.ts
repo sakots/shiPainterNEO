@@ -29,18 +29,19 @@ const toHex = (color: string) => {
 const arrowColors = () => [up(), down()].map((button) => toHex(button.style.color));
 
 describe("サイズの行の表示", () => {
-  it("A スライダーの下にあり、起動直後は 0 で塗りが無く、矢印は黒", () => {
+  it("A スライダーの下にあり、起動直後は 0 で塗りが無い", () => {
     expect(document.getElementById("neo-slider-a")?.nextElementSibling).toBe(size());
     expect(label()).toBe("0");
     expect(filled()).toBe(0);
-    expect(arrowColors()).toEqual(["#000000", "#000000"]);
   });
 
-  it("矢印は現在の色で描く", () => {
+  it("矢印は現在の色を変えても文字の色で描く", () => {
+    Neo.params = { paintbbs: { tool_color_text: "#ffffff" } };
+    document.body.innerHTML = '<div class="neo-applet-paintbbs"></div>';
+    Neo.init();
+    Neo.start();
     document.querySelectorAll<HTMLElement>("#neo-palette > .neo-color-tip")[4]!.click();
-    expect(arrowColors()).toEqual(["#fa9696", "#fa9696"]);
-    document.querySelector<HTMLElement>("#neo-slider-g .neo-slider-down")!.click();
-    expect(arrowColors()).toEqual(["#fa9596", "#fa9596"]);
+    expect(arrowColors()).toEqual(["#ffffff", "#ffffff"]);
   });
 });
 

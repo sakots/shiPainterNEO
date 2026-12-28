@@ -135,7 +135,6 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     for (let index = 0; index < 3; index++) rgb[index] = parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
     hsb.splice(0, 3, ...rgbToHsb(rgb[0]!, rgb[1]!, rgb[2]!));
     showColor();
-    size.setColor(color);
   });
   const RGB_LABELS = [["R", "#fa9696"], ["G", "#82f238"], ["B", "#8080ff"]] as const;
   const HSB_LABELS = [["H", "#ff00ff"], ["S", "#00ffff"], ["B", "#ffffff"]] as const;
@@ -148,14 +147,12 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
         rgb[index] = value;
       }
       palette.setCurrent(toHex());
-      size.setColor(toHex());
     }),
   );
   const setColor = (r: number, g: number, b: number) => {
     rgb.splice(0, 3, r, g, b);
     hsb.splice(0, 3, ...rgbToHsb(r, g, b));
     showColor();
-    size.setColor(toHex());
   };
   const colorWindow = createColorWindow(
     container,
@@ -185,7 +182,6 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const size = createSize(config, (value) => {
     currentTool().size = value;
   });
-  size.setColor(toHex());
   const layers = createLayers(config, container, history);
   toolbar.append(
     ...toolButtons,
