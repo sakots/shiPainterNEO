@@ -169,6 +169,14 @@ describe("起動対象の置き換え", () => {
     expect(container().style.backgroundColor).toBe("#aabbcc");
   });
 
+  it("格子の色は color_bk2、無ければ #bbbbff", () => {
+    const grid = () => document.getElementById("neo-container")!.style.getPropertyValue("--neo-grid");
+    boot('<applet-dummy name="paintbbs"><param name="color_bk2" value="#556677"></applet-dummy>');
+    expect(grid()).toBe("#556677");
+    boot('<applet-dummy name="paintbbs"></applet-dummy>');
+    expect(grid()).toBe("#bbbbff");
+  });
+
   it("color_bk が無ければ #ccccff", () => {
     boot('<div class="neo-applet-paintbbs"></div>');
     expect(container().style.backgroundColor).toBe("#ccccff");
