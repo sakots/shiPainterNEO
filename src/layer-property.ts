@@ -8,6 +8,8 @@ const BLEND_MODES: readonly [BlendMode, string][] = [
   ["reverse", "反転"],
 ];
 
+export const isBlendMode = (value: unknown): value is BlendMode => BLEND_MODES.some(([mode]) => mode === value);
+
 /** 描画画面の中央にレイヤーのプロパティのダイアログを開く。「了解」で `onApply` を呼ぶ。 */
 export function openLayerProperty(
   container: HTMLElement,

@@ -15,6 +15,7 @@ import { createEraser, eraseSpans } from "./eraser";
 import { findFloodRegion } from "./flood-fill";
 import type { History } from "./history";
 import { MAX_LAYER_ALPHA, type Layer } from "./layer";
+import type { SavedLayers } from "./npch";
 import type { BlendMode } from "./layer-property";
 import { mergeRectangle, mergeVisibleLayers, type MergeLayer } from "./merge";
 import { createMosaic } from "./mosaic";
@@ -54,21 +55,29 @@ const blendStep = (mode: BlendMode, c: number, p: number, k: number) => {
   return Math.trunc((diff * k) / 16581375);
 };
 
-/** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。 */
+/** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。今のレイヤーの構成を返す関数を返す。 */
 export function createPainter(
   canvas: HTMLCanvasElement,
   config: Record<string, string>,
   toolbar: Toolbar,
   history: History,
-  initial?: ImageData,
-): void {
+  initial?: SavedLayers | ImageData,
+): () => SavedLayers {
   const { width, height } = canvas;
   const ctx = canvas.getContext("2d");
   const display = new ImageData(width, height);
   const background = config["image_bkcolor"] ?? "#ffffff";
   const bg = rgb(background);
   const pixels = new WeakMap<Layer, Uint8ClampedArray>();
-  if (initial) pixels.set(toolbar.layers.list[0]!, initial.data);
+  if (initial && "layers" in initial) {
+    const restored = initial.layers.map(({ pixels: data, ...layer }) => {
+      pixels.set(layer, data);
+      return layer;
+    });
+    toolbar.layers.restore(restored, initial);
+  } else if (initial) {
+    pixels.set(toolbar.layers.list[0]!, initial.data);
+  }
   const pixelsOf = (layer: Layer) => {
     let data = pixels.get(layer);
     if (!data) {
@@ -671,4 +680,8 @@ export function createPainter(
   });
 
   showAll();
+  return () => ({
+    ...toolbar.layers.state(),
+    layers: toolbar.layers.list.map((layer) => ({ ...layer, pixels: pixelsOf(layer).slice() })),
+  });
 }

@@ -1,3 +1,5 @@
+import { encodeNpch, type SavedLayers } from "./npch";
+
 /** ページを移る。テストで差し替えられるようにオブジェクトにしている。 */
 export const navigation = {
   go(url: string): void {
@@ -17,28 +19,36 @@ function sendHeader(config: Record<string, string>): string {
   return config["send_header_image_type"] === "true" ? `image_type=png&${header}` : header;
 }
 
+/** npch を足した合計が `neo_max_pch`（MB）に収まるか。無いか 0 以下なら無制限。 */
+function fits(config: Record<string, string>, header: string, png: Blob, npch: Blob): boolean {
+  const limit = Number(config["neo_max_pch"]);
+  return !(limit > 0) || new Blob([header, png, npch]).size <= limit * 1024 * 1024;
+}
+
 /** 送る本体。Java 版しぃペインターと同じ形式か、`neo_send_with_formdata` なら FormData。 */
-function sendBody(config: Record<string, string>, header: string, png: Blob): Blob | FormData {
+function sendBody(config: Record<string, string>, header: string, png: Blob, npch: Blob | null): Blob | FormData {
   if (config["neo_send_with_formdata"] === "true") {
     const form = new FormData();
     form.append("header", header);
     form.append("picture", png, "blob");
+    if (npch) form.append("pch", npch, "blob");
     return form;
   }
   const headerBytes = new TextEncoder().encode(header);
   return new Blob(
-    [config["header_magic"] || "S", length8(headerBytes.length), headerBytes, length8(png.size), "\r\n", png],
+    [config["header_magic"] || "S", length8(headerBytes.length), headerBytes, length8(png.size), "\r\n", png, ...(npch ? [length8(npch.size), npch] : [])],
     { type: "application/octet-stream" },
   );
 }
 
 /**
- * 「投稿」が押されたときの処理を返す。確認してから表示中の絵を PNG にして `url_save` に送り、
+ * 「投稿」が押されたときの処理を返す。確認してから表示中の絵を PNG に（指定があればレイヤーも npch に）して `url_save` に送り、
  * 応答に従ってページを移るか、エラーを表示して `button` を押せるように戻す。
  */
 export function createUploader(
   canvas: HTMLCanvasElement,
   config: Record<string, string>,
+  snapshot: () => SavedLayers,
   handleExit: () => (() => void) | undefined,
 ): (button: HTMLButtonElement) => Promise<void> {
   return async (button) => {
@@ -53,10 +63,22 @@ export function createUploader(
       window.alert(message);
     };
     try {
+      // 送る間に描き足されても絵とずれないよう、PNG と同じ時点のレイヤーを写しておく
+      const layers = config["thumbnail_type"] === "animation" ? snapshot() : null;
       // 対象は ES2020 なので Promise.withResolvers は使えない
       const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!png) return fail(FAILED);
-      const body = sendBody(config, sendHeader(config), png);
+      const header = sendHeader(config);
+      let npch: Blob | null = null;
+      if (layers) {
+        npch = await encodeNpch(layers, canvas.width, canvas.height).then((data) => new Blob([data]), () => null);
+        if (npch && !fits(config, header, png, npch)) npch = null;
+        if (!npch && !window.confirm("レイヤーを保存できません。絵だけを投稿しますか？")) {
+          button.disabled = false;
+          return;
+        }
+      }
+      const body = sendBody(config, header, png, npch);
       const response = await fetch(new URL(config["url_save"] ?? "", location.href).href, {
         method: "POST",
         mode: "same-origin",
