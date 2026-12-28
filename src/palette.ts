@@ -16,6 +16,8 @@ export interface Palette {
   element: HTMLElement;
   /** 現在の色を変え、選択中の色があればその色も変える */
   setCurrent(color: string): void;
+  /** 選択中の色は変えずに、現在の色だけを変える */
+  pickCurrent(color: string): void;
 }
 
 /** ツールバーに置くパレットを作る。`onSelect` はクリックで色を選んだときに呼ぶ。 */
@@ -67,6 +69,9 @@ export function createPalette(config: Record<string, string>, onSelect: (color: 
       current = color;
       if (selected >= 0) colors[selected] = color;
       render();
+    },
+    pickCurrent(color) {
+      current = color;
     },
   };
 }

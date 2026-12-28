@@ -74,6 +74,8 @@ export interface Toolbar {
   tool(): Readonly<Tool>;
   /** 現在の色（`#rrggbb`） */
   color(): string;
+  /** パレットは変えずに、現在の色を (r, g, b) にする */
+  pickColor(r: number, g: number, b: number): void;
   layers: Layers;
   onToolChange?: () => void;
   /** 上端の「塗潰し」で、ツールを切り替えるか描画方法を選ぶまで塗りつぶす状態にする */
@@ -147,16 +149,19 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       size.setColor(toHex());
     }),
   );
+  const setColor = (r: number, g: number, b: number) => {
+    rgb.splice(0, 3, r, g, b);
+    hsb.splice(0, 3, ...rgbToHsb(r, g, b));
+    showColor();
+    size.setColor(toHex());
+  };
   const colorWindow = createColorWindow(
     container,
     config,
     () => [rgb[0]!, rgb[1]!, rgb[2]!],
     (color) => {
-      rgb.splice(0, 3, ...color);
-      hsb.splice(0, 3, ...rgbToHsb(rgb[0]!, rgb[1]!, rgb[2]!));
-      showColor();
+      setColor(color[0]!, color[1]!, color[2]!);
       palette.setCurrent(toHex());
-      size.setColor(toHex());
     },
   );
   colorButton.addEventListener("click", () => colorWindow.open());
@@ -210,6 +215,10 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const controls: Toolbar = {
     tool: currentTool,
     color: toHex,
+    pickColor(r, g, b) {
+      setColor(r, g, b);
+      palette.pickCurrent(toHex());
+    },
     layers,
     startFill() {
       filling = true;
