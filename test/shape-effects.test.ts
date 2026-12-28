@@ -21,7 +21,7 @@ const tool = (group: number, times = 1) => {
   for (let i = 0; i < times; i++) click(`#neo-tool${group}`);
 };
 const swatch = (n: number) => click(`#neo-palette .neo-color-tip:nth-child(${n})`);
-const undo = () => click("#neo-topbar button:nth-child(2)");
+const undo = () => click("#neo-topbar button:nth-child(3)");
 const pixel = (x: number, y: number) => [...shown.data.slice((y * 300 + x) * 4, (y * 300 + x) * 4 + 3)];
 const gray = (v: number) => [v, v, v];
 /** 選択中の鉛筆の「四角」で塗る */
