@@ -71,9 +71,19 @@ export function createUploader(
       const header = sendHeader(config);
       let npch: Blob | null = null;
       if (layers) {
-        npch = await encodeNpch(layers, canvas.width, canvas.height).then((data) => new Blob([data]), () => null);
-        if (npch && !fits(config, header, png, npch)) npch = null;
-        if (!npch && !window.confirm("レイヤーを保存できません。絵だけを投稿しますか？")) {
+        /** 送れる大きさの npch。作れないか大きすぎれば null。 */
+        const pack = async (saved: SavedLayers) => {
+          const data = await encodeNpch(saved, canvas.width, canvas.height).then((file) => new Blob([file]), () => null);
+          return data && fits(config, header, png, data) ? data : null;
+        };
+        const { animation, ...layersOnly } = layers;
+        npch = await pack(layers);
+        let question = npch ? "" : "レイヤーを保存できません。絵だけを投稿しますか？";
+        if (!npch && animation) {
+          npch = await pack(layersOnly);
+          if (npch) question = "手順が大きすぎて動画を保存できません。絵とレイヤーだけを投稿しますか？";
+        }
+        if (question && !window.confirm(question)) {
           button.disabled = false;
           return;
         }

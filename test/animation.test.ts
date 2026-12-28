@@ -42,6 +42,8 @@ const drag = (...points: [number, number][]) => {
 };
 const post = async () => {
   vi.mocked(navigation.go).mockClear();
+  // 本来は投稿するとページを移るので、押せないままになっている
+  button("投稿").disabled = false;
   button("投稿").click();
   await vi.waitFor(() => expect(navigation.go).toHaveBeenCalled());
   return posted!;
@@ -199,7 +201,7 @@ describe("再生", () => {
 
   it("止めた所から続け、最後へ進み、最初からやり直せる", async () => {
     await boot();
-    drag([1, 1], ...Array.from({ length: 300 }, (_, i): [number, number] => [1 + (i % 2), 1 + (i % 18)]), [39, 19]);
+    drag([1, 1], ...Array.from({ length: 300 }, (_, i): [number, number] => [1 + (i % 2), 1 + (i % 18)]), [39, 19], [39, 10]);
     const file = await post();
     await view(file, { speed: "10" });
     await vi.waitFor(() => expect(button("停止")).toBeTruthy());

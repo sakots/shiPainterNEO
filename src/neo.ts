@@ -10,6 +10,7 @@ import { createToolbar } from "./toolbar";
 import { deliverTaps } from "./tap";
 import { createTopbar } from "./topbar";
 import { createUploader } from "./upload";
+import { createViewer } from "./viewer";
 
 export interface NeoApi {
   version: string;
@@ -37,8 +38,10 @@ declare global {
   }
 }
 
-const APPLET_SELECTOR =
-  'applet[name="paintbbs"], applet-dummy[name="paintbbs"], .neo-applet-paintbbs';
+/** 描画画面と再生画面の起動対象の名前。先に見つかった方で起動する。 */
+const APPLET_NAMES = ["paintbbs", "pch"] as const;
+const findApplet = (name: string) =>
+  document.querySelector<HTMLElement>(`applet[name="${name}"], applet-dummy[name="${name}"], .neo-applet-${name}`);
 
 /** 起動時に置く絵と、読み込めなかったときに知らせる文 */
 interface Initial {
@@ -88,6 +91,8 @@ async function loadInitial(config: Record<string, string>, layerFile?: string, i
 }
 
 let loading = false;
+/** 起動対象の名前 */
+let appletName: (typeof APPLET_NAMES)[number] = "paintbbs";
 
 export const Neo: NeoApi = {
   version,
@@ -97,16 +102,26 @@ export const Neo: NeoApi = {
   applet: null,
 
   init() {
-    const applet = document.querySelector<HTMLElement>(APPLET_SELECTOR);
-    if (!applet) return false;
-    Neo.applet = applet;
-    Neo.config = readParams(applet, Neo.params ?? Neo.param);
-    return true;
+    for (const name of APPLET_NAMES) {
+      const applet = findApplet(name);
+      if (!applet) continue;
+      appletName = name;
+      Neo.applet = applet;
+      Neo.config = readParams(applet, Neo.params ?? Neo.param, name);
+      return true;
+    }
+    return false;
   },
 
   start() {
     const { applet, config } = Neo;
     if (!applet || loading) return;
+    if (appletName === "pch") {
+      const { width, height } = canvasSize(config);
+      createViewer(applet, config, loadLayers(config["pch_file"]?.trim() ?? "", width, height));
+      Neo.applet = null;
+      return;
+    }
     const startDrawing = ({ content, errors }: Initial) => {
       const container = createContainer(applet, config);
       const history = createHistory(config);

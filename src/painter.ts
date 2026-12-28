@@ -1,61 +1,27 @@
 import { trackPointer } from "./drag";
-import { createAirbrush } from "./airbrush";
 import {
   emptyRect, expandRect, forEachEllipseSpan, forEachRectangleSpan, TRANSPARENT_PIXEL,
   unlockedSpans, type Brush, type Rect, type SpanVisitor, type StrokeTarget,
 } from "./brush";
-import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createBezierTool, type BezierTool } from "./bezier";
-import { createCurve } from "./curve";
-import { createLine, createLinePreview, type LinePreview } from "./line";
-import { createBurn, createDodge } from "./dodge";
-import { createEin } from "./ein";
-import { createEraser, eraseSpans } from "./eraser";
+import { createLinePreview, type LinePreview } from "./line";
+import { eraseSpans } from "./eraser";
 import { findFloodRegion } from "./flood-fill";
-import type { History } from "./history";
+import type { History, Operation } from "./history";
 import { MAX_LAYER_ALPHA, type Layer } from "./layer";
 import type { SavedLayers } from "./npch";
-import type { BlendMode } from "./layer-property";
 import { mergeRectangle, mergeVisibleLayers, type MergeLayer } from "./merge";
-import { createMosaic } from "./mosaic";
 import { applyShapeEffect, SHAPE_EFFECT_TOOLS } from "./shape-effects";
-import { createPen } from "./pen";
-import { createPencil, pencilBlend } from "./pencil";
+import { pencilBlend } from "./pencil";
+import { createRecorder, type Recorder } from "./recorder";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
-import { createSoftEraser } from "./soft-eraser";
+import { beginStroke, BRUSHES, lockedPixels, type StrokeStyle } from "./stroke";
+import { createSurface, rgb } from "./surface";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
 import { BEZIER, CURVE, FILL, FREEHAND, LINE, OVAL, OVAL_OUTLINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
-import { createWater } from "./water";
 
-/** 手書きで描けるツール */
-const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
-  鉛筆: createPencil,
-  水彩: createWater,
-  ｴｱﾌﾞﾗｼ: createAirbrush,
-  ペン: createPen,
-  Ein: createEin,
-  ﾓｻﾞｲｸ: createMosaic,
-  覆焼: createDodge,
-  焼込: createBurn,
-  ぼかし: createBlur,
-  消し: createEraser,
-  薄消: createSoftEraser,
-  四角消: createEraser,
-};
-
-const rgb = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
-
-/**
- * 今の色 `c` に、合成方法 `mode` で画素の色 `p` を重み `k`（画素とレイヤーの不透明度の積）だけ重ねたときの変化量。
- * 目標の色はノーマルで p、乗算で c × p ÷ 255（丸めない）、反転で 255 − p。整数のまま 255 倍して計算する。
- */
-const blendStep = (mode: BlendMode, c: number, p: number, k: number) => {
-  const diff = mode === "multiply" ? c * (p - 255) : ((mode === "reverse" ? 255 - p : p) - c) * 255;
-  return Math.trunc((diff * k) / 16581375);
-};
-
-/** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。今のレイヤーの構成を返す関数を返す。 */
+/** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。今のレイヤーの構成と手順を返す関数を返す。 */
 export function createPainter(
   canvas: HTMLCanvasElement,
   config: Record<string, string>,
@@ -64,66 +30,43 @@ export function createPainter(
   initial?: SavedLayers | ImageData,
 ): () => SavedLayers {
   const { width, height } = canvas;
-  const ctx = canvas.getContext("2d");
-  const display = new ImageData(width, height);
-  const background = config["image_bkcolor"] ?? "#ffffff";
-  const bg = rgb(background);
-  const pixels = new WeakMap<Layer, Uint8ClampedArray>();
-  if (initial && "layers" in initial) {
-    const restored = initial.layers.map(({ pixels: data, ...layer }) => {
-      pixels.set(layer, data);
+  const surface = createSurface(canvas, config["image_bkcolor"] ?? "#ffffff", () => toolbar.layers.list);
+  const { display, pixelsOf, show, showAll } = surface;
+  const savedLayers = initial && "layers" in initial ? initial : undefined;
+  if (savedLayers) {
+    const restored = savedLayers.layers.map(({ pixels: data, ...layer }) => {
+      surface.setPixels(layer, data);
       return layer;
     });
-    toolbar.layers.restore(restored, initial);
+    toolbar.layers.restore(restored, savedLayers);
   } else if (initial) {
-    pixels.set(toolbar.layers.list[0]!, initial.data);
+    surface.setPixels(toolbar.layers.list[0]!, (initial as ImageData).data);
   }
-  const pixelsOf = (layer: Layer) => {
-    let data = pixels.get(layer);
-    if (!data) {
-      // Java 版と同じく、透明な画素は「白・不透明度 0」で持つ
-      data = new Uint8ClampedArray(width * height * 4);
-      new Uint32Array(data.buffer).fill(TRANSPARENT_PIXEL);
-      pixels.set(layer, data);
-    }
-    return data;
-  };
-
-  /** `rect` の範囲を、背景色の上に表示中のレイヤーを下から重ねて表示し直す */
-  const show = (rect: Rect) => {
-    const left = Math.max(0, rect.left);
-    const top = Math.max(0, rect.top);
-    const right = Math.min(width, rect.right);
-    const bottom = Math.min(height, rect.bottom);
-    if (left >= right || top >= bottom) return;
-    const out = display.data;
-    const visible = toolbar.layers.list.filter((layer) => layer.alpha > 0);
-    for (let y = top; y < bottom; y++) {
-      for (let x = left; x < right; x++) {
-        const index = (y * width + x) * 4;
-        let r = bg[0]!;
-        let g = bg[1]!;
-        let b = bg[2]!;
-        for (const layer of visible) {
-          const data = pixelsOf(layer);
-          const a = data[index + 3]!;
-          if (a === 0) continue;
-          // Java 版と同じく、(目標の色 − 今の色) × 画素の不透明度 × レイヤーの不透明度 ÷ 65025 を 0 に近い側へ切り捨てる
-          const k = a * layer.alpha;
-          r += blendStep(layer.mode, r, data[index]!, k);
-          g += blendStep(layer.mode, g, data[index + 1]!, k);
-          b += blendStep(layer.mode, b, data[index + 2]!, k);
-        }
-        out[index] = r;
-        out[index + 1] = g;
-        out[index + 2] = b;
-        out[index + 3] = 255;
-      }
-    }
-    ctx?.putImageData(display, 0, 0, left, top, right - left, bottom - top);
-  };
-  const showAll = () => show({ left: 0, top: 0, right: width, bottom: height });
   toolbar.layers.onChange = showAll;
+
+  const recorder = config["thumbnail_type"] === "animation" && config["neo_record_steps"] !== "false"
+    ? createRecorder(() => toolbar.layers.list, savedLayers?.animation)
+    : undefined;
+  if (recorder && initial && !savedLayers?.animation) {
+    // 手順の無い絵から始めたら、その絵を最初の手順にする
+    const rect = { left: 0, top: 0, right: width, bottom: height };
+    const drawn = toolbar.layers.list.filter((layer) => surface.existing(layer));
+    recorder.paint(drawn.map((layer) => ({ layer, rect, after: pixelsOf(layer) })));
+  }
+  /** 操作を履歴に積み、手順に加える */
+  const commit = (operation: Operation, addStep: (to: Recorder) => (active: boolean) => void) => {
+    const setActive = recorder && addStep(recorder);
+    history.push({
+      undo() {
+        operation.undo();
+        setActive?.(false);
+      },
+      redo() {
+        operation.redo();
+        setActive?.(true);
+      },
+    });
+  };
 
   /** `rect` の範囲の画素を切り出す */
   const cut = (data: Uint8ClampedArray, rect: Rect) => {
@@ -150,6 +93,8 @@ export function createPainter(
     y: number;
     /** 線が変えた範囲 */
     rect: Rect;
+    /** 通った位置の x, y を並べたもの */
+    points: number[];
     /** 動かすたびに呼ぶ（直線の表示） */
     onMove?: (x: number, y: number) => void;
   } | null = null;
@@ -167,24 +112,29 @@ export function createPainter(
     if (stroke) paintInto(stroke.rect, paint);
   };
 
-  /** 前後の画素を記録し、複数のレイヤーや範囲を一度に戻す。 */
-  const record = (rect: Rect, changes: readonly { data: Uint8ClampedArray; before: Uint8ClampedArray; area?: Rect }[]) => {
+  /** 前後の画素を記録し、複数のレイヤーや範囲を一度に戻す。`addStroke` は、線なら結果の代わりに手順に加える関数。 */
+  const record = (
+    rect: Rect,
+    changes: readonly { data: Uint8ClampedArray; before: Uint8ClampedArray; area?: Rect }[],
+    addStroke?: (to: Recorder) => (active: boolean) => void,
+  ) => {
     const entries = changes.map(({ data, before, area = rect }) => ({ data, before, area, after: cut(data, area) }));
     const restore = (state: "before" | "after") => {
       for (const entry of entries) paste(entry.data, entry[state], entry.area);
       show(rect);
       for (const { area } of entries) if (area !== rect) show(area);
     };
-    history.push({
-      undo: () => restore("before"),
-      redo: () => restore("after"),
-    });
+    const layerOf = (data: Uint8ClampedArray) => toolbar.layers.list.find((layer) => surface.existing(layer) === data)!;
+    commit(
+      { undo: () => restore("before"), redo: () => restore("after") },
+      addStroke ?? ((to) => to.paint(entries.map(({ data, before, after, area }) => ({ layer: layerOf(data), rect: area, before, after })))),
+    );
   };
 
   const commitClear = () => {
     const changes: { words: Uint32Array; before: Uint32Array }[] = [];
     for (const layer of toolbar.layers.list) {
-      const data = pixels.get(layer);
+      const data = surface.existing(layer);
       if (!data) continue;
       const words = new Uint32Array(data.buffer);
       if (!words.some((pixel) => pixel !== TRANSPARENT_PIXEL)) continue;
@@ -197,29 +147,16 @@ export function createPainter(
       showAll();
     };
     clear();
-    history.push({
-      undo: () => {
-        for (const { words, before } of changes) words.set(before);
-        showAll();
+    commit(
+      {
+        undo: () => {
+          for (const { words, before } of changes) words.set(before);
+          showAll();
+        },
+        redo: clear,
       },
-      redo: clear,
-    });
-  };
-
-  /** マスクで変えてはいけない画素に 1 を入れた表。Java 版と同じく R・G・B だけで比べ、透明な画素は白とみなす。 */
-  const lockedPixels = (data: Uint8ClampedArray): Uint8Array | undefined => {
-    const mask = toolbar.mask();
-    if (!mask) return undefined;
-    const [red, green, blue] = rgb(mask.color);
-    const white = red === 255 && green === 255 && blue === 255;
-    const locked = new Uint8Array(width * height);
-    for (let position = 0, index = 0; position < locked.length; position++, index += 4) {
-      const matches = data[index + 3] === 0
-        ? white
-        : data[index] === red && data[index + 1] === green && data[index + 2] === blue;
-      if (matches !== mask.reverse) locked[position] = 1;
-    }
-    return locked;
+      (to) => to.clear(),
+    );
   };
 
   let selection: RectangleSelection | undefined;
@@ -365,7 +302,11 @@ export function createPainter(
     };
     toolbar.layers.refresh();
     showAll();
-    history.push({ undo: () => restore("before"), redo: () => restore("after") });
+    const rect = { left: 0, top: 0, right: width, bottom: height };
+    commit(
+      { undo: () => restore("before"), redo: () => restore("after") },
+      (to) => to.paint(states.map(({ layer, before, after }) => ({ layer, rect, before: before.pixels, after: after.pixels }))),
+    );
   };
   toolbar.layers.onMergeVisible = commitMergeVisible;
   // 名前のドラッグの「結合」。2 枚を範囲の結合と同じ計算でキャンバス全体について重ねる
@@ -515,7 +456,7 @@ export function createPainter(
     const layer = toolbar.layers.current();
     const data = pixelsOf(layer);
     const before = cut(data, rect);
-    if (!paintText(data, width, rgb(toolbar.color()), alpha, rect, mask, lockedPixels(data))) return;
+    if (!paintText(data, width, rgb(toolbar.color()), alpha, rect, mask, lockedPixels(data, toolbar.mask()))) return;
     show(rect);
     record(rect, [{ data, before }]);
   };
@@ -540,6 +481,7 @@ export function createPainter(
     draw((area) => brush.move(x0, y0, x, y, area));
     stroke.x = x;
     stroke.y = y;
+    stroke.points.push(x, y);
     stroke.onMove?.(x, y);
   };
   /** ポインタの位置に表示している色を、現在の色にする */
@@ -549,28 +491,27 @@ export function createPainter(
     const index = (y * width + x) * 4;
     toolbar.pickColor(display.data[index]!, display.data[index + 1]!, display.data[index + 2]!);
   };
-  /** 選択中のレイヤーに、現在の色と `alpha`・`size` で描く準備 */
-  const strokeTarget = (alpha: number, size: number): StrokeTarget => {
-    const data = pixelsOf(toolbar.layers.current());
-    return { data, base: data.slice(), width, height, color: rgb(toolbar.color()), alpha, size, locked: lockedPixels(data) };
+  /** 選択中のツールで、描画方法 `draw` の線を描くときの描き方 */
+  const strokeStyle = (draw: number): StrokeStyle => {
+    const { name, alpha, size } = toolbar.tool();
+    return { tool: name, draw, color: toolbar.color(), alpha, size, mask: toolbar.mask() };
   };
 
   /** 1 本の線を履歴に積む。マスクで何も変わらなかったら積まない。 */
-  const recordStroke = ({ data, base, locked }: StrokeTarget, rect: Rect) => {
+  const recordStroke = (layer: Layer, { data, base, locked }: StrokeTarget, rect: Rect, style: StrokeStyle, points: number[]) => {
     if (rect.left >= rect.right || rect.top >= rect.bottom) return;
     const before = cut(base, rect);
     if (locked && cut(data, rect).every((value, index) => value === before[index])) return;
-    record(rect, [{ data, before }]);
+    record(rect, [{ data, before }], (to) => to.stroke(layer, style, points));
   };
 
   let bezierTool: BezierTool | undefined;
   /** Bz曲の折れ線を、手書と同じブラシで 1 回の操作として描く */
   const commitBezier = (vertices: readonly (readonly [number, number])[]) => {
-    const { name, alpha, size } = toolbar.tool();
-    const createBrush = BRUSHES[name];
-    if (!createBrush) return;
-    const target = strokeTarget(alpha, size);
-    const brush = createBrush(target);
+    const style = strokeStyle(FREEHAND);
+    if (!BRUSHES[style.tool]) return;
+    const layer = toolbar.layers.current();
+    const { target, brush } = beginStroke(style, pixelsOf(layer), width);
     const rect = emptyRect();
     paintInto(rect, (area) => {
       let [x0, y0] = vertices[0]!;
@@ -583,7 +524,7 @@ export function createPainter(
       }
       brush.up(area);
     });
-    recordStroke(target, rect);
+    recordStroke(layer, target, rect, style, vertices.flatMap(([x, y]) => [x, y]));
   };
 
   canvas.addEventListener("contextmenu", (event) => {
@@ -645,7 +586,7 @@ export function createPainter(
           const shape: SpanVisitor = draw === OVAL || draw === OVAL_OUTLINE
             ? (visit) => forEachEllipseSpan(rect, width, visit, draw === OVAL_OUTLINE ? size : undefined)
             : (visit) => forEachRectangleSpan(rect, width, border, visit);
-          const locked = lockedPixels(pixelsOf(toolbar.layers.current()));
+          const locked = lockedPixels(pixelsOf(toolbar.layers.current()), toolbar.mask());
           const spans = locked ? unlockedSpans(shape, locked) : shape;
           if (FILL_TOOLS[name]) commitFill(rect, spans);
           else if (SHAPE_EFFECT_TOOLS[name]) commitShapeEffect(rect, name, alpha, spans);
@@ -658,14 +599,14 @@ export function createPainter(
       }
       return;
     }
-    const createBrush = BRUSHES[tool.name];
-    if (event.button !== 0 || !createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
-    const target = strokeTarget(tool.alpha, tool.size);
+    if (event.button !== 0 || !BRUSHES[tool.name] || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
+    const layer = toolbar.layers.current();
+    const style = strokeStyle(tool.draw);
+    const { target, brush } = beginStroke(style, pixelsOf(layer), width);
     const [x, y] = position(event);
     const rect = emptyRect();
-    const base = createBrush(target);
-    const brush = tool.draw === CURVE ? createCurve(base) : tool.draw === LINE ? createLine(base) : base;
-    stroke = { brush, x, y, rect };
+    const points = [x, y];
+    stroke = { brush, x, y, rect, points };
     if (tool.draw === LINE) {
       const preview = (linePreview ??= createLinePreview(canvas));
       stroke.onMove = (x1, y1) => preview.show([[x, y, x1, y1]], target.color);
@@ -674,7 +615,8 @@ export function createPainter(
     trackPointer(canvas, event, move, () => {
       linePreview?.hide();
       draw((area) => brush.up(area));
-      recordStroke(target, rect);
+      // 直線は両端だけで決まる
+      recordStroke(layer, target, rect, style, style.draw === LINE ? [x, y, ...points.slice(-2)] : points);
       stroke = null;
     });
   });
@@ -683,5 +625,6 @@ export function createPainter(
   return () => ({
     ...toolbar.layers.state(),
     layers: toolbar.layers.list.map((layer) => ({ ...layer, pixels: pixelsOf(layer).slice() })),
+    ...(recorder && { animation: recorder.steps() }),
   });
 }
