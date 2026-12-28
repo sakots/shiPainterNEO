@@ -2,6 +2,14 @@
   margin: auto;
 }
 
+/* 「窓」で画面いっぱいに広げている間 */
+.NEO.neo-full {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  margin: 0;
+}
+
 #neo-container {
   position: relative;
   overflow: hidden;
@@ -173,7 +181,7 @@
   touch-action: manipulation;
 }
 
-#neo-container #neo-right[aria-pressed="true"] {
+#neo-container #neo-topbar button[aria-pressed="true"] {
   border-color: #8f8f8f #ffffff #ffffff #8f8f8f !important;
   background: #ffffff !important;
 }

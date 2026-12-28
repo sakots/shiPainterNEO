@@ -1,4 +1,5 @@
 import { createView } from "./view";
+import { createWindowView } from "./window-view";
 import { version } from "../package.json";
 import { readParams, type BootParams } from "./config";
 import { createContainer } from "./container";
@@ -70,7 +71,7 @@ export const Neo: NeoApi = {
       const container = createContainer(applet, config);
       const history = createHistory(config);
       const canvas = container.querySelector("canvas")!;
-      createView(container, canvas, config);
+      const toggleWindow = createWindowView(container, createView(container, canvas, config));
       let initial: ImageData | undefined;
       if (image) {
         try {
@@ -81,7 +82,7 @@ export const Neo: NeoApi = {
       }
       const upload = createUploader(canvas, config, () => Neo.handleExit);
       // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
-      createTopbar(container, config, history, upload, () => toolbar.startFill());
+      createTopbar(container, config, history, upload, toggleWindow, () => toolbar.startFill());
       const toolbar = createToolbar(container, config, history);
       createPainter(canvas, config, toolbar, history, initial);
       Neo.applet = null;
