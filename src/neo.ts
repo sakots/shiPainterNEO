@@ -7,6 +7,7 @@ import { createHistory, historyLimit } from "./history";
 import { decodeNpch, type SavedLayers } from "./npch";
 import { createPainter } from "./painter";
 import { restoreOperations, type RestoredOperation } from "./restore-history";
+import { createRightButton } from "./right-button";
 import { createToolbar } from "./toolbar";
 import { deliverTaps } from "./tap";
 import { createTopbar } from "./topbar";
@@ -137,6 +138,7 @@ export const Neo: NeoApi = {
       // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
       createTopbar(container, config, history, upload, toggleWindow, () => toolbar.startFill());
       const toolbar = createToolbar(container, config, history);
+      createRightButton(container, config);
       deliverTaps(container);
       const snapshot = createPainter(canvas, config, toolbar, history, content, operations);
       Neo.applet = null;

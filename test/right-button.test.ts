@@ -16,6 +16,8 @@ const pixel = (x: number, y: number) => {
   const index = (y * 300 + x) * 4;
   return shown ? [...shown.data.slice(index, index + 3)] : [255, 255, 255];
 };
+const fire = (target: HTMLElement, type: string, x = 0, y = 0) =>
+  target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1 }));
 const labels = () => [...document.querySelectorAll(".neo-slider-bar")].slice(0, 3).map((bar) => bar.textContent);
 
 const boot = (touch: number, params: Record<string, string> = {}) => {
@@ -29,6 +31,8 @@ const boot = (touch: number, params: Record<string, string> = {}) => {
 
 beforeEach(() => {
   shown = undefined;
+  // happy-dom には無い
+  vi.stubGlobal("visualViewport", Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 0, width: 400, height: 700 }));
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
     return {
       putImageData: (image: ImageData) => {
@@ -40,6 +44,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   delete (navigator as { maxTouchPoints?: number }).maxTouchPoints;
 });
 
@@ -114,5 +119,47 @@ describe("「右」ボタン", () => {
     bar.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     bar.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1 }));
     expect(labels()[0]).toMatch(/^H/);
+  });
+
+  it("中断されても解除せず、もう一度押すと効く", () => {
+    press(tip(5));
+    press(right()!);
+    fire(tip(8), "pointerdown");
+    fire(tip(8), "pointercancel");
+    expect(right()!.getAttribute("aria-pressed")).toBe("true");
+    press(tip(8));
+    expect(tip(8).style.backgroundColor).toBe("#fa9696");
+    expect(right()!.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("見えている画面の右端に置き、描画画面の右端が見えていればその外側に置く", () => {
+    const viewport = Object.assign(new EventTarget(), { offsetLeft: 100, offsetTop: 50, width: 400, height: 700 });
+    vi.stubGlobal("visualViewport", viewport);
+    boot(5);
+    let edge = 558;
+    query("#neo-container").getBoundingClientRect = () => new DOMRect(8, 0, edge - 8, 500);
+    Object.defineProperties(right()!, { offsetWidth: { value: 44 }, offsetHeight: { value: 44 } });
+    viewport.dispatchEvent(new Event("resize"));
+    expect(right()!.style.left).toBe("456px");
+    edge = 300;
+    viewport.dispatchEvent(new Event("scroll"));
+    expect(right()!.style.left).toBe("300px");
+  });
+
+  it("上下にドラッグすると画面の中で動き、押したことにならない", () => {
+    Object.defineProperties(right()!, { offsetWidth: { value: 44 }, offsetHeight: { value: 44 } });
+    const drag = (y: number) => {
+      fire(right()!, "pointerdown", 380, 300);
+      fire(right()!, "pointermove", 380, y);
+      fire(right()!, "pointerup", 380, y);
+    };
+    drag(-900);
+    expect(right()!.style.top).toBe("0px");
+    drag(5000);
+    expect(right()!.style.top).toBe("656px");
+    expect(right()!.getAttribute("aria-pressed")).toBe("false");
+    drag(305);
+    expect(right()!.style.top).toBe("656px");
+    expect(right()!.getAttribute("aria-pressed")).toBe("true");
   });
 });
