@@ -1,7 +1,7 @@
 import { emptyRect, TRANSPARENT_PIXEL, type Brush, type Rect } from "./brush";
 import { canvasSize } from "./container";
 import type { Layer } from "./layer";
-import { decompress, UNCHANGED, type Patch, type SavedLayers, type Step } from "./npch";
+import { decompressPatch, writePatch, type SavedLayers, type Step } from "./npch";
 import { beginStroke } from "./stroke";
 import { createSurface } from "./surface";
 
@@ -64,18 +64,6 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
       layers.set(id, layer);
     }
     return layer;
-  };
-  const applyPatch = (patch: Patch, pixels: Uint8Array<ArrayBuffer>) => {
-    const { left, top, right, bottom } = patch;
-    const source = new Uint32Array(pixels.buffer);
-    const target = new Uint32Array(surface.pixelsOf(layerOf(patch.layer)).buffer);
-    let i = 0;
-    for (let y = top; y < bottom; y++) {
-      for (let position = y * width + left; position < y * width + right; position++, i++) {
-        if (source[i] !== UNCHANGED) target[position] = source[i]!;
-      }
-    }
-    surface.show(patch);
   };
 
   const play = (saved: SavedLayers, steps: readonly Step[]) => {
@@ -164,10 +152,12 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
           surface.showAll();
           return true;
         case "paint": {
-          const pixels = await Promise.all(step.patches.map(async (patch) =>
-            decompress(await patch.pixels, (patch.right - patch.left) * (patch.bottom - patch.top) * 4)));
+          const pixels = await Promise.all(step.patches.map(decompressPatch));
           if (!(await turn(PAINT_COST, current))) return false;
-          step.patches.forEach((patch, i) => applyPatch(patch, pixels[i]!));
+          step.patches.forEach((patch, i) => {
+            writePatch(surface.pixelsOf(layerOf(patch.layer)), width, patch, pixels[i]!);
+            surface.show(patch);
+          });
           return true;
         }
       }

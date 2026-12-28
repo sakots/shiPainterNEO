@@ -3,9 +3,10 @@ import { createWindowView } from "./window-view";
 import { version } from "../package.json";
 import { readParams, type BootParams } from "./config";
 import { canvasSize, createContainer } from "./container";
-import { createHistory } from "./history";
+import { createHistory, historyLimit } from "./history";
 import { decodeNpch, type SavedLayers } from "./npch";
 import { createPainter } from "./painter";
+import { restoreOperations, type RestoredOperation } from "./restore-history";
 import { createToolbar } from "./toolbar";
 import { deliverTaps } from "./tap";
 import { createTopbar } from "./topbar";
@@ -46,6 +47,8 @@ const findApplet = (name: string) =>
 /** 起動時に置く絵と、読み込めなかったときに知らせる文 */
 interface Initial {
   content?: SavedLayers | ImageData;
+  /** 前回までの、取り消せる操作 */
+  operations?: RestoredOperation[];
   errors: string[];
 }
 
@@ -75,7 +78,10 @@ async function loadInitial(config: Record<string, string>, layerFile?: string, i
   const errors: string[] = [];
   if (layerFile) {
     try {
-      return { content: await loadLayers(layerFile, width, height), errors };
+      const content = await loadLayers(layerFile, width, height);
+      // 描き直せない手順なら、取り消しの記録だけを省く
+      const operations = await restoreOperations(content, width, height, historyLimit(config)).catch(() => []);
+      return { content, operations, errors };
     } catch {
       errors.push("レイヤーを復元できませんでした。");
     }
@@ -122,7 +128,7 @@ export const Neo: NeoApi = {
       Neo.applet = null;
       return;
     }
-    const startDrawing = ({ content, errors }: Initial) => {
+    const startDrawing = ({ content, operations, errors }: Initial) => {
       const container = createContainer(applet, config);
       const history = createHistory(config);
       const canvas = container.querySelector("canvas")!;
@@ -132,7 +138,7 @@ export const Neo: NeoApi = {
       createTopbar(container, config, history, upload, toggleWindow, () => toolbar.startFill());
       const toolbar = createToolbar(container, config, history);
       deliverTaps(container);
-      const snapshot = createPainter(canvas, config, toolbar, history, content);
+      const snapshot = createPainter(canvas, config, toolbar, history, content, operations);
       Neo.applet = null;
       loading = false;
       document.paintbbs = Neo;

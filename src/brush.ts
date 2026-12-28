@@ -1,3 +1,14 @@
+/** 幅 `width` の絵 `data` から、`rect` の範囲の画素を切り出す */
+export function cutPixels(data: Uint8ClampedArray, width: number, rect: Rect): Uint8ClampedArray<ArrayBuffer> {
+  const rowLength = (rect.right - rect.left) * 4;
+  const part = new Uint8ClampedArray(rowLength * (rect.bottom - rect.top));
+  for (let y = rect.top; y < rect.bottom; y++) {
+    const start = (y * width + rect.left) * 4;
+    part.set(data.subarray(start, start + rowLength), (y - rect.top) * rowLength);
+  }
+  return part;
+}
+
 /**
  * 範囲の画素を行ごとの区間 [start, end)（画素の位置 y × 幅 + x）で渡す。
  * border が 0 なら範囲全体、正なら外周から内側へ border ドットの枠だけ（枠が覆えば全体）。

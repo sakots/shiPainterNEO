@@ -10,19 +10,26 @@ export interface Patch extends Rect {
   pixels: Uint8Array | Promise<Uint8Array>;
 }
 
+/** 始めたときの絵（`start`）と、可視レイヤーの結合（`merge`。次の "layers" も同じ操作） */
+export type PaintKind = "start" | "merge";
+
 /** 描いた手順。`layer` はレイヤーの通し番号。 */
 export type Step =
   /** 1 本の線。`points` は通った位置の x, y を並べたもの。 */
   | ({ type: "stroke"; layer: number; points: number[] } & StrokeStyle)
   /** 線以外の操作の結果 */
-  | { type: "paint"; patches: Patch[] }
+  | { type: "paint"; patches: Patch[]; kind?: PaintKind }
   /** 全消 */
   | { type: "clear" }
   /** レイヤーの並び（下が先頭）と、それぞれの番号・不透明度・合成方法 */
   | { type: "layers"; layers: [number, number, BlendMode][] };
 
 /** ファイルの中の手順。`patches` は番号・範囲・圧縮した画素の長さで、画素は手順の後ろに並ぶ。 */
-type StoredStep = Exclude<Step, { type: "paint" }> | { type: "paint"; patches: [number, number, number, number, number, number][] };
+type StoredStep = Exclude<Step, { type: "paint" }> | {
+  type: "paint";
+  patches: [number, number, number, number, number, number][];
+  kind?: PaintKind;
+};
 
 /** 保存するレイヤーの構成。`layers` は下のレイヤーが先頭で、`pixels` は RGBA。 */
 export interface SavedLayers {
@@ -96,6 +103,23 @@ export async function decompress(data: Uint8Array, length: number): Promise<Uint
   return result;
 }
 
+/** `patch` の画素を展開する */
+export const decompressPatch = async (patch: Patch) =>
+  decompress(await patch.pixels, (patch.right - patch.left) * (patch.bottom - patch.top) * 4);
+
+/** 展開した `patch` の画素を、幅 `width` のレイヤーの画素 `data` に書き込む */
+export function writePatch(data: Uint8ClampedArray, width: number, patch: Patch, pixels: Uint8Array<ArrayBuffer>): void {
+  const { left, top, right, bottom } = patch;
+  const source = new Uint32Array(pixels.buffer);
+  const target = new Uint32Array(data.buffer);
+  let i = 0;
+  for (let y = top; y < bottom; y++) {
+    for (let position = y * width + left; position < y * width + right; position++, i++) {
+      if (source[i] !== UNCHANGED) target[position] = source[i]!;
+    }
+  }
+}
+
 /** レイヤーの構成と手順を npch にする。 */
 export async function encodeNpch(saved: SavedLayers, width: number, height: number): Promise<Uint8Array<ArrayBuffer>> {
   const { current, created, animation } = saved;
@@ -116,7 +140,7 @@ export async function encodeNpch(saved: SavedLayers, width: number, height: numb
         patches.push(data);
         list.push([layer, left, top, right, bottom, data.length]);
       }
-      steps.push({ type: step.type, patches: list });
+      steps.push({ ...step, patches: list });
     }
     const json = await compress(new TextEncoder().encode(JSON.stringify(steps)));
     header["animation"] = { steps: steps.length, bytes: json.length };
@@ -150,6 +174,7 @@ async function decodeSteps(file: Uint8Array, bytes: number, width: number, heigh
   const result = steps.map((step): Step => {
     switch (step.type) {
       case "layers":
+        check(new Set(step.layers.map(([id]) => id)).size === step.layers.length);
         for (const [id, alpha, mode] of step.layers) {
           check(isIndex(id, MAX_LAYERS) && isIndex(alpha, MAX_LAYER_ALPHA + 1) && isBlendMode(mode));
           known.add(id);
@@ -165,8 +190,9 @@ async function decodeSteps(file: Uint8Array, bytes: number, width: number, heigh
         return step;
       }
       case "paint":
+        check(step.kind === undefined || step.kind === "start" || step.kind === "merge");
         return {
-          type: "paint",
+          ...step,
           patches: step.patches.map(([layer, left, top, right, bottom, length]): Patch => {
             check(known.has(layer) && isIndex(right, width + 1) && isIndex(bottom, height + 1));
             check(isIndex(left, right) && isIndex(top, bottom) && isIndex(length, file.length - offset + 1));
