@@ -3,8 +3,6 @@ import { trackPointer } from "./drag";
 export interface SizeRow {
   element: HTMLElement;
   setValue(value: number, max: number): void;
-  /** ↑・↓ の矢印の色（現在の色） */
-  setColor(color: string): void;
 }
 
 /** サイズの行を作る。`onChange` は操作で値が変わったときだけ呼ぶ。 */
@@ -12,6 +10,7 @@ export function createSize(config: Record<string, string>, onChange: (value: num
   let value = 0;
   let max = 1;
   const buttonColor = config["tool_color_button2"] ?? "#f8daaa";
+  const textColor = config["tool_color_text"] ?? "#773333";
   const frameColor = config["tool_color_frame"] ?? "#000000";
 
   const element = document.createElement("div");
@@ -21,13 +20,14 @@ export function createSize(config: Record<string, string>, onChange: (value: num
 
   const view = document.createElement("div");
   view.className = "neo-size-view";
-  view.style.color = config["tool_color_text"] ?? "#773333";
+  view.style.color = textColor;
 
   const createButton = (className: string, arrow: string, delta: number) => {
     const button = document.createElement("div");
     button.className = className;
     button.textContent = arrow;
     button.style.backgroundColor = buttonColor;
+    button.style.color = textColor;
     button.style.borderColor = frameColor;
     button.addEventListener("click", () => update(value + delta));
     return button;
@@ -68,10 +68,6 @@ export function createSize(config: Record<string, string>, onChange: (value: num
       value = nextValue;
       max = nextMax;
       render();
-    },
-    setColor(color) {
-      up.style.color = color;
-      down.style.color = color;
     },
   };
 }
