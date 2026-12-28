@@ -6,7 +6,7 @@ import { createSoftBrush } from "./soft-brush";
  * 範囲の画素を重みに応じてその色へ近づける。1 ドットごとに打つ。
  */
 export function createWater(target: StrokeTarget): Brush {
-  const { data, width, color } = target;
+  const { data, width, color, locked } = target;
   const a = target.alpha / 255;
   // 拾った色を現在の色へ寄せる割合と、画素を近づける割合
   const mix = a / 3;
@@ -23,6 +23,8 @@ export function createWater(target: StrokeTarget): Brush {
     for (let py = y0; py < y1; py++) {
       for (let px = x0; px < x1; px++) {
         if (kernel.weights[(py - top) * kernel.width + (px - left)] === 0) continue;
+        // Java 版と同じく、マスクされた画素の色は拾わない
+        if (locked?.[py * width + px]) continue;
         const index = (py * width + px) * 4;
         for (let c = 0; c < 4; c++) sum[c]! += data[index + c]!;
         count++;

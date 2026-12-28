@@ -162,6 +162,17 @@ describe("ボタンの画像", () => {
 });
 
 describe("マスク", () => {
+  it("右クリックで現在の色をマスクの色にし、一覧は開かない", () => {
+    const color = () => document.querySelector<HTMLElement>(".neo-mask-color")!.style.backgroundColor;
+    expect(color()).toBe("#000000");
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    mask().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 2 }));
+    mask().dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    expect(document.querySelector(".neo-list")).toBeNull();
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(8)")!.click();
+    expect(color()).toBe("#fa9696");
+  });
+
   it("一覧から選び、ツールを変えても変わらない", () => {
     pointer(mask(), "pointerdown");
     expect([...(list()?.children ?? [])].map((item) => item.textContent)).toEqual(["通常", "ﾏｽｸ", "逆ﾏｽｸ"]);

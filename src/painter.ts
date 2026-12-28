@@ -1,7 +1,7 @@
 import { createAirbrush } from "./airbrush";
 import {
   emptyRect, expandRect, forEachEllipseSpan, forEachRectangleSpan, TRANSPARENT_PIXEL,
-  type Brush, type Rect, type SpanVisitor, type StrokeTarget,
+  unlockedSpans, type Brush, type Rect, type SpanVisitor, type StrokeTarget,
 } from "./brush";
 import { createBlur } from "./blur";
 import { createCopyTool, type CopyTool } from "./copy-tool";
@@ -194,6 +194,22 @@ export function createPainter(
       },
       redo: clear,
     });
+  };
+
+  /** マスクで変えてはいけない画素に 1 を入れた表。Java 版と同じく R・G・B だけで比べ、透明な画素は白とみなす。 */
+  const lockedPixels = (data: Uint8ClampedArray): Uint8Array | undefined => {
+    const mask = toolbar.mask();
+    if (!mask) return undefined;
+    const [red, green, blue] = rgb(mask.color);
+    const white = red === 255 && green === 255 && blue === 255;
+    const locked = new Uint8Array(width * height);
+    for (let position = 0, index = 0; position < locked.length; position++, index += 4) {
+      const matches = data[index + 3] === 0
+        ? white
+        : data[index] === red && data[index + 1] === green && data[index + 2] === blue;
+      if (matches !== mask.reverse) locked[position] = 1;
+    }
+    return locked;
   };
 
   let selection: RectangleSelection | undefined;
@@ -489,7 +505,7 @@ export function createPainter(
     const layer = toolbar.layers.current();
     const data = pixelsOf(layer);
     const before = cut(data, rect);
-    if (!paintText(data, width, rgb(toolbar.color()), alpha, rect, mask)) return;
+    if (!paintText(data, width, rgb(toolbar.color()), alpha, rect, mask, lockedPixels(data))) return;
     show(rect);
     record(rect, [{ data, before }]);
   };
@@ -517,7 +533,15 @@ export function createPainter(
   /** 選択中のレイヤーに、現在の色と `alpha`・`size` で描く準備 */
   const strokeTarget = (alpha: number, size: number): StrokeTarget => {
     const data = pixelsOf(toolbar.layers.current());
-    return { data, base: data.slice(), width, height, color: rgb(toolbar.color()), alpha, size };
+    return { data, base: data.slice(), width, height, color: rgb(toolbar.color()), alpha, size, locked: lockedPixels(data) };
+  };
+
+  /** 1 本の線を履歴に積む。マスクで何も変わらなかったら積まない。 */
+  const recordStroke = ({ data, base, locked }: StrokeTarget, rect: Rect) => {
+    if (rect.left >= rect.right || rect.top >= rect.bottom) return;
+    const before = cut(base, rect);
+    if (locked && cut(data, rect).every((value, index) => value === before[index])) return;
+    record(rect, [{ data, before }]);
   };
 
   let bezierTool: BezierTool | undefined;
@@ -540,7 +564,7 @@ export function createPainter(
       }
       brush.up(area);
     });
-    if (rect.left < rect.right && rect.top < rect.bottom) record(rect, [{ data: target.data, before: cut(target.base, rect) }]);
+    recordStroke(target, rect);
   };
 
   canvas.addEventListener("contextmenu", (event) => {
@@ -592,9 +616,11 @@ export function createPainter(
           const { name, draw, alpha, size } = toolbar.tool();
           // 楕円は範囲に収まる楕円（線楕円はサイズ分内側までの輪郭）、線四は外周から内側へサイズ + 1 ドットの枠
           const border = draw === RECT_OUTLINE ? size + 1 : 0;
-          const spans: SpanVisitor = draw === OVAL || draw === OVAL_OUTLINE
+          const shape: SpanVisitor = draw === OVAL || draw === OVAL_OUTLINE
             ? (visit) => forEachEllipseSpan(rect, width, visit, draw === OVAL_OUTLINE ? size : undefined)
             : (visit) => forEachRectangleSpan(rect, width, border, visit);
+          const locked = lockedPixels(pixelsOf(toolbar.layers.current()));
+          const spans = locked ? unlockedSpans(shape, locked) : shape;
           if (FILL_TOOLS[name]) commitFill(rect, spans);
           else if (SHAPE_EFFECT_TOOLS[name]) commitShapeEffect(rect, name, alpha, spans);
           else if (ERASE_TOOLS[name]) commitErase(rect, alpha, spans);
@@ -610,7 +636,6 @@ export function createPainter(
     if (!createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
     canvas.setPointerCapture(event.pointerId);
     const target = strokeTarget(tool.alpha, tool.size);
-    const { data } = target;
     const [x, y] = position(event);
     const rect = emptyRect();
     const base = createBrush(target);
@@ -628,7 +653,7 @@ export function createPainter(
         canvas.removeEventListener("pointermove", move);
         linePreview?.hide();
         draw((area) => brush.up(area));
-        if (rect.left < rect.right && rect.top < rect.bottom) record(rect, [{ data, before: cut(target.base, rect) }]);
+        recordStroke(target, rect);
         stroke = null;
       },
       { once: true },

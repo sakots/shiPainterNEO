@@ -12,7 +12,7 @@ const TRIMMED_ON_PRESS = new Set([0, 2, 4]);
  * 押した位置で 1 回、動かしたら今の位置の手前まで 1 ドットずつ進んで数え、サイズごとの間隔で 1 回ぼかす。
  */
 export function createBlur(target: StrokeTarget): Brush {
-  const { data, width, height } = target;
+  const { data, width, height, locked } = target;
   const strength = target.alpha / 255;
   const [offsetX, offsetY, spans] = PENCIL_SHAPES[target.size]!;
   const rows = spans.length / 2;
@@ -26,6 +26,7 @@ export function createBlur(target: StrokeTarget): Brush {
   let count = 0;
 
   const smoothPixel = (x: number, y: number) => {
+    if (locked?.[y * width + x]) return;
     const x0 = Math.max(0, x - 1);
     const y0 = Math.max(0, y - 1);
     const x1 = Math.min(width, x + 2);

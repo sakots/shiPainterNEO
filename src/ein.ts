@@ -11,7 +11,7 @@ const SPACING = [35, 21, 35, 18, 18, 35, 18, 35];
  * 各動きは、直前の動きで最後に通ったドットから今の位置の手前まで進む。数は動きをまたいで続ける。
  */
 export function createEin(target: StrokeTarget): Brush {
-  const { data, width, height, color } = target;
+  const { data, width, height, color, locked } = target;
   const texture = einTexture(target.size);
   const spacing = SPACING[target.size]!;
   const strength = target.alpha / 255;
@@ -33,7 +33,7 @@ export function createEin(target: StrokeTarget): Brush {
     for (let py = y0; py < y1; py++) {
       for (let px = x0; px < x1; px++) {
         const f = texture.alpha[(py - top) * texture.width + (px - left)]! * strength;
-        if (f !== 0) blendOver(data, (py * width + px) * 4, color, f);
+        if (f !== 0 && !locked?.[py * width + px]) blendOver(data, (py * width + px) * 4, color, f);
       }
     }
     expandRect(area, x0, y0, x1, y1);
