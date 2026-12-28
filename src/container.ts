@@ -1,4 +1,5 @@
 import { version } from "../package.json";
+import { language } from "./i18n";
 
 const toInt = (value: string | null | undefined, fallback: number): number =>
   parseInt(value ?? "", 10) || fallback;
@@ -25,6 +26,7 @@ export function createContainer(applet: HTMLElement, config: Record<string, stri
   const neo = document.createElement("div");
   neo.id = "NEO";
   neo.className = "NEO";
+  neo.lang = language();
   const versionLabel = document.createElement("div");
   versionLabel.id = "neo-version";
   versionLabel.textContent = `ShiPainterNEO ${version.replace(/-alpha\.?/, "α")}`;

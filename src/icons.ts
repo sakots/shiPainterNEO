@@ -51,7 +51,7 @@ export const COLOR_ICON =
   `<stop offset="0" stop-color="#3366cc"/><stop offset="0.5" stop-color="#66ccff"/><stop offset="1" stop-color="#cc99ff"/>` +
   `</linearGradient></defs><rect x="11.5" y="1.5" width="17" height="11" rx="3" fill="url(#neo-icon-color)" stroke="${K}" stroke-width="2"/>`;
 
-/** 描画方法（DRAW_METHODS と同じ順）→ 画像 */
+/** 描画方法の番号→ 画像 */
 export const DRAW_ICONS: string[] = [
   path("M8 2 Q12 3 16 6 T28 12", T, 1.5),
   path("M8 2 Q14 14 20 8 Q24 3 27 7 Q28 11 24 10", T, 1.5),

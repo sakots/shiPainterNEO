@@ -5,6 +5,7 @@ import {
 } from "./brush";
 import { createCopyTool, type CopyTool } from "./copy-tool";
 import { createBezierTool, type BezierTool } from "./bezier";
+import { messages } from "./i18n";
 import { createLinePreview, type LinePreview } from "./line";
 import { eraseSpans } from "./eraser";
 import { findFloodRegion } from "./flood-fill";
@@ -567,7 +568,7 @@ export function createPainter(
     // 別の描き方に移ったら、途中の Bz曲を捨てる
     bezierTool?.cancel();
     if (tool.id === CLEAR) {
-      if (event.button === 0 && window.confirm("非表示のレイヤーも含めて、絵をすべて消しますか？")) commitClear();
+      if (event.button === 0 && window.confirm(messages().confirmClear)) commitClear();
       return;
     }
     if (tool.id === COPY) {

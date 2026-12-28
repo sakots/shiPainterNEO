@@ -1,4 +1,5 @@
 import { blendOver, type Rect } from "./brush";
+import { messages } from "./i18n";
 
 export interface TextInput {
   open(x: number, y: number): void;
@@ -11,7 +12,7 @@ export function createTextInput(canvas: HTMLCanvasElement, commit: (text: string
   const input = document.createElement("input");
   input.id = "neo-text-input";
   input.type = "text";
-  input.setAttribute("aria-label", "キャンバスに書き込む文字");
+  input.setAttribute("aria-label", messages().textInput);
   input.enterKeyHint = "done";
   input.autocomplete = "off";
   input.spellcheck = false;

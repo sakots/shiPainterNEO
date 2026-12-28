@@ -1,4 +1,5 @@
 import type { History } from "./history";
+import { messages } from "./i18n";
 
 /**
  * 描画画面の上端に「投稿」「窓」「進む」「戻る」「塗潰し」のバーを置き、取り消し・やり直しのショートカットを受ける。
@@ -20,19 +21,19 @@ export function createTopbar(
   bar.style.borderColor = config["window_color_text"] ?? "#505078";
   const submit = document.createElement("button");
   submit.type = "button";
-  submit.textContent = "投稿";
+  submit.textContent = messages().submit;
   submit.addEventListener("click", () => upload(submit));
   const windowButton = document.createElement("button");
   windowButton.type = "button";
-  windowButton.textContent = "窓";
-  windowButton.title = "画面いっぱいに広げる・元に戻す";
+  windowButton.textContent = messages().window;
+  windowButton.title = messages().windowHint;
   windowButton.setAttribute("aria-pressed", "false");
   windowButton.addEventListener("click", () => windowButton.setAttribute("aria-pressed", String(toggleWindow())));
   bar.append(submit, windowButton);
   for (const [label, action] of [
-    ["進む", history.redo],
-    ["戻る", history.undo],
-    ["塗潰し", fill],
+    [messages().redo, history.redo],
+    [messages().undo, history.undo],
+    [messages().fill, fill],
   ] as const) {
     const button = document.createElement("button");
     button.type = "button";

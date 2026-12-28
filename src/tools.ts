@@ -18,11 +18,3 @@ export const ERASER = 15;
 export const SOFT_ERASER = 16;
 export const RECT_ERASER = 17;
 export const CLEAR = 18;
-
-/** 番号順の、画面に出す名前 */
-export const TOOL_LABELS: readonly string[] = [
-  "鉛筆", "水彩", "エアブラシ", "ペン", "Ein", "モザイク",
-  "覆い焼き", "焼き込み", "ぼかし", "ABC", "結合",
-  "コピー", "左右反転", "上下反転", "傾け",
-  "消しゴム", "薄消し", "四角消し", "全消し",
-];

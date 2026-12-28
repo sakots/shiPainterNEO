@@ -2,6 +2,7 @@ import { COLOR_ICON, createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
 import { createColorWindow } from "./color-window";
 import { hsbToRgb, rgbToHsb } from "./hsb";
 import type { History } from "./history";
+import { messages } from "./i18n";
 import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
@@ -9,7 +10,7 @@ import { createSlider } from "./slider";
 import { MAX_MOVE } from "./tap";
 import {
   AIRBRUSH, BLUR, BURN, CLEAR, COPY, DODGE, EIN, ERASER, FLIP_HORIZONTAL, FLIP_VERTICAL, MERGE, MOSAIC, PEN, PENCIL,
-  RECT_ERASER, ROTATE, SOFT_ERASER, TEXT, TOOL_LABELS, WATER,
+  RECT_ERASER, ROTATE, SOFT_ERASER, TEXT, WATER,
 } from "./tools";
 import { createWindow } from "./window";
 
@@ -19,11 +20,8 @@ const setContent = (button: HTMLElement, label: string, icon: string | undefined
   if (icon) button.append(createIcon(icon));
 };
 
-const DRAW_METHODS = ["手書き", "曲線", "直線", "ベジェ", "四角", "線四角", "楕円", "線楕円", "塗潰し"];
-const MASK_MODES = ["通常", "マスク", "逆マスク"];
-
 /**
- * `draw` は DRAW_METHODS の初期インデックス。null は描画方法なし。
+ * `draw` は描画方法（`FREEHAND`〜`FILL`）の初期値。null は描画方法なし。
  * `alpha` は不透明度（0〜255）、`size` はサイズ（0〜`maxSize`）。
  */
 export interface Tool {
@@ -107,7 +105,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const frameColor = config["tool_color_frame"] ?? "#000000";
   const button2Color = config["tool_color_button2"] ?? "#f8daaa";
 
-  const toolbar = createWindow("neo-toolbar", "ツールバー", config);
+  const toolbar = createWindow("neo-toolbar", messages().toolbar, config);
 
   const createButton = (backgroundColor: string, id?: string): HTMLElement => {
     const button = document.createElement("div");
@@ -122,7 +120,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     createButton(config["tool_color_button"] ?? "#e8dfae", `neo-tool${group}`),
   );
   const colorButton = createButton(config["tool_color_button"] ?? "#e8dfae", "neo-color");
-  setContent(colorButton, "カラー", COLOR_ICON);
+  setContent(colorButton, messages().color, COLOR_ICON);
   const drawButton = createButton(button2Color, "neo-draw");
   const maskButton = createButton(button2Color, "neo-mask");
   maskButton.classList.add("neo-has-list");
@@ -203,13 +201,13 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const render = () => {
     toolButtons.forEach((button, group) => {
       const { id } = groups[group]![shown[group]!]!;
-      setContent(button, TOOL_LABELS[id]!, TOOL_ICONS[id]);
+      setContent(button, messages().tools[id]!, TOOL_ICONS[id]);
       button.classList.toggle("neo-selected", group === selected);
     });
     const draw = filling ? FILL : currentTool().draw;
-    setContent(drawButton, draw === null ? "" : DRAW_METHODS[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
+    setContent(drawButton, draw === null ? "" : messages().draws[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
     drawButton.classList.toggle("neo-has-list", currentTool().draw !== null);
-    maskButton.textContent = MASK_MODES[mask]!;
+    maskButton.textContent = messages().masks[mask]!;
     maskStrip.style.backgroundColor = maskColor;
     maskButton.append(maskStrip);
     alphaSlider.setValue(currentTool().alpha);
@@ -245,7 +243,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const openList = (
     down: PointerEvent,
     button: HTMLElement,
-    labels: string[],
+    labels: readonly string[],
     icons: (string | undefined)[],
     choose: (index: number) => void,
   ) => {
@@ -307,7 +305,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   drawButton.addEventListener("pointerdown", (event) => {
     const tool = currentTool();
     if (tool.draw === null) return;
-    openList(event, drawButton, DRAW_METHODS, DRAW_ICONS, (index) => {
+    openList(event, drawButton, messages().draws, DRAW_ICONS, (index) => {
       tool.draw = index;
       if (tool.id === RECT_ERASER) {
         // 図形の線幅は 254 まで、筆の先は 22 までしか無い
@@ -324,7 +322,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   });
   maskButton.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
-    openList(event, maskButton, MASK_MODES, [], (index) => {
+    openList(event, maskButton, messages().masks, [], (index) => {
       mask = index;
     });
   });
