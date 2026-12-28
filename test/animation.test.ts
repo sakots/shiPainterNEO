@@ -1,0 +1,251 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Neo } from "../src/neo";
+import { decodeNpch, encodeNpch, type SavedLayers, type Step } from "../src/npch";
+import { navigation } from "../src/upload";
+
+const WIDTH = 40;
+const HEIGHT = 20;
+
+/** キャンバスに表示した画像の履歴 */
+let frames: Uint8ClampedArray[];
+let fetchMock: ReturnType<typeof vi.fn>;
+let posted: Uint8Array | null;
+
+const last = <T>(list: T[], from = 1) => list[list.length - from]!;
+const canvas = () => document.querySelector<HTMLCanvasElement>("#neo-canvas")!;
+const button = (label: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>("#neo-container button")].find((b) => b.textContent === label)!;
+const pixel = (x: number, y: number) => Array.from(last(frames).slice((y * WIDTH + x) * 4, (y * WIDTH + x) * 4 + 3));
+
+const boot = async (params: Record<string, string> = {}, file?: Uint8Array) => {
+  if (file) fetchMock.mockResolvedValueOnce(new Response(file as BodyInit));
+  const started = vi.fn();
+  window.paintBBSCallback = (value) => (value === "start" ? started() : undefined);
+  Neo.params = {
+    paintbbs: {
+      image_width: `${WIDTH}`, image_height: `${HEIGHT}`, url_save: "save.cgi",
+      thumbnail_type: "animation", neo_send_with_formdata: "true", ...(file ? { pch_file: "1.npch" } : {}), ...params,
+    },
+  };
+  document.body.innerHTML = '<div class="neo-applet-paintbbs"></div>';
+  Neo.init();
+  Neo.start();
+  await vi.waitFor(() => expect(started).toHaveBeenCalled());
+  canvas().getBoundingClientRect = () => new DOMRect(0, 0, WIDTH, HEIGHT);
+};
+const pointer = (type: string, x: number, y: number) =>
+  canvas().dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1 }));
+const drag = (...points: [number, number][]) => {
+  pointer("pointerdown", ...points[0]!);
+  for (const point of points.slice(1)) pointer("pointermove", ...point);
+  pointer("pointerup", ...last(points));
+};
+const post = async () => {
+  vi.mocked(navigation.go).mockClear();
+  button("投稿").click();
+  await vi.waitFor(() => expect(navigation.go).toHaveBeenCalled());
+  return posted!;
+};
+const stepsOf = async (file: Uint8Array) => (await decodeNpch(file, WIDTH, HEIGHT)).animation;
+const strokes = (steps: Step[] | undefined) => steps!.filter((step) => step.type === "stroke").map((step) => step.points);
+const chooseDraw = (label: string) => {
+  const draw = document.querySelector("#neo-draw")!;
+  draw.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1 }));
+  const target = [...document.querySelectorAll(".neo-list > *")].find((element) => element.textContent === label)!;
+  target.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1 }));
+};
+const view = async (file: Uint8Array | null, params: Record<string, string> = {}) => {
+  frames = [];
+  fetchMock.mockResolvedValueOnce(file ? new Response(file as BodyInit) : new Response("", { status: 404 }));
+  Neo.params = { pch: { image_width: `${WIDTH}`, image_height: `${HEIGHT}`, pch_file: "1.npch", speed: "-1", ...params } };
+  document.body.innerHTML = '<div class="neo-applet-pch"></div>';
+  expect(Neo.init()).toBe(true);
+  Neo.start();
+};
+const finished = () => vi.waitFor(() => expect(button("再生")).toBeTruthy());
+
+beforeEach(() => {
+  frames = [];
+  posted = null;
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+    return (this.id === "neo-canvas" ? { putImageData: (image: ImageData) => frames.push(image.data.slice()) } : {
+      drawImage() {},
+      putImageData() {},
+      getImageData: () => new ImageData(new Uint8ClampedArray(WIDTH * HEIGHT * 4).fill(255), WIDTH, HEIGHT),
+    }) as unknown as CanvasRenderingContext2D;
+  });
+  vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((callback) => callback(new Blob(["png"])));
+  vi.spyOn(HTMLImageElement.prototype, "decode").mockResolvedValue(undefined);
+  vi.spyOn(navigation, "go").mockImplementation(() => {});
+  fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+    const pch = (init.body as FormData).get("pch") as Blob | null;
+    posted = pch && new Uint8Array(await pch.arrayBuffer());
+    return new Response("ok");
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("confirm", vi.fn(() => true));
+  vi.stubGlobal("alert", vi.fn());
+});
+afterEach(() => {
+  delete window.paintBBSCallback;
+  Neo.params = undefined;
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("手順の記録", () => {
+  it("描いた順に記録し、取り消した線は残さず、やり直した線は残す", async () => {
+    await boot();
+    drag([1, 1], [9, 1]);
+    drag([1, 3], [9, 3]);
+    drag([1, 5], [9, 5]);
+    button("戻る").click();
+    button("戻る").click();
+    button("進む").click();
+    expect(strokes(await stepsOf(await post()))).toEqual([[1, 1, 9, 1], [1, 3, 9, 3]]);
+    // 投稿した後にやり直しても、記録から消えていない
+    button("進む").click();
+    expect(strokes(await stepsOf(await post()))).toEqual([[1, 1, 9, 1], [1, 3, 9, 3], [1, 5, 9, 5]]);
+    button("戻る").click();
+    drag([1, 7], [9, 7]);
+    expect(strokes(await stepsOf(await post()))).toEqual([[1, 1, 9, 1], [1, 3, 9, 3], [1, 7, 9, 7]]);
+  });
+
+  it("続きから描くと、前の手順の後に続く", async () => {
+    await boot();
+    drag([1, 1], [9, 1]);
+    const first = await post();
+    await boot({}, first);
+    drag([1, 3], [9, 3]);
+    const file = await post();
+    expect(strokes(await stepsOf(file))).toEqual([[1, 1, 9, 1], [1, 3, 9, 3]]);
+    await view(file);
+    await finished();
+    expect(pixel(5, 1)).toEqual([0, 0, 0]);
+    expect(pixel(5, 3)).toEqual([0, 0, 0]);
+  });
+
+  it("neo_record_steps が false なら、レイヤーだけを収める", async () => {
+    await boot({ neo_record_steps: "false" });
+    drag([1, 1], [9, 1]);
+    const file = await decodeNpch(await post(), WIDTH, HEIGHT);
+    expect(file.animation).toBeUndefined();
+    expect(file.layers).toHaveLength(2);
+  });
+
+  it("手順だけが上限を超えるなら、確認して手順を除く", async () => {
+    await boot();
+    drag(...Array.from({ length: 600 }, (_, i): [number, number] => [(i * 17) % 40, (i * i * 7) % 20]));
+    const full = await post();
+    const { animation, ...layers } = await decodeNpch(full, WIDTH, HEIGHT);
+    const small = await encodeNpch(layers, WIDTH, HEIGHT);
+    expect(small.length).toBeLessThan(full.length);
+    Neo.config["neo_max_pch"] = String((small.length + 100) / 1024 / 1024);
+    vi.mocked(window.confirm).mockClear();
+    expect(await stepsOf(await post())).toBeUndefined();
+    expect(vi.mocked(window.confirm).mock.calls[1]![0]).toContain("動画を保存できません");
+  });
+});
+
+describe("再生", () => {
+  it("線・図形・レイヤーの操作を重ねた絵を、手順だけから同じ絵に描き直す", async () => {
+    await boot();
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+    drag([2, 2], [30, 9], [12, 15]);
+    chooseDraw("四角");
+    document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(8)")!.click();
+    drag([5, 5], [25, 12]);
+    // 上のレイヤーに直線を引いてから、非表示にして戻す
+    const row = document.querySelector<HTMLElement>("#neo-layer")!;
+    row.click();
+    row.click();
+    chooseDraw("直線");
+    drag([0, 0], [39, 19]);
+    row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
+    row.click();
+    chooseDraw("手書");
+    drag([1, 18], [38, 18]);
+    row.click();
+    row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
+    const drawn = last(frames);
+    const file = await post();
+
+    await view(file);
+    await finished();
+    expect(last(frames)).toEqual(drawn);
+    // 最後に置き換えるレイヤーに頼らず、手順だけで同じ絵になっている
+    expect(last(frames, 2)).toEqual(drawn);
+    expect(frames.length).toBeGreaterThan(6);
+  });
+
+  it("image_canvas から始めた絵は、最初の絵から再生する", async () => {
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(function (this: HTMLCanvasElement) {
+      return (this.id === "neo-canvas" ? { putImageData: (image: ImageData) => frames.push(image.data.slice()) } : {
+        drawImage() {},
+        getImageData: () => {
+          const data = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
+          data.set([255, 0, 0, 255]);
+          return new ImageData(data, WIDTH, HEIGHT);
+        },
+      }) as unknown as CanvasRenderingContext2D;
+    });
+    await boot({ image_canvas: "1.png" });
+    drag([5, 5], [9, 5]);
+    await view(await post());
+    await finished();
+    expect(Array.from(last(frames, 2).slice(0, 3))).toEqual([255, 0, 0]);
+    expect(pixel(7, 5)).toEqual([0, 0, 0]);
+  });
+
+  it("止めた所から続け、最後へ進み、最初からやり直せる", async () => {
+    await boot();
+    drag([1, 1], ...Array.from({ length: 300 }, (_, i): [number, number] => [1 + (i % 2), 1 + (i % 18)]), [39, 19]);
+    const file = await post();
+    await view(file, { speed: "10" });
+    await vi.waitFor(() => expect(button("停止")).toBeTruthy());
+    await vi.waitFor(() => expect(frames.length).toBeGreaterThan(3));
+    button("停止").click();
+    const count = frames.length;
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(frames.length).toBe(count);
+    button("再生").click();
+    await vi.waitFor(() => expect(frames.length).toBeGreaterThan(count));
+    button("最後へ").click();
+    expect(pixel(39, 19)).toEqual([0, 0, 0]);
+    button("最初から").click();
+    expect(pixel(39, 19)).toEqual([255, 255, 255]);
+    await vi.waitFor(() => expect(pixel(1, 1)).toEqual([0, 0, 0]));
+    button("最後へ").click();
+    const last = frames.length;
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(frames.length).toBe(last);
+  });
+
+  it("取得できない、壊れている、手順が無いファイルは、再生できないと表示する", async () => {
+    await boot({ neo_record_steps: "false" });
+    const layersOnly = await post();
+    for (const file of [null, new Uint8Array([1, 2, 3]), layersOnly]) {
+      await view(file);
+      await vi.waitFor(() => expect(document.querySelector("#neo-container")!.textContent).toContain("動画を再生できません。"));
+    }
+  });
+});
+
+it("手順がおかしくても、レイヤーは復元する", async () => {
+  await boot();
+  drag([1, 1], [9, 1]);
+  const saved = await decodeNpch(await post(), WIDTH, HEIGHT);
+  const stroke = saved.animation!.find((step) => step.type === "stroke")!;
+  for (const change of [
+    { points: [1, 1, 1e9, 1] }, { points: [1] }, { points: [1, null] }, { tool: "constructor" }, { size: 1e6 },
+    { alpha: 256 }, { color: "red" }, { layer: 99 }, { draw: 9 }, { mask: {} }, { type: "unknown" },
+  ]) {
+    const broken = { ...saved, animation: [saved.animation![0]!, { ...stroke, ...change } as Step] } satisfies SavedLayers;
+    const decoded = await decodeNpch(await encodeNpch(broken, WIDTH, HEIGHT), WIDTH, HEIGHT);
+    expect(decoded.animation).toBeUndefined();
+    expect(decoded.layers).toHaveLength(2);
+  }
+  const patch = { layer: 0, left: 0, top: 0, right: 41, bottom: 1, pixels: new Uint8Array() };
+  const broken: SavedLayers = { ...saved, animation: [saved.animation![0]!, { type: "paint", patches: [patch] }] };
+  expect((await decodeNpch(await encodeNpch(broken, WIDTH, HEIGHT), WIDTH, HEIGHT)).animation).toBeUndefined();
+});

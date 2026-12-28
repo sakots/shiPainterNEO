@@ -81,7 +81,7 @@ describe("投稿と再開", () => {
 
   it("復元したレイヤーを投稿すると、同じ構成のファイルが送られる", async () => {
     serve(await encodeNpch(saved(), 2, 1));
-    await boot({ pch_file: "img/1.npch", image_canvas: "img/1.png", thumbnail_type: "animation" });
+    await boot({ pch_file: "img/1.npch", image_canvas: "img/1.png", thumbnail_type: "animation", neo_record_steps: "false" });
     expect(fetchMock.mock.calls[0]![0]).toBe(new URL("img/1.npch", location.href).href);
     // 右の画素: 白に (128,128,255)・不透明度 200/255 を乗算、レイヤーの不透明度 128/255
     expect(pixel(1)).toEqual([206, 206, 255]);
@@ -140,4 +140,13 @@ describe("投稿と再開", () => {
       expect((fetchMock.mock.calls[0]![1].body as FormData).has("pch")).toBe(false);
     }
   });
+});
+
+it("復元した上のレイヤーを塗潰しても、下のレイヤーは変わらない", async () => {
+  const layer = (name: string, color: number[]) =>
+    ({ name, alpha: 255, mode: "normal" as const, pixels: new Uint8ClampedArray([...color, ...color]) });
+  const file = await encodeNpch({ current: 1, created: 2, layers: [layer("下", [9, 9, 9, 255]), layer("上", [8, 8, 8, 255])] }, 2, 1);
+  const { layers } = await decodeNpch(file, 2, 1);
+  new Uint32Array(layers[1]!.pixels.buffer).fill(0);
+  expect(Array.from(layers[0]!.pixels)).toEqual([9, 9, 9, 255, 9, 9, 9, 255]);
 });

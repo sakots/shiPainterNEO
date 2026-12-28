@@ -60,7 +60,7 @@ describe("起動対象の検出", () => {
   });
 
   it("起動対象が無ければ false を返しページを変更しない", () => {
-    const html = '<applet-dummy name="pch"></applet-dummy><div class="neo-applet-pch"></div>';
+    const html = '<applet-dummy name="other"></applet-dummy><div class="neo-applet"></div>';
     document.body.innerHTML = html;
     expect(Neo.init()).toBe(false);
     expect(document.body.innerHTML).toBe(html);
