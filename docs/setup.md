@@ -63,14 +63,40 @@
 | `window_color_bk` | ウインドウと上端のバーの背景色 | `#cfcfff` |
 | `window_color_text` | ウインドウと上端のバーの文字色 | `#505078` |
 | `window_color_frame` | ウインドウの枠の色 | `#000000` |
+| `url_save` | 投稿の送り先。ページのURLを基準にします | なし |
+| `url_exit` | 投稿できた後に移るページ | `finish.cgi` |
+| `send_header` | 投稿のときに送る拡張ヘッダ | なし |
+| `send_header_image_type` | `true` なら拡張ヘッダの先頭に `image_type=png&` を付けます | `false` |
+| `header_magic` | 送るデータの先頭の識別文字 | `S` |
+| `neo_send_with_formdata` | `true` なら、`header`（拡張ヘッダ）と `picture`（PNG）を持つFormDataで送ります | `false` |
+| `neo_validate_exact_ok_text_in_response` | `true` なら、応答が `ok` でないときは投稿の失敗とします | `false` |
 
 ここに無いパラメータは読み込みますが、まだ使いません。
 
 ## スクリプトから使えるもの
 
 - `Neo`（`window.Neo`、`document.neo`）: `version`、`config`（読み込んだ起動パラメータ）、`params`、`init()`、`start()` を持ちます。`init()` は起動対象が見つかれば `true` を返し、`start()` で描画画面に置き換えます。ページの読み込み時に自動で呼ばれるので、通常は呼ぶ必要はありません。
-- `paintBBSCallback`: ページにこの名前の関数があれば、描画画面の開始時に `paintBBSCallback("start")` を呼びます。開始後は `document.paintbbs` も `Neo` になります。
+- `paintBBSCallback`: ページにこの名前の関数があれば、描画画面の開始時に `paintBBSCallback("start")` を呼びます。開始後は `document.paintbbs` も `Neo` になります。投稿のときは次のように呼びます。
+  - `paintBBSCallback("check")`: 「投稿」を押したとき。`false`・`0` を返すと送らず、`true`・`1` を返すと確認を出さずに送ります。
+  - `paintBBSCallback("header")`: 送る直前。空でない文字列を返すと、`send_header` の代わりに拡張ヘッダとして送ります。
+- `Neo.handleExit`: 関数を入れておくと、投稿できた後にページを移る代わりにこれを呼びます。
+
+## 投稿の受け取り
+
+「投稿」を押すと、表示中の絵（背景色の上に表示中のレイヤーを重ねた画像）をPNGにし、`url_save` にPOSTします。ヘッダ `X-Requested-With: PaintBBS` を付けます。本体はJava版しぃペインターと同じ形式で、次の順に並びます。長さは10進8桁の0埋めです。
+
+1. 識別文字（`header_magic`、既定は `S`）
+2. 拡張ヘッダの長さと、拡張ヘッダ
+3. PNGの長さ、`\r\n`、PNG
+
+`neo_send_with_formdata` が `true` なら、代わりにFormDataで送ります。
+
+応答は次のように扱います。
+
+- どこかの行が `error` だけで、次の行に続く: その後ろの文を表示し、描画画面に残ります。
+- `URL:` で始まる: その後ろのURLに移ります。
+- それ以外: `url_exit` に移ります。
 
 ## まだ対応していないこと
 
-描いた絵の保存・投稿、続きから描く機能、動画の記録はまだありません。掲示板で公開する場合は、利用者が投稿できないことを案内してください。
+続きから描く機能、動画の記録、サムネイル・JPEGの送信、`send_header_count`・`send_header_timer` とセキュリティ関連のパラメータにはまだ対応していません。
