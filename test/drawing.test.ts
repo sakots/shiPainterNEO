@@ -1277,3 +1277,40 @@ describe("別の指と中断", () => {
     expect(pixel(30, 20)).toEqual(gray(255));
   });
 });
+
+describe("右ボタンで色を拾う", () => {
+  const fire = (type: string, x: number, y: number, button = 2) =>
+    canvas().dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1, button }));
+  const rgb = () => [...document.querySelectorAll(".neo-slider-bar")].slice(0, 3).map((bar) => bar.textContent);
+  const tip = (n: number) => document.querySelector<HTMLElement>(`#neo-palette .neo-color-tip:nth-child(${n})`)!;
+
+  it("見えている色を現在の色にし、動かすと変わり、絵とパレットと履歴は変えない", () => {
+    tip(5).click();
+    chooseDraw("四角");
+    setAlpha(125);
+    stroke([20, 20], [60, 60]);
+    tip(8).click();
+    const color = tip(8).style.backgroundColor;
+    chooseDraw("手書");
+    fire("pointerdown", 30, 30);
+    expect(rgb()).toEqual(["R253", "G204", "B204"]);
+    fire("pointermove", 100, 100);
+    expect(rgb()).toEqual(["R255", "G255", "B255"]);
+    fire("pointermove", -5, 100);
+    fire("pointermove", 40, 40);
+    fire("pointerup", 40, 40);
+    fire("pointermove", 100, 100);
+    expect(rgb()).toEqual(["R253", "G204", "B204"]);
+    expect(pixel(30, 30)).toEqual([253, 204, 204]);
+    expect(tip(8).style.backgroundColor).toBe(color);
+    expect(canvas().dispatchEvent(new MouseEvent("contextmenu", { cancelable: true }))).toBe(false);
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
+    expect(pixel(30, 30)).toEqual(gray(255));
+  });
+
+  it("中ボタンでは描かない", () => {
+    fire("pointerdown", 30, 30, 1);
+    fire("pointerup", 30, 30, 1);
+    expect(pixel(30, 30)).toEqual(gray(255));
+  });
+});
