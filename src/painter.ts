@@ -39,6 +39,7 @@ const BRUSHES: Record<string, (target: StrokeTarget) => Brush> = {
   ぼかし: createBlur,
   消し: createEraser,
   薄消: createSoftEraser,
+  四角消: createEraser,
 };
 
 const rgb = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
@@ -199,7 +200,7 @@ export function createPainter(
   /** 四角で塗るツール */
   const FILL_TOOLS: Record<string, true> = { 鉛筆: true, ｴｱﾌﾞﾗｼ: true, ペン: true, Ein: true };
   /** 四角で消すツール */
-  const ERASE_TOOLS: Record<string, true> = { 消し: true, 薄消: true };
+  const ERASE_TOOLS: Record<string, true> = { 消し: true, 薄消: true, 四角消: true };
   /** spans が渡す rect 内の画素を、鉛筆の重ね方で 1 回だけ塗る */
   const commitFill = (rect: Rect, spans: SpanVisitor) => {
     const { alpha } = toolbar.tool();
@@ -573,7 +574,7 @@ export function createPainter(
     }
     const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL || tool.draw === OVAL_OUTLINE)
       && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name] || SHAPE_EFFECT_TOOLS[tool.name]);
-    if (fillsShape || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
+    if (fillsShape || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け") {
       if (fillsShape || tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
           const { name, draw, alpha, size } = toolbar.tool();
@@ -584,7 +585,7 @@ export function createPainter(
             : (visit) => forEachRectangleSpan(rect, width, border, visit);
           if (FILL_TOOLS[name]) commitFill(rect, spans);
           else if (SHAPE_EFFECT_TOOLS[name]) commitShapeEffect(rect, name, alpha, spans);
-          else if (ERASE_TOOLS[name] || name === "四角消") commitErase(rect, alpha, spans);
+          else if (ERASE_TOOLS[name]) commitErase(rect, alpha, spans);
           else if (name === "結合") commitMerge(rect);
           else if (name === "傾け") commitRotate(rect);
           else commitFlip(rect, name === "上下");

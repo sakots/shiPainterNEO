@@ -258,6 +258,11 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     if (tool.draw === null) return;
     openList(event, drawButton, DRAW_METHODS, DRAW_ICONS, (index) => {
       tool.draw = index;
+      if (tool.name === "四角消") {
+        // 図形の線幅は 254 まで、筆の先は 22 までしか無い
+        tool.maxSize = index >= RECT && index <= OVAL_OUTLINE ? 254 : 22;
+        tool.size = Math.min(tool.size, tool.maxSize);
+      }
       filling = false;
     });
   });
