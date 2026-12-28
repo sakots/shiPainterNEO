@@ -123,6 +123,63 @@ describe("描画方法", () => {
   });
 });
 
+describe("タップで開く一覧", () => {
+  const touch = (target: EventTarget, type: string, clientY = 0) =>
+    target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientY }));
+  const tap = (target: EventTarget) => {
+    touch(target, "pointerdown");
+    touch(target, "pointerup");
+  };
+  const item = (label: string) => [...list()!.children].find((element) => element.textContent === label)!;
+
+  it("開いたままにし、項目を押すと選んで閉じる", () => {
+    tap(draw());
+    tap(item("直線"));
+    expect(list()).toBeNull();
+    expect(draw().textContent).toBe("直線");
+    tap(mask());
+    tap(item("逆ﾏｽｸ"));
+    expect(mask().textContent).toBe("逆ﾏｽｸ");
+  });
+
+  it("指が少しずれて項目の上で離しても、開いたままにする", () => {
+    touch(draw(), "pointerdown");
+    touch(item("曲線"), "pointerup", 5);
+    expect(list()).not.toBeNull();
+    expect(draw().textContent).toBe("手書");
+  });
+
+  it("同じボタンか外を押すと閉じ、キャンバスには描かない", () => {
+    tap(mask());
+    tap(mask());
+    expect(list()).toBeNull();
+    tap(draw());
+    const pressed = vi.fn();
+    const canvas = document.getElementById("neo-canvas")!;
+    canvas.addEventListener("pointerdown", pressed);
+    tap(canvas);
+    expect(list()).toBeNull();
+    expect(pressed).not.toHaveBeenCalled();
+    tap(canvas);
+    expect(pressed).toHaveBeenCalledOnce();
+    expect(mask().textContent).toBe("通常");
+  });
+
+  it("別の一覧を開くと、前の一覧を閉じる", () => {
+    tap(draw());
+    tap(mask());
+    expect(document.querySelectorAll(".neo-list")).toHaveLength(1);
+    expect(list()!.children).toHaveLength(3);
+  });
+
+  it("一覧が開くボタンにだけ印を付ける", () => {
+    const marked = () => [...document.querySelectorAll(".neo-has-list")].map((element) => element.id);
+    expect(marked()).toEqual(["neo-draw", "neo-mask"]);
+    tool(2).click();
+    expect(marked()).toEqual(["neo-mask"]);
+  });
+});
+
 describe("ボタンの画像", () => {
   const icon = (element: Element) => element.querySelector("svg")?.innerHTML ?? null;
 
