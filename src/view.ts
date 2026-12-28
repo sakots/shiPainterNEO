@@ -1,3 +1,5 @@
+import { trackPointer } from "./drag";
+
 /** 倍率の段階。ブラウザーの縮小は隣の 2 ドットまでしか混ぜず、1/3 以下では細い線が消えるので 1/2 までにする */
 const SCALES = [1 / 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 /** スクロールバーとボタンの太さ */
@@ -66,22 +68,13 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
     thumb.style.backgroundColor = thumbColor;
     thumb.addEventListener("pointerdown", (down) => {
       if (down.button !== 0) return;
-      thumb.setPointerCapture(down.pointerId);
       const from = start();
       // つまみの通り道の長さが、キャンバス全体の長さにあたる
       const ratio = along === "clientX" ? width / (visibleWidth - BAR) : height / visibleHeight;
-      const move = (event: PointerEvent) => {
+      trackPointer(thumb, down, (event) => {
         scroll(from + (event[along] - down[along]) * ratio);
         render();
-      };
-      const stop = () => {
-        thumb.removeEventListener("pointermove", move);
-        thumb.removeEventListener("pointerup", stop);
-        thumb.removeEventListener("pointercancel", stop);
-      };
-      thumb.addEventListener("pointermove", move);
-      thumb.addEventListener("pointerup", stop);
-      thumb.addEventListener("pointercancel", stop);
+      });
     });
     return thumb;
   };

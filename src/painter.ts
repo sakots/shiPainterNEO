@@ -1,3 +1,4 @@
+import { trackPointer } from "./drag";
 import { createAirbrush } from "./airbrush";
 import {
   emptyRect, expandRect, forEachEllipseSpan, forEachRectangleSpan, TRANSPARENT_PIXEL,
@@ -532,6 +533,13 @@ export function createPainter(
     stroke.y = y;
     stroke.onMove?.(x, y);
   };
+  /** ポインタの位置に表示している色を、現在の色にする */
+  const pickColor = (event: PointerEvent) => {
+    const [x, y] = position(event);
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    const index = (y * width + x) * 4;
+    toolbar.pickColor(display.data[index]!, display.data[index + 1]!, display.data[index + 2]!);
+  };
   /** 選択中のレイヤーに、現在の色と `alpha`・`size` で描く準備 */
   const strokeTarget = (alpha: number, size: number): StrokeTarget => {
     const data = pixelsOf(toolbar.layers.current());
@@ -570,9 +578,16 @@ export function createPainter(
   };
 
   canvas.addEventListener("contextmenu", (event) => {
-    if (toolbar.tool().name === "コピ") event.preventDefault();
+    event.preventDefault();
   });
   canvas.addEventListener("pointerdown", (event) => {
+    // 線を描いている間に触れた別の指は無視する
+    if (stroke) return;
+    if (event.button === 2 && toolbar.tool().name !== "コピ") {
+      pickColor(event);
+      trackPointer(canvas, event, pickColor);
+      return;
+    }
     if (toolbar.filling()) {
       bezierTool?.cancel();
       if (event.button === 0) commitReplaceFill(...position(event));
@@ -635,8 +650,7 @@ export function createPainter(
       return;
     }
     const createBrush = BRUSHES[tool.name];
-    if (!createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
-    canvas.setPointerCapture(event.pointerId);
+    if (event.button !== 0 || !createBrush || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
     const target = strokeTarget(tool.alpha, tool.size);
     const [x, y] = position(event);
     const rect = emptyRect();
@@ -648,18 +662,12 @@ export function createPainter(
       stroke.onMove = (x1, y1) => preview.show([[x, y, x1, y1]], target.color);
     }
     draw((area) => brush.down(x, y, area));
-    canvas.addEventListener("pointermove", move);
-    canvas.addEventListener(
-      "pointerup",
-      () => {
-        canvas.removeEventListener("pointermove", move);
-        linePreview?.hide();
-        draw((area) => brush.up(area));
-        recordStroke(target, rect);
-        stroke = null;
-      },
-      { once: true },
-    );
+    trackPointer(canvas, event, move, () => {
+      linePreview?.hide();
+      draw((area) => brush.up(area));
+      recordStroke(target, rect);
+      stroke = null;
+    });
   });
 
   showAll();

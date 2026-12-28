@@ -1244,3 +1244,73 @@ describe("マスク", () => {
     expect(pixel(20, 80)).toEqual(gray(255));
   });
 });
+
+describe("別の指と中断", () => {
+  const fire = (type: string, pointerId: number, x: number, y: number) =>
+    canvas().dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId }));
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
+
+  it.each(["手書", "直線", "Bz曲"])("%s の途中で触れた別の指を無視する", (label) => {
+    chooseDraw(label);
+    fire("pointerdown", 1, 20, 20);
+    fire("pointermove", 1, 40, 20);
+    fire("pointerdown", 2, 200, 200);
+    fire("pointermove", 2, 240, 200);
+    fire("pointerup", 2, 240, 200);
+    fire("pointermove", 1, 60, 20);
+    fire("pointerup", 1, 60, 20);
+    if (label === "Bz曲") for (let i = 0; i < 2; i++) stroke([40, 20]);
+    expect(pixel(50, 20)).toEqual(gray(0));
+    expect(pixel(220, 200)).toEqual(gray(255));
+    undo();
+    expect(pixel(30, 20)).toEqual(gray(255));
+  });
+
+  it("中断されたら、そこまでの線を確定して伸ばさない", () => {
+    fire("pointerdown", 1, 20, 20);
+    fire("pointermove", 1, 40, 20);
+    fire("pointercancel", 1, 0, 0);
+    fire("pointermove", 1, 80, 20);
+    expect(pixel(30, 20)).toEqual(gray(0));
+    expect(pixel(60, 20)).toEqual(gray(255));
+    undo();
+    expect(pixel(30, 20)).toEqual(gray(255));
+  });
+});
+
+describe("右ボタンで色を拾う", () => {
+  const fire = (type: string, x: number, y: number, button = 2) =>
+    canvas().dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1, button }));
+  const rgb = () => [...document.querySelectorAll(".neo-slider-bar")].slice(0, 3).map((bar) => bar.textContent);
+  const tip = (n: number) => document.querySelector<HTMLElement>(`#neo-palette .neo-color-tip:nth-child(${n})`)!;
+
+  it("見えている色を現在の色にし、動かすと変わり、絵とパレットと履歴は変えない", () => {
+    tip(5).click();
+    chooseDraw("四角");
+    setAlpha(125);
+    stroke([20, 20], [60, 60]);
+    tip(8).click();
+    const color = tip(8).style.backgroundColor;
+    chooseDraw("手書");
+    fire("pointerdown", 30, 30);
+    expect(rgb()).toEqual(["R253", "G204", "B204"]);
+    fire("pointermove", 100, 100);
+    expect(rgb()).toEqual(["R255", "G255", "B255"]);
+    fire("pointermove", -5, 100);
+    fire("pointermove", 40, 40);
+    fire("pointerup", 40, 40);
+    fire("pointermove", 100, 100);
+    expect(rgb()).toEqual(["R253", "G204", "B204"]);
+    expect(pixel(30, 30)).toEqual([253, 204, 204]);
+    expect(tip(8).style.backgroundColor).toBe(color);
+    expect(canvas().dispatchEvent(new MouseEvent("contextmenu", { cancelable: true }))).toBe(false);
+    document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
+    expect(pixel(30, 30)).toEqual(gray(255));
+  });
+
+  it("中ボタンでは描かない", () => {
+    fire("pointerdown", 30, 30, 1);
+    fire("pointerup", 30, 30, 1);
+    expect(pixel(30, 30)).toEqual(gray(255));
+  });
+});

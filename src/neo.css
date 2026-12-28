@@ -466,6 +466,7 @@
   border-right: 1px solid;
   border-right-color: inherit;
   cursor: pointer;
+  touch-action: none;
 }
 
 .neo-layer-alpha {

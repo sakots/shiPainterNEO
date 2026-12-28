@@ -47,7 +47,8 @@ export function createBezierTool(
 ): BezierTool {
   // 決めた点（始点・終点・1 つ目の制御点の順）
   let points: Point[] = [];
-  let pressed = false;
+  /** 押しているポインタ */
+  let pressed: number | undefined;
 
   const show = ([x, y]: Point) => {
     const [p0, p3, c1] = points;
@@ -65,18 +66,18 @@ export function createBezierTool(
   };
   const cancel = () => {
     points = [];
-    pressed = false;
+    pressed = undefined;
     preview.hide();
   };
 
   canvas.addEventListener("pointermove", (event) => {
     // 制御点はボタンを押さずに動かしても形を示す
-    if (points.length === 0) return;
+    if (points.length === 0 || (pressed !== undefined && pressed !== event.pointerId)) return;
     show(position(event));
   });
   canvas.addEventListener("pointerup", (event) => {
-    if (!pressed) return;
-    pressed = false;
+    if (pressed !== event.pointerId) return;
+    pressed = undefined;
     const point = position(event);
     const [p0, p3, c1] = points;
     if (!p3) {
@@ -96,11 +97,15 @@ export function createBezierTool(
     }
   });
 
+  canvas.addEventListener("pointercancel", (event) => {
+    if (pressed === event.pointerId) cancel();
+  });
+
   return {
     down(event) {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || pressed !== undefined) return;
       canvas.setPointerCapture(event.pointerId);
-      pressed = true;
+      pressed = event.pointerId;
       if (points.length === 0) points.push(position(event));
       show(position(event));
     },

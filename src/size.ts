@@ -1,3 +1,5 @@
+import { trackPointer } from "./drag";
+
 export interface SizeRow {
   element: HTMLElement;
   setValue(value: number, max: number): void;
@@ -56,10 +58,8 @@ export function createSize(config: Record<string, string>, onChange: (value: num
     update(Math.round(((event.clientY - rect.top) / rect.height) * max));
   };
   view.addEventListener("pointerdown", (event) => {
-    view.setPointerCapture(event.pointerId);
     fromPosition(event);
-    view.addEventListener("pointermove", fromPosition);
-    view.addEventListener("pointerup", () => view.removeEventListener("pointermove", fromPosition), { once: true });
+    trackPointer(view, event, fromPosition);
   });
 
   return {

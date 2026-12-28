@@ -1,3 +1,5 @@
+import { trackPointer } from "./drag";
+
 /** タイトルをドラッグして動かせるウインドウを作る。`onClose` を渡すとタイトル右端に × を置く。 */
 export function createWindow(
   id: string,
@@ -25,16 +27,13 @@ export function createWindow(
   win.append(title);
 
   title.addEventListener("pointerdown", (down) => {
-    title.setPointerCapture(down.pointerId);
     const offsetX = down.clientX - win.offsetLeft;
     const offsetY = down.clientY - win.offsetTop;
-    const move = (event: PointerEvent) => {
+    trackPointer(title, down, (event) => {
       win.style.left = `${event.clientX - offsetX}px`;
       win.style.top = `${event.clientY - offsetY}px`;
       win.style.right = "auto";
-    };
-    title.addEventListener("pointermove", move);
-    title.addEventListener("pointerup", () => title.removeEventListener("pointermove", move), { once: true });
+    });
   });
 
   return win;
