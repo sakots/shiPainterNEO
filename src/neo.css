@@ -10,6 +10,16 @@
   overflow: hidden;
 }
 
+#neo-version {
+  position: absolute;
+  bottom: 3px;
+  left: 4px;
+  padding: 1px 3px;
+  font: 11px/1.2 sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 #neo-canvas {
   display: block;
   touch-action: none;

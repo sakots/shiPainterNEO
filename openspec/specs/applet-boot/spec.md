@@ -71,6 +71,13 @@
 - **WHEN** `Neo.init()` が `true` を返した後に `Neo.start()` を呼ぶ
 - **THEN** 起動対象は文書から無くなり、同じ位置に描画画面が表示される
 
+### Requirement: アプリ名とバージョンの表示
+システムは、描画画面の左下に `ShiPainterNEO` と現在のバージョンを表示しなければならない（SHALL）。α版では、バージョン末尾の `-alpha` を `α` と表示しなければならない（SHALL）。
+
+#### Scenario: α版の表示
+- **WHEN** バージョン `1.0.0-alpha` の描画画面が起動する
+- **THEN** 左下に `ShiPainterNEO 1.0.0α` が表示される
+
 ### Requirement: 自動起動と開始通知
 システムは、`DOMContentLoaded` 時に `Neo.init()` が `true` を返した場合は `Neo.start()` を実行しなければならない（SHALL）。`Neo.start()` は `document.paintbbs` に `Neo` を設定し、ページに関数 `paintBBSCallback` があれば引数 `"start"` で呼ばなければならない（SHALL）。
 
