@@ -54,7 +54,7 @@
 - **THEN** 描画画面全体の幅は 600px になる
 
 ### Requirement: キャンバスの生成
-システムは、`image_width` × `image_height`（どちらも未指定なら 300）の大きさのキャンバスを描画画面の中央に表示しなければならない（SHALL）。キャンバスは `image_bkcolor`（未指定なら `#ffffff`）で塗りつぶさなければならない（SHALL）。
+システムは、`image_width` × `image_height`（どちらも未指定なら 300）の大きさのキャンバスを、拡大・縮小と表示位置の移動ができる枠に入れて等倍で表示しなければならない（SHALL）。キャンバスは `image_bkcolor`（未指定なら `#ffffff`）で塗りつぶさなければならない（SHALL）。
 
 #### Scenario: 指定サイズのキャンバス
 - **WHEN** `image_width` が `400`、`image_height` が `250` で起動する

@@ -4,9 +4,6 @@
 
 #neo-container {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
   /* 掲示板から引き継ぐ書式を決め直す */
   font: 16px/normal sans-serif;
@@ -48,6 +45,73 @@
   pointer-events: none;
 }
 
+#neo-view {
+  position: absolute;
+  display: grid;
+  grid-template: "viewport vertical" auto "horizontal corner" 18px / auto 18px;
+  border: 1px solid;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#neo-viewport {
+  grid-area: viewport;
+  position: relative;
+  overflow: hidden;
+}
+
+#neo-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+#neo-stage.neo-magnified canvas {
+  image-rendering: pixelated;
+}
+
+.neo-zoom-button {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1px solid;
+  font-size: 14px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+
+#neo-zoom-in {
+  grid-area: horizontal;
+}
+
+#neo-zoom-out {
+  grid-area: corner;
+}
+
+.neo-scroll-track {
+  position: relative;
+}
+
+#neo-scroll-x-track {
+  grid-area: horizontal;
+  margin-left: 18px;
+}
+
+#neo-scroll-y-track {
+  grid-area: vertical;
+}
+
+.neo-scroll-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
 #neo-canvas {
   display: block;
   touch-action: none;
@@ -60,8 +124,8 @@
 
 .neo-rectangle-selection {
   position: absolute;
-  box-sizing: border-box;
-  border: 1px solid #773333;
+  /* 拡大しても画面上で 1 ドットの線にする */
+  box-shadow: inset 0 0 0 var(--neo-dot) #773333;
   pointer-events: none;
 }
 
@@ -73,8 +137,7 @@
 
 .neo-copy-preview canvas {
   display: block;
-  outline: 1px solid #773333;
-  outline-offset: -1px;
+  box-shadow: 0 0 0 var(--neo-dot) #773333;
 }
 
 #neo-text-input {
