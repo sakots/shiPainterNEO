@@ -319,6 +319,19 @@ export function createPainter(
     history.push({ undo: () => restore("before"), redo: () => restore("after") });
   };
   toolbar.layers.onMergeVisible = commitMergeVisible;
+  // 名前のドラッグの「結合」。2 枚を範囲の結合と同じ計算でキャンバス全体について重ねる
+  toolbar.layers.onMergeLayers = (source, target) => {
+    const order = toolbar.layers.list;
+    const pair = [source, target].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    const layers: MergeLayer[] = pair.map((layer) => ({ data: pixelsOf(layer), alpha: layer.alpha, mode: layer.mode }));
+    const rect = { left: 0, top: 0, right: width, bottom: height };
+    mergeRectangle(rect, width, layers, layers[pair.indexOf(target)]!, (data) => cut(data, rect));
+    const changes = [];
+    for (const { data, before } of layers) if (before) changes.push({ data, before });
+    if (changes.length === 0) return;
+    showAll();
+    record(rect, changes);
+  };
   // レイヤーの一覧のプレビュー。白地の上に、各点に近い画素を重ねる
   toolbar.layers.drawPreview = (layer, target) => {
     const data = pixelsOf(layer);
