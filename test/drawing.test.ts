@@ -814,6 +814,41 @@ describe("四角消", () => {
     expect(pixel(35, 25)).toEqual(gray(125));
   });
 
+  it.each([
+    ["楕円", true, false, true],
+    ["線楕円", false, false, true],
+    ["手書", true, true, false],
+    ["曲線", true, true, false],
+    ["直線", true, true, false],
+  ])("%s で消しと同じ所を消す", (label, center, corner, edge) => {
+    for (let y = 18; y <= 42; y++) stroke([18, y], [43, y]);
+    select();
+    setAlpha(125);
+    chooseDraw(label);
+    stroke([20, 20], [30, 30], [40, 40]);
+    const value = (erased: boolean) => gray(erased ? 125 : 0);
+    expect(pixel(29, 29)).toEqual(value(center));
+    expect(pixel(20, 20)).toEqual(value(corner));
+    expect(pixel(29, 20)).toEqual(value(edge));
+    expect(pixel(38, 22)).toEqual(gray(0));
+    historyButton(2);
+    expect(pixel(29, 29)).toEqual(gray(0));
+  });
+
+  it("サイズの上限は手書などで 22 になり、四角に戻しても下がったまま", () => {
+    const label = () => document.querySelector(".neo-size-view")!.textContent;
+    select();
+    for (let i = 0; i < 30; i++) document.querySelector<HTMLElement>(".neo-size-down")!.click();
+    chooseDraw("楕円");
+    expect(label()).toBe("30");
+    chooseDraw("手書");
+    expect(label()).toBe("22");
+    chooseDraw("四角");
+    expect(label()).toBe("22");
+    document.querySelector<HTMLElement>(".neo-size-down")!.click();
+    expect(label()).toBe("23");
+  });
+
   it("キャンバス端で切り取って消し、右端・下端の外まで回り込まない", () => {
     stroke([287, 299], [302, 299]);
     stroke([0, 299]);
