@@ -518,7 +518,9 @@ export function createPainter(
 
   const position = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
-    return [Math.floor(event.clientX - rect.left), Math.floor(event.clientY - rect.top)] as const;
+    // 画面上の大きさとの比で、拡大・縮小を戻す
+    const scale = rect.width / width || 1;
+    return [Math.floor((event.clientX - rect.left) / scale), Math.floor((event.clientY - rect.top) / scale)] as const;
   };
   const move = (event: PointerEvent) => {
     if (!stroke) return;

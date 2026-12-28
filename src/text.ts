@@ -7,7 +7,7 @@ export interface TextInput {
 
 /** 確定前の入力欄はキャンバスの画素と分けて扱う。 */
 export function createTextInput(canvas: HTMLCanvasElement, commit: (text: string, x: number, y: number) => void): TextInput {
-  const container = canvas.parentElement!;
+  const container = canvas.closest<HTMLElement>("#neo-container")!;
   const input = document.createElement("input");
   input.id = "neo-text-input";
   input.type = "text";
@@ -40,8 +40,14 @@ export function createTextInput(canvas: HTMLCanvasElement, commit: (text: string
       x = px;
       y = py;
       input.hidden = false;
-      const left = Math.min(canvas.offsetLeft + x, container.clientWidth - input.offsetWidth);
-      const top = Math.min(canvas.offsetTop + y - input.offsetHeight, container.clientHeight - input.offsetHeight);
+      // 入力欄は拡大しないので、キャンバスの外に置いて画面上の位置に合わせる
+      const shown = canvas.getBoundingClientRect();
+      const area = container.getBoundingClientRect();
+      const scale = shown.width / canvas.width || 1;
+      const left = Math.min(shown.left - area.left + x * scale, container.clientWidth - input.offsetWidth);
+      const top = Math.min(
+        shown.top - area.top + y * scale - input.offsetHeight, container.clientHeight - input.offsetHeight,
+      );
       input.style.left = `${Math.max(0, left)}px`;
       input.style.top = `${Math.max(0, top)}px`;
       input.focus({ preventScroll: true });

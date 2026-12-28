@@ -1,3 +1,4 @@
+import { createView } from "./view";
 import { version } from "../package.json";
 import { readParams, type BootParams } from "./config";
 import { createContainer } from "./container";
@@ -69,6 +70,7 @@ export const Neo: NeoApi = {
       const container = createContainer(applet, config);
       const history = createHistory(config);
       const canvas = container.querySelector("canvas")!;
+      createView(container, canvas, config);
       let initial: ImageData | undefined;
       if (image) {
         try {
