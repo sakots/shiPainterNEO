@@ -28,8 +28,8 @@ const alpha125 = () => {
   pointer("pointerdown", [49, 5], bar);
   pointer("pointerup", [49, 5], bar);
 };
-const fillButton = () => click("#neo-topbar button:nth-child(4)");
-const undo = () => click("#neo-topbar button:nth-child(3)");
+const fillButton = () => click("#neo-topbar button:nth-child(5)");
+const undo = () => click("#neo-topbar button:nth-child(4)");
 const drawLabel = () => document.getElementById("neo-draw")!.textContent;
 const pixel = (x: number, y: number) => [...shown.data.slice((y * 300 + x) * 4, (y * 300 + x) * 4 + 3)];
 
