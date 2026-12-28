@@ -37,7 +37,7 @@ const spacingOf = (size: number) => (size <= 14 ? 0 : size <= 22 ? 1 : size <= 3
  * 不透明度で重ねる。下の色は拾わない。
  */
 export function createPen(target: StrokeTarget): Brush {
-  const { data, base, width, height, color } = target;
+  const { data, base, width, height, color, locked } = target;
   const mask = maskOf(target.size);
   const spacing = spacingOf(target.size);
   const strength = Math.max(0, target.alpha - 2) / 510;
@@ -81,7 +81,7 @@ export function createPen(target: StrokeTarget): Brush {
     for (let y = dirty.top; y < dirty.bottom; y++) {
       for (let x = dirty.left; x < dirty.right; x++) {
         const f = 1 - rest[y * width + x]!;
-        if (f === 0) continue;
+        if (f === 0 || locked?.[y * width + x]) continue;
         const index = (y * width + x) * 4;
         const a0 = base[index + 3]!;
         const a = a0 + (255 - a0) * f;

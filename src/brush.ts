@@ -23,6 +23,17 @@ export function forEachRectangleSpan(
 /** 画素位置 start〜end（end は含まない）の横の並びを順に渡す。 */
 export type SpanVisitor = (visit: (start: number, end: number) => void) => void;
 
+/** `spans` から、`locked` が 1 の画素を除く。 */
+export const unlockedSpans = (spans: SpanVisitor, locked: Uint8Array): SpanVisitor => (visit) =>
+  spans((start, end) => {
+    for (let position = start; position < end; position++) {
+      if (locked[position]) continue;
+      const first = position;
+      while (position < end && !locked[position]) position++;
+      visit(first, position);
+    }
+  });
+
 /** Java 版の楕円に合わせて、半径に足す量。14 個の楕円を測って最も合う値。 */
 const OVAL_RADIUS_MARGIN = 0.65;
 
@@ -111,6 +122,8 @@ export interface StrokeTarget {
   /** 0〜255 */
   alpha: number;
   size: number;
+  /** 画素の位置ごとに、マスクで変えてはいけなければ 1。マスクが無ければ省く */
+  locked?: Uint8Array | undefined;
 }
 
 /** ツールごとの描き方。打った範囲を `area` に広げる。 */

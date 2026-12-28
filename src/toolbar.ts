@@ -80,6 +80,8 @@ export interface Toolbar {
   startFill(): void;
   /** 上端の「塗潰し」で塗りつぶす状態か */
   filling(): boolean;
+  /** 通常なら null。`reverse` ならマスクの色の画素だけを、そうでなければそれ以外を変えてよい。 */
+  mask(): { color: string; reverse: boolean } | null;
 }
 
 /** 描画画面にツールバーウインドウを置く。 */
@@ -89,6 +91,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const shown = groups.map(() => 0);
   let selected = 0;
   let mask = 0;
+  let maskColor = "#000000";
   let filling = false;
   const currentTool = (): Tool => groups[selected]![shown[selected]!]!;
 
@@ -114,6 +117,8 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   setContent(colorButton, "カラー", TOOL_ICONS["カラー"]);
   const drawButton = createButton(button2Color, "neo-draw");
   const maskButton = createButton(button2Color, "neo-mask");
+  const maskStrip = document.createElement("div");
+  maskStrip.className = "neo-mask-color";
   // 上の 3 本は現在の色の R・G・B か H・S・B、A は選択中のツールの不透明度
   const rgb = [0, 0, 0];
   const hsb = [0, 0, 0];
@@ -196,6 +201,8 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     const draw = filling ? FILL : currentTool().draw;
     setContent(drawButton, draw === null ? "" : DRAW_METHODS[draw]!, draw === null ? undefined : DRAW_ICONS[draw]);
     maskButton.textContent = MASK_MODES[mask]!;
+    maskStrip.style.backgroundColor = maskColor;
+    maskButton.append(maskStrip);
     alphaSlider.setValue(currentTool().alpha);
     size.setValue(currentTool().size, currentTool().maxSize);
   };
@@ -209,6 +216,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       render();
     },
     filling: () => filling,
+    mask: () => (mask === 0 ? null : { color: maskColor, reverse: mask === 2 }),
   };
   toolButtons.forEach((button, group) => {
     button.addEventListener("click", () => {
@@ -266,7 +274,13 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       filling = false;
     });
   });
+  maskButton.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    maskColor = toHex();
+    render();
+  });
   maskButton.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
     openList(event, maskButton, MASK_MODES, [], (index) => {
       mask = index;
     });

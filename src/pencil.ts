@@ -28,8 +28,8 @@ export function walkLine(x0: number, y0: number, x: number, y: number, visit: (x
 export function createPencilStroke(target: StrokeTarget, paint: (position: number) => void | false): Brush {
   const { width, height } = target;
   const [offsetX, offsetY, spans] = PENCIL_SHAPES[target.size]!;
-  // 線が触れたドット
-  const touched = new Uint8Array(width * height);
+  // 線が触れたドット。マスクされたドットは触れたことにして飛ばす
+  const touched = target.locked?.slice() ?? new Uint8Array(width * height);
 
   const stamp = (x: number, y: number, area: Rect) => {
     for (let row = 0; row * 2 < spans.length; row++) {

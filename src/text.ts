@@ -83,13 +83,14 @@ export function rasterizeText(
 /** neo と同じしきい値で字形を二値化し、文字色を選択中のレイヤーに重ねる。 */
 export function paintText(
   data: Uint8ClampedArray, width: number, color: readonly number[], alpha: number, rect: Rect, mask: ImageData,
+  locked?: Uint8Array,
 ): boolean {
   const opacity = alpha / 255;
   let offset = 3;
   let painted = false;
   for (let y = rect.top; y < rect.bottom; y++) {
     for (let x = rect.left; x < rect.right; x++, offset += 4) {
-      if (mask.data[offset]! < 96) continue;
+      if (mask.data[offset]! < 96 || locked?.[y * width + x]) continue;
       blendOver(data, (y * width + x) * 4, color, opacity);
       painted = true;
     }

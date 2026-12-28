@@ -36,7 +36,7 @@ export type Paint = (x: number, y: number, kernel: Kernel, x0: number, y0: numbe
  * 離れたら、その間を今の位置の手前まで 1 ドットずつ進み、`spacing` ドットごとに打つ。数は動きをまたいで続ける。
  */
 export function createSoftBrush(target: StrokeTarget, spacing: number, paint: Paint): Brush {
-  const { width, height } = target;
+  const { data, base, width, height, locked } = target;
   const kernel = kernelOf(target.size);
   // 直前に進んだドットと、直前に処理した位置
   let visited: [number, number] = [0, 0];
@@ -53,6 +53,14 @@ export function createSoftBrush(target: StrokeTarget, spacing: number, paint: Pa
     const y1 = Math.min(height, top + kernel.height);
     if (x0 >= x1 || y0 >= y1) return;
     if (paint(x, y, kernel, x0, y0, x1, y1) === false) return;
+    if (locked) {
+      // マスクされた画素を戻す。次に打つときに拾う色も変えない
+      for (let py = y0; py < y1; py++) {
+        for (let position = py * width + x0; position < py * width + x1; position++) {
+          if (locked[position]) data.set(base.subarray(position * 4, position * 4 + 4), position * 4);
+        }
+      }
+    }
     area.left = Math.min(area.left, x0);
     area.top = Math.min(area.top, y0);
     area.right = Math.max(area.right, x1);
