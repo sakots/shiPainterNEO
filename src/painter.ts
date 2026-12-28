@@ -17,6 +17,7 @@ import { MAX_LAYER_ALPHA, type Layer } from "./layer";
 import type { BlendMode } from "./layer-property";
 import { mergeRectangle, mergeVisibleLayers, type MergeLayer } from "./merge";
 import { createMosaic } from "./mosaic";
+import { applyShapeEffect, SHAPE_EFFECT_TOOLS } from "./shape-effects";
 import { createPen } from "./pen";
 import { createPencil, pencilBlend } from "./pencil";
 import { createRectangleSelection, type RectangleSelection } from "./rectangle-selection";
@@ -256,6 +257,15 @@ export function createPainter(
       }
     }
     if (!changed) return;
+    show(rect);
+    record(rect, [{ data, before }]);
+  };
+  /** ﾓｻﾞｲｸ・覆焼・焼込・ぼかしの図形で、範囲の画素に効果をかける */
+  const commitShapeEffect = (rect: Rect, name: string, alpha: number, spans: SpanVisitor) => {
+    const data = pixelsOf(toolbar.layers.current());
+    const before = cut(data, rect);
+    applyShapeEffect(name, data, width, height, alpha, spans);
+    if (cut(data, rect).every((value, index) => value === before[index])) return;
     show(rect);
     record(rect, [{ data, before }]);
   };
@@ -560,7 +570,7 @@ export function createPainter(
       return;
     }
     const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL || tool.draw === OVAL_OUTLINE)
-      && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name]);
+      && (FILL_TOOLS[tool.name] || ERASE_TOOLS[tool.name] || SHAPE_EFFECT_TOOLS[tool.name]);
     if (fillsShape || tool.name === "結合" || tool.name === "左右" || tool.name === "上下" || tool.name === "傾け" || tool.name === "四角消") {
       if (fillsShape || tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
@@ -571,6 +581,7 @@ export function createPainter(
             ? (visit) => forEachEllipseSpan(rect, width, visit, draw === OVAL_OUTLINE ? size : undefined)
             : (visit) => forEachRectangleSpan(rect, width, border, visit);
           if (FILL_TOOLS[name]) commitFill(rect, spans);
+          else if (SHAPE_EFFECT_TOOLS[name]) commitShapeEffect(rect, name, alpha, spans);
           else if (ERASE_TOOLS[name] || name === "四角消") commitErase(rect, alpha, spans);
           else if (name === "結合") commitMerge(rect);
           else if (name === "傾け") commitRotate(rect);
