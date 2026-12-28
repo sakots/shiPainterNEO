@@ -1,17 +1,26 @@
 import type { History } from "./history";
 
 /**
- * 描画画面の上端に「進む」「戻る」「塗潰し」のバーを置き、取り消し・やり直しのショートカットを受ける。
- * 「塗潰し」が押されたら `fill` を呼ぶ。
+ * 描画画面の上端に「投稿」「進む」「戻る」「塗潰し」のバーを置き、取り消し・やり直しのショートカットを受ける。
+ * 「投稿」が押されたらそのボタンを渡して `upload` を、「塗潰し」が押されたら `fill` を呼ぶ。
  */
 export function createTopbar(
-  container: HTMLElement, config: Record<string, string>, history: History, fill: () => void,
+  container: HTMLElement,
+  config: Record<string, string>,
+  history: History,
+  upload: (button: HTMLButtonElement) => void,
+  fill: () => void,
 ): void {
   const bar = document.createElement("div");
   bar.id = "neo-topbar";
   bar.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
   bar.style.color = config["window_color_text"] ?? "#505078";
   bar.style.borderColor = config["window_color_text"] ?? "#505078";
+  const submit = document.createElement("button");
+  submit.type = "button";
+  submit.textContent = "投稿";
+  submit.addEventListener("click", () => upload(submit));
+  bar.append(submit);
   for (const [label, action] of [
     ["進む", history.redo],
     ["戻る", history.undo],
