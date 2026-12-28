@@ -53,6 +53,7 @@
 | `undo`・`undo_in_mg` | 取り消せる回数。`undo` を `undo_in_mg` の倍数に切り上げた数より1少ない回数まで取り消せます | 90・15 |
 | `color_1`〜`color_14` | パレットの初期色 | Java版と同じ14色 |
 | `color_bk` | 描画画面の背景色 | `#ccccff` |
+| `color_bk2` | 描画画面の背景の格子の色 | `#bbbbff` |
 | `tool_color_button` | ツールボタンの背景色 | `#e8dfae` |
 | `tool_color_button2` | 描画方法・マスクのボタンの背景色 | `#f8daaa` |
 | `tool_color_text` | ツールバーの文字色 | `#773333` |
