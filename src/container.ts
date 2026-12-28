@@ -21,7 +21,7 @@ export function createContainer(applet: HTMLElement, config: Record<string, stri
   neo.className = "NEO";
   const versionLabel = document.createElement("div");
   versionLabel.id = "neo-version";
-  versionLabel.textContent = `ShiPainterNEO ${version.replace(/-alpha$/, "α")}`;
+  versionLabel.textContent = `ShiPainterNEO ${version.replace(/-alpha\.?/, "α")}`;
   versionLabel.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
   versionLabel.style.color = config["window_color_text"] ?? "#505078";
   container.append(canvas, versionLabel);
