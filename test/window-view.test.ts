@@ -45,20 +45,75 @@ it("画面いっぱいに広げ、大きさの変化に合わせ、元の場所�
   document.removeEventListener("neo:fullscreenchange", listen);
 });
 
-it("外に出るウインドウは、小さくしたときも戻したときも描画画面の中へ入れる", () => {
+/** 描画の計算をしないテスト環境で、`win` の位置と大きさを決める */
+const layOut = (win: HTMLElement, width: number, height: () => number) => {
+  vi.spyOn(win, "offsetLeft", "get").mockImplementation(() => px(win, "left") || 0);
+  vi.spyOn(win, "offsetTop", "get").mockImplementation(() => px(win, "top") || 0);
+  vi.spyOn(win, "offsetWidth", "get").mockReturnValue(width);
+  vi.spyOn(win, "offsetHeight", "get").mockImplementation(height);
+};
+const drag = (win: HTMLElement, ...points: [number, number][]) => {
+  const title = win.querySelector(".neo-window-title")!;
+  const send = (type: string, [clientX, clientY]: [number, number]) =>
+    title.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX, clientY, pointerId: 1 }));
+  send("pointerdown", points[0]!);
+  for (const point of points.slice(1)) send("pointermove", point);
+  send("pointerup", points[points.length - 1]!);
+};
+const at = (win: HTMLElement) => [win.offsetLeft, win.offsetTop];
+
+it("描画画面の外と上端のバーの上には動かせない", () => {
+  const toolbar = byId("neo-toolbar");
+  layOut(toolbar, 64, () => 400);
+  toolbar.style.left = "100px";
+  toolbar.style.top = "30px";
+  drag(toolbar, [110, 35], [900, 900]);
+  expect(at(toolbar)).toEqual([520 - 64, 460 - 400]);
+  drag(toolbar, [470, 65], [-500, -500]);
+  expect(at(toolbar)).toEqual([0, 28]);
+  // 押した所に戻れば、元の位置に付いてくる
+  drag(toolbar, [10, 35], [-500, -500], [60, 45]);
+  expect(at(toolbar)).toEqual([50, 38]);
+});
+
+it("描画画面より大きいウインドウは、タイトルが見えるように左上へ合わせる", () => {
+  const toolbar = byId("neo-toolbar");
+  layOut(toolbar, 600, () => 700);
+  drag(toolbar, [10, 35], [300, 300]);
+  expect(at(toolbar)).toEqual([0, 28]);
+});
+
+it("外に出るウインドウは、小さくしたときも戻したときも全体を中へ入れる", () => {
   size = [1200, 900];
   toggle();
   const toolbar = byId("neo-toolbar");
-  vi.spyOn(toolbar, "offsetLeft", "get").mockImplementation(() => px(toolbar, "left") || 0);
-  vi.spyOn(toolbar, "offsetTop", "get").mockImplementation(() => px(toolbar, "top") || 0);
-  vi.spyOn(toolbar, "offsetWidth", "get").mockReturnValue(64);
-  toolbar.style.left = "1000px";
-  toolbar.style.top = "800px";
+  layOut(toolbar, 64, () => 400);
+  drag(toolbar, [10, 10], [1100, 890]);
+  expect(at(toolbar)).toEqual([1090, 500]);
   size = [900, 700];
   window.dispatchEvent(new Event("resize"));
-  expect(px(toolbar, "left")).toBe(900 - 64);
-  expect(px(toolbar, "top")).toBeLessThan(700);
+  expect(at(toolbar)).toEqual([900 - 64, 300]);
   toggle();
-  expect(px(toolbar, "left")).toBeLessThanOrEqual(520 - 64);
-  expect(px(toolbar, "top")).toBeLessThanOrEqual(460 - 12);
+  expect(at(toolbar)).toEqual([520 - 64, 60]);
+});
+
+it("レイヤーを増やしたときと、閉じている間に戻したときも中へ入れる", () => {
+  byId("neo-layer").click();
+  const win = byId("neo-layer-window");
+  const rows = () => win.querySelectorAll(".neo-layer-item").length;
+  layOut(win, 180, () => (win.hidden ? 0 : 30 + rows() * 20));
+  vi.spyOn(win, "offsetWidth", "get").mockImplementation(() => (win.hidden ? 0 : 180));
+  drag(win, [10, 10], [900, 900]);
+  expect(at(win)).toEqual([340, 390]);
+  win.querySelector<HTMLElement>(".neo-layer-menu")!.click();
+  [...win.querySelectorAll<HTMLElement>(".neo-menu-item")].find((item) => item.textContent === "新規レイヤー")!.click();
+  expect(at(win)).toEqual([340, 370]);
+
+  size = [1200, 900];
+  toggle();
+  drag(win, [10, 10], [2000, 2000]);
+  win.querySelector<HTMLElement>(".neo-window-close")!.click();
+  toggle();
+  byId("neo-layer").click();
+  expect(at(win)).toEqual([340, 370]);
 });

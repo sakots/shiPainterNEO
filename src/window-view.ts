@@ -1,5 +1,4 @@
-/** ウインドウを下端に寄せるときに、タイトルを残す高さ */
-const TITLE = 14;
+import { keepInside } from "./window";
 
 /**
  * 描画画面をブラウザの画面いっぱいに広げ、呼ぶたびに元と切り替える関数を返す。返り値は広げているかどうか。
@@ -18,22 +17,9 @@ export function createWindowView(container: HTMLElement, resize: () => void): ()
   let full = false;
   let pageOverflow = "";
 
-  /** 動かしたウインドウが描画画面の外に出ていたら、中に入れる */
-  const keepWindowsInside = () => {
-    for (const win of container.querySelectorAll<HTMLElement>(".neo-window")) {
-      const left = Math.max(0, container.clientWidth - win.offsetWidth);
-      const top = Math.max(0, container.clientHeight - TITLE);
-      if (win.offsetLeft > left) {
-        win.style.left = `${left}px`;
-        win.style.right = "auto";
-      }
-      if (win.offsetTop > top) win.style.top = `${top}px`;
-    }
-  };
-
   const layout = () => {
     resize();
-    keepWindowsInside();
+    container.querySelectorAll<HTMLElement>(".neo-window").forEach(keepInside);
   };
 
   return () => {

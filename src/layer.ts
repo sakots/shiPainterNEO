@@ -1,7 +1,7 @@
 import { trackPointer } from "./drag";
 import type { History } from "./history";
 import { openLayerProperty, type BlendMode } from "./layer-property";
-import { createWindow } from "./window";
+import { createWindow, keepInside } from "./window";
 
 /** レイヤーの不透明度の最大値。Java 版と同じ 256 段階で持つ。 */
 export const MAX_LAYER_ALPHA = 255;
@@ -222,6 +222,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     // 上のレイヤーを上に並べる
     list!.replaceChildren(...[...items].reverse().map(({ item }) => item));
     render();
+    if (win) keepInside(win);
   };
 
   const MENU: [string, () => void][] = [
@@ -330,6 +331,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     } else {
       current = (current + 1) % layers.length;
       win.hidden = false;
+      keepInside(win);
     }
     render();
   });

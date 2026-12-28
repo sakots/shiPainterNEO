@@ -109,18 +109,23 @@ describe("表示・非表示", () => {
 
 describe("ウインドウの移動と開閉", () => {
   it("動かして × で閉じ、レイヤーの行のクリックで切り替えて同じ位置に開く", () => {
+    const container = document.getElementById("neo-container")!;
+    vi.spyOn(container, "clientWidth", "get").mockReturnValue(500);
+    vi.spyOn(container, "clientHeight", "get").mockReturnValue(500);
     row().click();
     const title = win()!.querySelector<HTMLElement>(".neo-window-title")!;
+    vi.spyOn(win()!, "offsetLeft", "get").mockImplementation(() => parseFloat(win()!.style.left) || 0);
+    vi.spyOn(win()!, "offsetTop", "get").mockImplementation(() => parseFloat(win()!.style.top) || 0);
     const left = win()!.offsetLeft;
     const top = win()!.offsetTop;
     pointer(title, "pointerdown", 10, 10);
-    pointer(title, "pointermove", 40, 30);
-    pointer(title, "pointerup", 40, 30);
+    pointer(title, "pointermove", 40, 60);
+    pointer(title, "pointerup", 40, 60);
     win()!.querySelector<HTMLElement>(".neo-window-close")!.click();
     expect(win()?.hidden).toBe(true);
     row().click();
     expect(win()?.hidden).toBe(false);
     expect(row().textContent).toBe("ﾚｲﾔｰ1");
-    expect([win()!.style.left, win()!.style.top]).toEqual([`${left + 30}px`, `${top + 20}px`]);
+    expect([win()!.style.left, win()!.style.top]).toEqual([`${left + 30}px`, `${top + 50}px`]);
   });
 });
