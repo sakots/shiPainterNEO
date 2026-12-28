@@ -199,7 +199,7 @@ export function createPainter(
   let selection: RectangleSelection | undefined;
   /** 四角で塗るツール */
   const FILL_TOOLS: Record<string, true> = { 鉛筆: true, ｴｱﾌﾞﾗｼ: true, ペン: true, Ein: true };
-  /** 四角で消すツール */
+  /** 四角や塗潰しで消すツール */
   const ERASE_TOOLS: Record<string, true> = { 消し: true, 薄消: true, 四角消: true };
   /** spans が渡す rect 内の画素を、鉛筆の重ね方で 1 回だけ塗る */
   const commitFill = (rect: Rect, spans: SpanVisitor) => {
@@ -279,6 +279,16 @@ export function createPainter(
     if (!before) return;
     show(rect);
     record(rect, [{ data, before }]);
+  };
+
+  /** 押した画素と同じ色がつながる範囲を 1 回だけ消す */
+  const commitFloodErase = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    const words = new Uint32Array(pixelsOf(toolbar.layers.current()).buffer);
+    const { spans, rect } = findFloodRegion(words, width, height, x, y);
+    commitErase(rect, toolbar.tool().alpha, (visit) => {
+      for (let i = 0; i < spans.length; i += 2) visit(spans[i]!, spans[i + 1]!);
+    });
   };
 
   const commitMerge = (rect: Rect) => {
@@ -569,7 +579,9 @@ export function createPainter(
       return;
     }
     if (tool.draw === FILL) {
-      if (event.button === 0 && FLOOD_TOOLS[tool.name]) commitFloodFill(...position(event));
+      if (event.button !== 0) return;
+      if (FLOOD_TOOLS[tool.name]) commitFloodFill(...position(event));
+      else if (ERASE_TOOLS[tool.name]) commitFloodErase(...position(event));
       return;
     }
     const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL || tool.draw === OVAL_OUTLINE)

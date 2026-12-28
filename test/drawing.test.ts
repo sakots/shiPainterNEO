@@ -294,6 +294,24 @@ describe("線楕円で輪郭を描く", () => {
   });
 });
 
+it.each([["消し", 1], ["薄消", 2], ["四角消", 3]])("%sの塗潰しは、つながった同じ色だけを消し、1 回で取り消せる", (_, clicks) => {
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
+  chooseDraw("四角");
+  stroke([10, 10], [30, 30]);
+  document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
+  stroke([30, 10], [50, 30]);
+  for (let i = 0; i < clicks; i++) document.getElementById("neo-tool3")!.click();
+  setAlpha(125);
+  chooseDraw("塗潰し");
+  stroke([20, 20]);
+  expect(pixel(10, 10)).toEqual(gray(125));
+  expect(pixel(29, 29)).toEqual(gray(125));
+  expect(pixel(30, 20)).toEqual([250, 150, 150]);
+  stroke([100, 100]);
+  undo();
+  expect(pixel(10, 10)).toEqual(gray(0));
+});
+
 describe("塗潰しで塗る", () => {
   const red = () => document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
   const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(3)")!.click();
