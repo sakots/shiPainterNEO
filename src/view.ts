@@ -6,8 +6,9 @@ const SCALES = [1 / 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const BAR = 18;
 /** 枠の線の太さ */
 const FRAME = 1;
-/** 上端のバーの高さと、右端に置くツールバーのための幅 */
-const TOPBAR = 28;
+/** 上端のバーの高さ */
+export const TOPBAR = 28;
+/** 右端に置くツールバーのための幅 */
 const TOOLBAR = 72;
 /** 描画画面が小さくても残す、見える範囲の幅と高さ */
 const MIN_VISIBLE = 50;

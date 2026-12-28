@@ -185,15 +185,18 @@ describe("マスク", () => {
 
 describe("ウインドウの移動", () => {
   it("タイトルをドラッグした量だけ移動する", () => {
+    const container = document.getElementById("neo-container")!;
+    vi.spyOn(container, "clientWidth", "get").mockReturnValue(500);
+    vi.spyOn(container, "clientHeight", "get").mockReturnValue(500);
     const toolbar = byId("neo-toolbar");
     const title = toolbar.querySelector(".neo-window-title") as HTMLElement;
     const left = toolbar.offsetLeft;
     const top = toolbar.offsetTop;
     pointer(title, "pointerdown", 100, 100);
-    pointer(title, "pointermove", 130, 120);
-    pointer(title, "pointerup", 130, 120);
+    pointer(title, "pointermove", 130, 150);
+    pointer(title, "pointerup", 130, 150);
     expect(toolbar.style.left).toBe(`${left + 30}px`);
-    expect(toolbar.style.top).toBe(`${top + 20}px`);
+    expect(toolbar.style.top).toBe(`${top + 50}px`);
     pointer(title, "pointermove", 200, 200);
     expect(toolbar.style.left).toBe(`${left + 30}px`);
   });

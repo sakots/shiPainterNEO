@@ -60,7 +60,7 @@ const drag = (win: HTMLElement, ...points: [number, number][]) => {
   for (const point of points.slice(1)) send("pointermove", point);
   send("pointerup", points[points.length - 1]!);
 };
-const at = (win: HTMLElement) => [px(win, "left"), px(win, "top")];
+const at = (win: HTMLElement) => [win.offsetLeft, win.offsetTop];
 
 it("描画画面の外と上端のバーの上には動かせない", () => {
   const toolbar = byId("neo-toolbar");
