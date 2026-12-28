@@ -27,6 +27,7 @@ ShiPainterNEOの内部構成です。機能ごとの詳しい要件と受け入�
 | `src/topbar.ts` | 上端のバーと、取り消し・やり直しのショートカット |
 | `src/tap.ts` | 指のタップを、ブラウザーの `click` を待たずに部品へ届ける |
 | `src/window-view.ts` | 「窓」。描画画面を画面いっぱいに広げ、元に戻す |
+| `src/css-colors.ts` | 掲示板のCSSからの配色の読み込み |
 | `src/right-button.ts` | 「右」ボタン。次に押した操作を右クリックに置き換える |
 | `src/npch.ts` | レイヤーと手順のファイル（npch）の作成と読み込み |
 | `src/recorder.ts` | 描いた手順の記録 |
