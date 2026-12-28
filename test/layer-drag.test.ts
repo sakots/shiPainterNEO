@@ -26,7 +26,7 @@ const dragName = (from: number, to: number) => {
 const choices = () => [...document.querySelectorAll("#neo-layer-window .neo-layer-drop > *")].map((element) => element.textContent);
 const choose = (label: string) =>
   [...document.querySelectorAll<HTMLElement>("#neo-layer-window .neo-layer-drop > *")].find((element) => element.textContent === label)!.click();
-const undo = () => click("#neo-topbar button:nth-child(3)");
+const undo = () => click("#neo-topbar button:nth-child(4)");
 const pixel = (x: number, y: number) => [...shown.data.slice((y * 300 + x) * 4, (y * 300 + x) * 4 + 3)];
 /** ﾚｲﾔｰ `n` に、パレットの `swatch` 番目の色で x0〜x1 の帯を鉛筆の「四角」で塗る */
 const band = (n: number, swatch: number, x0: number, x1: number) => {

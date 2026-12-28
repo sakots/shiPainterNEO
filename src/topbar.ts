@@ -2,14 +2,16 @@ import type { History } from "./history";
 import { createRightButton } from "./right-button";
 
 /**
- * 描画画面の上端に「投稿」「進む」「戻る」「塗潰し」のバーを置き、取り消し・やり直しのショートカットを受ける。
- * 「投稿」が押されたらそのボタンを渡して `upload` を、「塗潰し」が押されたら `fill` を呼ぶ。
+ * 描画画面の上端に「投稿」「窓」「進む」「戻る」「塗潰し」のバーを置き、取り消し・やり直しのショートカットを受ける。
+ * 「投稿」が押されたらそのボタンを渡して `upload` を、「窓」が押されたら `toggleWindow` を、
+ * 「塗潰し」が押されたら `fill` を呼ぶ。`toggleWindow` は広げているかどうかを返す。
  */
 export function createTopbar(
   container: HTMLElement,
   config: Record<string, string>,
   history: History,
   upload: (button: HTMLButtonElement) => void,
+  toggleWindow: () => boolean,
   fill: () => void,
 ): void {
   const bar = document.createElement("div");
@@ -21,7 +23,13 @@ export function createTopbar(
   submit.type = "button";
   submit.textContent = "投稿";
   submit.addEventListener("click", () => upload(submit));
-  bar.append(submit);
+  const windowButton = document.createElement("button");
+  windowButton.type = "button";
+  windowButton.textContent = "窓";
+  windowButton.title = "画面いっぱいに広げる・元に戻す";
+  windowButton.setAttribute("aria-pressed", "false");
+  windowButton.addEventListener("click", () => windowButton.setAttribute("aria-pressed", String(toggleWindow())));
+  bar.append(submit, windowButton);
   for (const [label, action] of [
     ["進む", history.redo],
     ["戻る", history.undo],

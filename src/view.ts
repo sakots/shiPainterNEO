@@ -15,8 +15,9 @@ const MIN_VISIBLE = 50;
 /**
  * キャンバスを枠に入れ、拡大・縮小のボタンとスクロールバーを付ける。
  * キャンバスと、その隣に置く重ね表示をまとめて CSS で拡大するので、中ではキャンバスの座標のまま置ける。
+ * 描画画面の大きさが変わったときに、枠を置き直す関数を返す。
  */
-export function createView(container: HTMLElement, canvas: HTMLCanvasElement, config: Record<string, string>): void {
+export function createView(container: HTMLElement, canvas: HTMLCanvasElement, config: Record<string, string>): () => void {
   const frameColor = config["window_color_frame"] ?? "#000000";
   const backColor = config["window_color_bk"] ?? "#cfcfff";
   const textColor = config["window_color_text"] ?? "#505078";
@@ -37,10 +38,6 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
   stage.append(canvas);
 
   const { width, height } = canvas;
-  const areaWidth = container.clientWidth || parseFloat(container.style.width);
-  const areaHeight = container.clientHeight || parseFloat(container.style.height);
-  const maxWidth = Math.max(MIN_VISIBLE, areaWidth - TOOLBAR - BAR - FRAME * 2);
-  const maxHeight = Math.max(MIN_VISIBLE, areaHeight - TOPBAR - BAR - FRAME * 2);
 
   let level = SCALES.indexOf(1);
   // 枠の左上に見えているキャンバスの位置と、見えている範囲の画面上の大きさ
@@ -84,6 +81,10 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
   const thumbY = createBar("neo-scroll-y", "clientY", () => y, (to) => { y = to; });
 
   const render = () => {
+    const areaWidth = container.clientWidth || parseFloat(container.style.width);
+    const areaHeight = container.clientHeight || parseFloat(container.style.height);
+    const maxWidth = Math.max(MIN_VISIBLE, areaWidth - TOOLBAR - BAR - FRAME * 2);
+    const maxHeight = Math.max(MIN_VISIBLE, areaHeight - TOPBAR - BAR - FRAME * 2);
     const scale = SCALES[level]!;
     const fullWidth = Math.ceil(width * scale);
     const fullHeight = Math.ceil(height * scale);
@@ -108,4 +109,5 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
     thumbY.style.top = `${(y / height) * 100}%`;
   };
   render();
+  return render;
 }

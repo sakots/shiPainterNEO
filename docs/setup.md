@@ -82,6 +82,7 @@
 - `paintBBSCallback`: ページにこの名前の関数があれば、描画画面の開始時に `paintBBSCallback("start")` を呼びます。開始後は `document.paintbbs` も `Neo` になります。投稿のときは次のように呼びます。
   - `paintBBSCallback("check")`: 「投稿」を押したとき。`false`・`0` を返すと送らず、`true`・`1` を返すと確認を出さずに送ります。
   - `paintBBSCallback("header")`: 送る直前。空でない文字列を返すと、`send_header` の代わりに拡張ヘッダとして送ります。
+- `neo:fullscreenchange`: 「窓」で表示を切り替えたときに `document` に届くイベントです。`event.detail.fullscreen` は、画面いっぱいなら `true`、戻したら `false` です。
 - `Neo.handleExit`: 関数を入れておくと、投稿できた後にページを移る代わりにこれを呼びます。
 
 ## 投稿の受け取り
