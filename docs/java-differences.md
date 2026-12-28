@@ -1,5 +1,7 @@
 # Java版との違い
 
+日本語 · [English](en/java-differences.md) · [简体中文](zh-Hans/java-differences.md) · [繁體中文](zh-Hant/java-differences.md) · [한국어](ko/java-differences.md) · [Español](es/java-differences.md) · [Português](pt/java-differences.md)
+
 ShiPainterNEOは、Java版しぃペインター（通常版）と同じ見た目・操作・描き味を目指しています。ただし、次のような違いがあります。違いは次の2種類に分けて書きます。
 
 - **意図して変えたもの:** Java版の素材を使わないため、またはJava版の不具合を直すために、わざと変えた所です。

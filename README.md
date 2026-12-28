@@ -1,5 +1,7 @@
 # ShiPainterNEO
 
+日本語 · [English](docs/en/README.md) · [简体中文](docs/zh-Hans/README.md) · [繁體中文](docs/zh-Hant/README.md) · [한국어](docs/ko/README.md) · [Español](docs/es/README.md) · [Português](docs/pt/README.md)
+
 ![Last commit](https://img.shields.io/github/last-commit/sakots/ShiPainterNEO)
 ![version](https://img.shields.io/github/v/release/sakots/ShiPainterNEO)
 ![Downloads](https://img.shields.io/github/downloads/sakots/ShiPainterNEO/total)

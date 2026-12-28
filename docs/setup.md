@@ -1,5 +1,7 @@
 # 掲示板への組み込み
 
+日本語 · [English](en/setup.md) · [简体中文](zh-Hans/setup.md) · [繁體中文](zh-Hant/setup.md) · [한국어](ko/setup.md) · [Español](es/setup.md) · [Português](pt/setup.md)
+
 お絵かき掲示板にShiPainterNEOを組み込む方向けの説明です。組み込み方と起動パラメータは[PaintBBS NEO](https://github.com/funige/neo)最新版に合わせています。
 
 ## 必要なもの
