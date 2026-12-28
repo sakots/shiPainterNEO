@@ -26,6 +26,8 @@ export interface Layers {
   refresh(): void;
   /** `layer` の絵を縮小して `canvas` に描く */
   drawPreview: (layer: Layer, canvas: HTMLCanvasElement) => void;
+  /** 名前のドラッグの「結合」で、`source` を `target` にまとめる */
+  onMergeLayers: (source: Layer, target: Layer) => void;
 }
 
 /** プレビューの大きさ（ドット） */
@@ -120,6 +122,33 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     name.addEventListener("pointerleave", () => {
       preview.hidden = true;
     });
+    // 名前を押したまま動かすと行が付いて動き、別の行で離すと「移動」「結合」を選べる
+    name.addEventListener("pointerdown", (down) => {
+      if (down.button !== 0) return;
+      name.setPointerCapture(down.pointerId);
+      let dragging = false;
+      const move = (event: PointerEvent) => {
+        const dy = event.clientY - down.clientY;
+        dragging ||= Math.abs(dy) > 2;
+        if (dragging) item.style.transform = `translateY(${dy}px)`;
+      };
+      name.addEventListener("pointermove", move);
+      name.addEventListener(
+        "pointerup",
+        (up) => {
+          name.removeEventListener("pointermove", move);
+          item.style.transform = "";
+          if (!dragging) return;
+          const target = items.find(({ item: row }) => {
+            const rect = row.getBoundingClientRect();
+            return up.clientY >= rect.top && up.clientY < rect.bottom;
+          });
+          const targetLayer = target ? layers[items.indexOf(target)]! : undefined;
+          if (targetLayer && targetLayer !== layer) openDropMenu(layer, targetLayer, up);
+        },
+        { once: true },
+      );
+    });
     visible.addEventListener("click", () => toggleVisible(layer));
     const fromPosition = (event: PointerEvent) => {
       const rect = bar.getBoundingClientRect();
@@ -142,6 +171,57 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
       );
     });
     return { item, name, bar };
+  };
+
+  /** `source` を `target` の位置へ移し、移したレイヤーを選ぶ。並びは 1 回で取り消せる。 */
+  const shiftLayer = (source: Layer, target: Layer) => {
+    const before = [...layers];
+    const to = layers.indexOf(target);
+    layers.splice(layers.indexOf(source), 1);
+    layers.splice(to, 0, source);
+    const after = [...layers];
+    current = to;
+    const apply = (order: Layer[]) => {
+      layers.splice(0, layers.length, ...order);
+      rebuild();
+      result.onChange();
+    };
+    apply(after);
+    history.push({ undo: () => apply(before), redo: () => apply(after) });
+  };
+  /** 名前を離した位置に「移動」「結合」の一覧を開く */
+  const openDropMenu = (source: Layer, target: Layer, at: PointerEvent) => {
+    const layerWindow = win!;
+    const menu = document.createElement("div");
+    menu.className = "neo-list neo-layer-drop";
+    const bounds = layerWindow.getBoundingClientRect();
+    menu.style.left = `${at.clientX - bounds.left}px`;
+    menu.style.top = `${at.clientY - bounds.top}px`;
+    const close = (event: PointerEvent) => {
+      if (event.target instanceof Node && menu.contains(event.target)) return;
+      menu.remove();
+      document.removeEventListener("pointerdown", close);
+    };
+    for (const [label, action] of [
+      ["移動", () => shiftLayer(source, target)],
+      ["結合", () => {
+        result.onMergeLayers(source, target);
+        current = layers.indexOf(target);
+        render();
+      }],
+    ] as const) {
+      const item = document.createElement("div");
+      item.className = "neo-menu-item";
+      item.textContent = label;
+      item.addEventListener("click", () => {
+        menu.remove();
+        document.removeEventListener("pointerdown", close);
+        action();
+      });
+      menu.append(item);
+    }
+    layerWindow.append(menu);
+    document.addEventListener("pointerdown", close);
   };
 
   /** レイヤーの増減に合わせて一覧の行を作り直す */
@@ -274,6 +354,7 @@ export function createLayers(config: Record<string, string>, container: HTMLElem
     onMergeVisible: () => {},
     refresh: () => render(),
     drawPreview: () => {},
+    onMergeLayers: () => {},
   };
   render();
   return result;
