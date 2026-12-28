@@ -15,7 +15,19 @@ const setContent = (button: HTMLElement, label: string, icon: string | undefined
   if (icon) button.append(createIcon(icon));
 };
 
-const DRAW_METHODS = ["手書", "曲線", "直線", "Bz曲", "四角", "線四", "楕円", "線楕円", "塗潰し"];
+const DRAW_METHODS = ["手書き", "曲線", "直線", "ベジェ", "四角", "線四角", "楕円", "線楕円", "塗潰し"];
+/** ボタンに出すツール名。`Tool.name` は動画（npch）にも記録するので変えずに、ここで読み替える。 */
+const TOOL_LABELS: Record<string, string> = {
+  覆焼: "覆い焼き",
+  焼込: "焼き込み",
+  コピ: "コピー",
+  左右: "左右反転",
+  上下: "上下反転",
+  消し: "消しゴム",
+  薄消: "薄消し",
+  四角消: "四角消し",
+  全消: "全消し",
+};
 const MASK_MODES = ["通常", "マスク", "逆マスク"];
 
 /**
@@ -198,7 +210,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const render = () => {
     toolButtons.forEach((button, group) => {
       const name = groups[group]![shown[group]!]!.name;
-      setContent(button, name, TOOL_ICONS[name]);
+      setContent(button, TOOL_LABELS[name] ?? name, TOOL_ICONS[name]);
       button.classList.toggle("neo-selected", group === selected);
     });
     const draw = filling ? FILL : currentTool().draw;

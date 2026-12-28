@@ -307,10 +307,10 @@
 
 .neo-icon {
   position: absolute;
-  top: 1px;
+  top: 0;
   right: 1px;
-  width: 30px;
-  height: 14px;
+  width: 24px;
+  height: 11px;
   pointer-events: none;
 }
 
