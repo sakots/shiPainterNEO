@@ -13,6 +13,11 @@
 #neo-container {
   position: relative;
   overflow: hidden;
+  /* PaintBBS NEO と同じ間隔の格子 */
+  background-image:
+    linear-gradient(to right, var(--neo-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--neo-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
   /* 掲示板から引き継ぐ書式を決め直す */
   font: 16px/normal sans-serif;
   letter-spacing: normal;
@@ -47,10 +52,11 @@
 
 #neo-version {
   position: absolute;
-  bottom: 3px;
+  bottom: 4px;
   left: 4px;
-  padding: 1px 3px;
-  font: 11px/1.2 sans-serif;
+  padding: 3px 6px;
+  border: 1px solid;
+  font: 13px/1.2 sans-serif;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -211,6 +217,7 @@
 
 /* 再生画面。置いた場所が狭ければ絵ごと縮む */
 #neo-container.neo-viewer {
+  background-image: none;
   max-width: 100%;
   margin: auto;
 }

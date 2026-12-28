@@ -16,6 +16,7 @@ export function createContainer(applet: HTMLElement, config: Record<string, stri
   container.style.width = `${toInt(applet.dataset["width"] ?? applet.getAttribute("width"), 450)}px`;
   container.style.height = `${toInt(applet.dataset["height"] ?? applet.getAttribute("height"), 470)}px`;
   container.style.backgroundColor = config["color_bk"] ?? "#ccccff";
+  container.style.setProperty("--neo-grid", config["color_bk2"] ?? "#bbbbff");
 
   const canvas = document.createElement("canvas");
   canvas.id = "neo-canvas";
