@@ -170,7 +170,7 @@ export function createPainter(
 
   let selection: RectangleSelection | undefined;
   /** 四角で塗るツール */
-  const FILL_TOOLS: Record<string, true> = { 鉛筆: true, ｴｱﾌﾞﾗｼ: true, ペン: true, Ein: true };
+  const FILL_TOOLS: Record<string, true> = { 鉛筆: true, エアブラシ: true, ペン: true, Ein: true };
   /** 四角や塗潰しで消すツール */
   const ERASE_TOOLS: Record<string, true> = { 消し: true, 薄消: true, 四角消: true };
   /** spans が渡す rect 内の画素を、鉛筆の重ね方で 1 回だけ塗る */
@@ -190,7 +190,7 @@ export function createPainter(
     record(rect, [{ data, before }]);
   };
   /** 塗潰しで塗るツール */
-  const FLOOD_TOOLS: Record<string, true> = { 鉛筆: true, ｴｱﾌﾞﾗｼ: true };
+  const FLOOD_TOOLS: Record<string, true> = { 鉛筆: true, エアブラシ: true };
   /** 押した画素と同じ色がつながる範囲を、鉛筆の重ね方で 1 回だけ塗る */
   const commitFloodFill = (x: number, y: number) => {
     const { alpha } = toolbar.tool();
@@ -235,7 +235,7 @@ export function createPainter(
     show(rect);
     record(rect, [{ data, before }]);
   };
-  /** ﾓｻﾞｲｸ・覆焼・焼込・ぼかしの図形で、範囲の画素に効果をかける */
+  /** モザイク・覆焼・焼込・ぼかしの図形で、範囲の画素に効果をかける */
   const commitShapeEffect = (rect: Rect, name: string, alpha: number, spans: SpanVisitor) => {
     const data = pixelsOf(toolbar.layers.current());
     const before = cut(data, rect);
