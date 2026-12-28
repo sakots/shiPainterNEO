@@ -64,7 +64,7 @@ it("つながる範囲を下の色と混ぜずに現在の色と A に置き換�
   expect(pixel(100, 100)).toEqual([253, 204, 204]);
 });
 
-it("消しやコピでも現在の色とそのツールの A で塗る", () => {
+it("消しやコピーでも現在の色とそのツールの A で塗る", () => {
   click("#neo-tool3");
   fillButton();
   expect(drawLabel()).toBe("塗潰し");
@@ -86,8 +86,8 @@ it("ツールを切り替えるか描画方法を選ぶと終わり、ツール�
   click("#neo-tool0");
   expect(drawLabel()).toBe("四角");
   fillButton();
-  chooseDraw("手書");
-  expect(drawLabel()).toBe("手書");
+  chooseDraw("手書き");
+  expect(drawLabel()).toBe("手書き");
   swatch(5);
   press([200, 200]);
   expect(pixel(200, 200)).toEqual([250, 150, 150]);

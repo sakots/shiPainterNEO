@@ -203,7 +203,7 @@ describe("再開した絵の取り消し", () => {
     }
   });
 
-  it("全消とレイヤーの並びも戻る", async () => {
+  it("全消しとレイヤーの並びも戻る", async () => {
     await boot();
     drag([1, 1], [9, 1]);
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -312,7 +312,7 @@ describe("再生", () => {
     drag([0, 0], [39, 19]);
     row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
     row.click();
-    chooseDraw("手書");
+    chooseDraw("手書き");
     drag([1, 18], [38, 18]);
     row.click();
     row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));

@@ -55,7 +55,7 @@ const setAlpha255 = () => {
   pointer(bar, "pointerdown", 100, 5);
   pointer(bar, "pointerup", 100, 5);
 };
-/** 焼込（サイズ 12・A64）を選ぶ */
+/** 焼き込み（サイズ 12・A64）を選ぶ */
 const burn = () => {
   document.getElementById("neo-tool1")!.click();
   document.getElementById("neo-tool1")!.click();
@@ -68,10 +68,10 @@ const line = (y: number) => {
 };
 const gray = (value: number) => [value, value, value];
 
-describe("焼込で描く", () => {
-  it("ツールは焼込", () => {
+describe("焼き込みで描く", () => {
+  it("ツールは焼き込み", () => {
     burn();
-    expect(document.getElementById("neo-tool1")!.textContent).toBe("焼込");
+    expect(document.getElementById("neo-tool1")!.textContent).toBe("焼き込み");
   });
 
   it("A255 で 1 回押すと 136 が Java 版の 108 から 1 段階以内になる", () => {
