@@ -36,6 +36,17 @@ declare global {
 const APPLET_SELECTOR =
   'applet[name="paintbbs"], applet-dummy[name="paintbbs"], .neo-applet-paintbbs';
 
+function readInitialPixels(canvas: HTMLCanvasElement, image: HTMLImageElement): ImageData {
+  const scratch = document.createElement("canvas");
+  scratch.width = canvas.width;
+  scratch.height = canvas.height;
+  const ctx = scratch.getContext("2d")!;
+  ctx.drawImage(image, 0, 0);
+  return ctx.getImageData(0, 0, scratch.width, scratch.height);
+}
+
+let loadingImage = false;
+
 export const Neo: NeoApi = {
   version,
   config: {},
@@ -52,17 +63,42 @@ export const Neo: NeoApi = {
   },
 
   start() {
-    if (!Neo.applet) return;
-    const container = createContainer(Neo.applet, Neo.config);
-    const history = createHistory(Neo.config);
-    const canvas = container.querySelector("canvas")!;
-    const upload = createUploader(canvas, Neo.config, () => Neo.handleExit);
-    // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
-    createTopbar(container, Neo.config, history, upload, () => toolbar.startFill());
-    const toolbar = createToolbar(container, Neo.config, history);
-    createPainter(canvas, Neo.config, toolbar, history);
-    Neo.applet = null;
-    document.paintbbs = Neo;
-    window.paintBBSCallback?.("start");
+    const { applet, config } = Neo;
+    if (!applet || loadingImage) return;
+    const startDrawing = (image?: HTMLImageElement, failed = false) => {
+      const container = createContainer(applet, config);
+      const history = createHistory(config);
+      const canvas = container.querySelector("canvas")!;
+      let initial: ImageData | undefined;
+      if (image) {
+        try {
+          initial = readInitialPixels(canvas, image);
+        } catch {
+          failed = true;
+        }
+      }
+      const upload = createUploader(canvas, config, () => Neo.handleExit);
+      // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
+      createTopbar(container, config, history, upload, () => toolbar.startFill());
+      const toolbar = createToolbar(container, config, history);
+      createPainter(canvas, config, toolbar, history, initial);
+      Neo.applet = null;
+      loadingImage = false;
+      document.paintbbs = Neo;
+      if (failed) window.alert("画像を読み込めませんでした。");
+      window.paintBBSCallback?.("start");
+    };
+
+    const source = config["image_canvas"]?.trim();
+    if (!source) return startDrawing();
+    loadingImage = true;
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    try {
+      image.src = new URL(source, location.href).href;
+    } catch {
+      return startDrawing(undefined, true);
+    }
+    void image.decode().then(() => startDrawing(image), () => startDrawing(undefined, true));
   },
 };

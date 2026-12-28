@@ -58,6 +58,7 @@ export function createPainter(
   config: Record<string, string>,
   toolbar: Toolbar,
   history: History,
+  initial?: ImageData,
 ): void {
   const { width, height } = canvas;
   const ctx = canvas.getContext("2d");
@@ -65,6 +66,7 @@ export function createPainter(
   const background = config["image_bkcolor"] ?? "#ffffff";
   const bg = rgb(background);
   const pixels = new WeakMap<Layer, Uint8ClampedArray>();
+  if (initial) pixels.set(toolbar.layers.list[0]!, initial.data);
   const pixelsOf = (layer: Layer) => {
     let data = pixels.get(layer);
     if (!data) {

@@ -63,6 +63,7 @@
 | `window_color_bk` | ウインドウと上端のバーの背景色 | `#cfcfff` |
 | `window_color_text` | ウインドウと上端のバーの文字色 | `#505078` |
 | `window_color_frame` | ウインドウの枠の色 | `#000000` |
+| `image_canvas` | 起動時に最下層へ原寸で置く静止画のURL。相対URLはページ基準。別オリジンの画像はCORSが必要 | なし |
 | `url_save` | 投稿の送り先。ページのURLを基準にします | なし |
 | `url_exit` | 投稿できた後に移るページ | `finish.cgi` |
 | `send_header` | 投稿のときに送る拡張ヘッダ | なし |
@@ -99,4 +100,4 @@
 
 ## まだ対応していないこと
 
-続きから描く機能、動画の記録、サムネイル・JPEGの送信、`send_header_count`・`send_header_timer` とセキュリティ関連のパラメータにはまだ対応していません。
+元のレイヤー構成や描画履歴の復元、動画の記録、サムネイル・JPEGの送信、`send_header_count`・`send_header_timer` とセキュリティ関連のパラメータにはまだ対応していません。
