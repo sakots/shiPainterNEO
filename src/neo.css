@@ -8,6 +8,34 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  /* 掲示板から引き継ぐ書式を決め直す */
+  font: 16px/normal sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+/* 掲示板の * への box-sizing を打ち消す。後の指定より優先しないよう :where で弱める */
+.NEO :where(:not(button, input, select)) {
+  box-sizing: content-box;
+}
+
+/* 掲示板のテーマは要素名と !important で色を指定するので、それより優先する */
+#neo-container :is(input, select) {
+  padding: 1px 2px;
+  border: 1px solid #767676 !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+#neo-container button {
+  border: 2px solid !important;
+  border-color: #ffffff #8f8f8f #8f8f8f #ffffff !important;
+  background: transparent !important;
+  color: inherit !important;
+}
+
+#neo-container button:active {
+  border-color: #8f8f8f #ffffff #ffffff #8f8f8f !important;
 }
 
 #neo-version {
@@ -71,17 +99,9 @@
   height: 22px;
   margin-right: 2px;
   padding: 0 4px;
-  border: 2px solid;
-  border-color: #ffffff #8f8f8f #8f8f8f #ffffff;
-  background: transparent;
-  color: inherit;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
-}
-
-#neo-topbar button:active {
-  border-color: #8f8f8f #ffffff #ffffff #8f8f8f;
 }
 
 .neo-window {
@@ -348,6 +368,11 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
+}
+
+.neo-dialog-ok {
+  padding: 1px 6px;
+  font: inherit;
 }
 
 .neo-layer-item {
