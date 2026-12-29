@@ -586,6 +586,48 @@ it("上下は枠内の行だけを入れ替え、取り消し・やり直しで�
   expect(samples()).toEqual([0, 255, 0, 255, 255]);
 });
 
+describe("描画方法を変えた反転・傾け", () => {
+  const select = (times: number) => {
+    for (let i = 0; i < times; i++) document.getElementById("neo-tool2")!.click();
+  };
+  const black = (points: number[][]) => points.map(([x, y]) => pixel(x!, y!)[0] === 0);
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(4)")!.click();
+
+  it.each(["手書き", "曲線", "直線", "ベジェ", "線四角", "楕円", "線楕円"])("%s でも囲んだ四角の範囲に効く", (name) => {
+    stroke([11, 12]);
+    stroke([50, 12]);
+    select(2);
+    // 左右反転、上下反転、傾けの順に、点が枠 (10, 10)–(20, 20) の中を移る
+    for (const [x, y] of [[18, 12], [18, 17], [12, 18]]) {
+      chooseDraw(name);
+      stroke([10, 10], [20, 20]);
+      expect(black([[x!, y!], [50, 12]])).toEqual([true, true]);
+      expect(black([[11, 12]])).toEqual([false]);
+      select(1);
+    }
+  });
+
+  it("塗潰しは、閉じた枠の中を押しても選択中のレイヤー全体に効く", () => {
+    stroke([200, 250]);
+    row().click();
+    row().click();
+    chooseDraw("線四角");
+    stroke([30, 30], [60, 60]);
+    chooseDraw("手書き");
+    stroke([100, 40]);
+    select(2);
+    // 左右反転、上下反転、傾け
+    for (const [x, y] of [[199, 40], [100, 259], [259, 100]]) {
+      chooseDraw("塗潰し");
+      stroke([45, 45]);
+      expect(black([[x!, y!], [100, 40], [200, 250]])).toEqual([true, false, true]);
+      undo();
+      expect(black([[x!, y!], [100, 40], [200, 250]])).toEqual([false, true, true]);
+      select(1);
+    }
+  });
+});
+
 describe("消しゴム", () => {
   const select = () => document.getElementById("neo-tool3")!.click();
   const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 2})`)!.click();
