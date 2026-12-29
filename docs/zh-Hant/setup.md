@@ -95,6 +95,8 @@
 
 類別名稱與上表的 `color_bk`、`color_bk2`、`color_bar`，以及以 `tool_color_`、`window_color_` 開頭的參數相同。每個類別都以 `color` 指定。如果同一個顏色也用啟動參數指定，則使用啟動參數。CSS 必須在啟動之前載入完成。
 
+不使用 `tool_color_button2` 類別，而是使用 `tool_color_button` 的顏色。因為 PaintBBS NEO 用的主題多將其設為較暗的顏色，會使繪製方式和遮罩按鈕看起來像已選取。如果想使用不同的顏色，請用啟動參數指定。
+
 以 `window_color_` 開頭的顏色在 PaintBBS NEO 中並不存在，因此如果沒有在任何地方指定，會以下列類別的顏色補上。
 
 | 顏色 | 用來補上的類別 |

@@ -95,6 +95,8 @@
 
 类名与上表中的 `color_bk`・`color_bk2`・`color_bar` 以及以 `tool_color_`・`window_color_` 开头的参数相同。所有类都用 `color` 指定。如果同一颜色也用启动参数指定，则使用启动参数。CSS 必须在启动之前加载完成。
 
+不使用 `tool_color_button2` 类，而是使用 `tool_color_button` 的颜色。因为 PaintBBS NEO 用的主题多将其设为较暗的颜色，会使绘制方式和蒙版按钮看起来像已选中。如果想使用不同的颜色，请用启动参数指定。
+
 以 `window_color_` 开头的颜色在 PaintBBS NEO 中不存在，因此如果没有在任何地方指定，则用以下类的颜色补上。
 
 | 颜色 | 用来补上的类 |
