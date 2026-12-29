@@ -18,7 +18,7 @@ PaintBBS 已有名為 [neo](https://github.com/funige/neo) 的複製版。
 
 以 TypeScript 實作，並以 `dist/s-neo.js` 與 `dist/s-neo.css` 的形式發布。嵌入方式與啟動參數依循 [neo](https://github.com/funige/neo) 的最新版。
 
-目前是開發中的 α 版。可以使用 Java 版的主要工具與圖層作畫、投稿到留言板、接續先前的畫作繼續畫，以及播放繪製過程。
+目前是供試用的 β 版。可以使用 Java 版的主要工具與圖層作畫、投稿到留言板、接續先前的畫作繼續畫，以及播放繪製過程。
 
 ## 文件
 

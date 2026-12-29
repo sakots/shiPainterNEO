@@ -18,7 +18,7 @@ Made using Codex and Claude Code.
 
 ShiPainterNEO is written in TypeScript and distributed as `dist/s-neo.js` and `dist/s-neo.css`. Embedding and startup parameters follow the latest version of [neo](https://github.com/funige/neo).
 
-This is an alpha version under development. You can draw with the main tools and layers of the Java version, submit to an oekaki board, continue drawing an earlier picture, and play back the steps of a drawing.
+This is a beta version for testing. You can draw with the main tools and layers of the Java version, submit to an oekaki board, continue drawing an earlier picture, and play back the steps of a drawing.
 
 ## Documents
 
