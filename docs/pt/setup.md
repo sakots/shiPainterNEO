@@ -81,7 +81,9 @@ Todos os valores são tratados como strings. Cores formadas por `#` e 5 dígitos
 | `url_save` | Destino do envio. Tem a URL da página como base | Nenhum |
 | `url_exit` | Página para a qual ir depois do envio concluído | `finish.cgi` |
 | `send_header` | Cabeçalho estendido transmitido no envio | Nenhum |
-| `send_header_image_type` | Se for `true`, acrescenta `image_type=png&` ao início do cabeçalho estendido | `false` |
+| `send_header_image_type` | Se for `true`, acrescenta `image_type=png&` | `false` |
+| `send_header_count` | Se for `true`, acrescenta ao cabeçalho estendido `count=<quantidade>&` com o número de operações no envio. Operações desfeitas também contam | `false` |
+| `send_header_timer` | Se for `true`, acrescenta ao cabeçalho estendido o tempo decorrido no momento do envio como `timer=<milissegundos>&` | `false` |
 | `header_magic` | Caractere de identificação no início dos dados enviados | `S` |
 | `neo_show_right_button` | Se for `true`, mostra na borda direita da tela, mesmo em dispositivos sem toque, o botão "Dir.", que substitui o clique direito | `false` |
 | `neo_send_with_formdata` | Se for `true`, envia como FormData com `header` (cabeçalho estendido) e `picture` (PNG) | `false` |
@@ -183,6 +185,6 @@ O cabeçalho do npch permite saber se há etapas. Os bytes 5 a 8 são o comprime
 
 ## O que ainda não é compatível
 
-Miniaturas e JPEG não são enviados. `send_header_count`, `send_header_timer` e `security_post` ainda não são compatíveis.
+Miniaturas e JPEG não são enviados. `security_post` ainda não é compatível.
 
 O número de operações e o tempo são verificados apenas no navegador. Envios mal-intencionados também precisam ser bloqueados no lado que os recebe.

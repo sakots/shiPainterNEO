@@ -81,7 +81,9 @@ Todos los valores se tratan como cadenas de texto. A los colores formados por `#
 | `url_save` | Destino del envío. Toma como base la URL de la página | Ninguno |
 | `url_exit` | Página a la que se pasa después de enviar correctamente | `finish.cgi` |
 | `send_header` | Encabezado extendido que se manda al enviar | Ninguno |
-| `send_header_image_type` | Si es `true`, añade `image_type=png&` al principio del encabezado extendido | `false` |
+| `send_header_image_type` | Si es `true`, añade `image_type=png&` | `false` |
+| `send_header_count` | Si es `true`, añade al encabezado extendido `count=<cantidad>&` con el número de operaciones al enviar. También cuenta las operaciones deshechas | `false` |
+| `send_header_timer` | Si es `true`, añade al encabezado extendido el tiempo transcurrido al enviar como `timer=<milisegundos>&` | `false` |
 | `header_magic` | Carácter identificador al principio de los datos enviados | `S` |
 | `neo_show_right_button` | Si es `true`, muestra en el borde derecho de la pantalla el botón «Der.», que sustituye al clic derecho, también en dispositivos no táctiles | `false` |
 | `neo_send_with_formdata` | Si es `true`, envía un FormData con `header` (encabezado extendido) y `picture` (PNG) | `false` |
@@ -183,6 +185,6 @@ Para saber si el npch incluye los pasos, consulte su cabecera. Los bytes 5 a 8 s
 
 ## Lo que aún no se admite
 
-No se envían miniaturas ni JPEG. Todavía no se admiten `send_header_count`, `send_header_timer` ni `security_post`.
+No se envían miniaturas ni JPEG. Todavía no se admite `security_post`.
 
 El número de operaciones y el tiempo solo se comprueban en el navegador. Los envíos malintencionados deben bloquearse también en el lado que los recibe.
