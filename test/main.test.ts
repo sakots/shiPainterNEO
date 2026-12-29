@@ -16,7 +16,7 @@ it("window.Neo と document.neo を公開し、DOMContentLoaded で Neo.params �
   const canvas = document.getElementById("neo-canvas") as HTMLCanvasElement;
   expect(canvas.width).toBe(120);
   expect(canvas.height).toBe(80);
-  expect(document.querySelector("#neo-container #neo-version")?.textContent).toBe("ShiPainterNEO 1.0.0β6");
+  expect(document.querySelector("#neo-container #neo-version")?.textContent).toBe("ShiPainterNEO 1.0.0β7");
 });
 
 it.each([
