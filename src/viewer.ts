@@ -23,12 +23,12 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
   const { width, height } = canvasSize(config);
   const neo = document.createElement("div");
   neo.id = "NEO";
-  neo.className = "NEO";
+  neo.className = "NEO neo-viewer-host";
   neo.lang = language();
+  neo.style.width = `${Math.max(MIN_WIDTH, width)}px`;
   const container = document.createElement("div");
   container.id = "neo-container";
   container.className = "neo-viewer";
-  container.style.width = `${Math.max(MIN_WIDTH, width)}px`;
   container.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
   container.style.color = config["window_color_text"] ?? "#505078";
   const canvas = document.createElement("canvas");

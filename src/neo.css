@@ -215,11 +215,13 @@
   background: #ffffff !important;
 }
 
-/* 再生画面。置いた場所が狭ければ絵ごと縮む */
+/* 掲示板が外枠を inline-block にしていても、置いた場所の幅に収める */
+.NEO.neo-viewer-host {
+  max-width: 100%;
+}
+
 #neo-container.neo-viewer {
   background-image: none;
-  max-width: 100%;
-  margin: auto;
 }
 
 .neo-viewer > #neo-canvas {
@@ -239,15 +241,21 @@
 }
 
 .neo-viewer-bar :is(button, select) {
-  height: 22px;
+  box-sizing: border-box;
+  min-height: 22px;
+  max-width: 100%;
   margin: 0;
-  padding: 0 4px;
   font: inherit;
   cursor: pointer;
 }
 
+.neo-viewer-bar button {
+  padding: 0 4px;
+}
+
 .neo-viewer-bar span {
   margin-left: auto;
+  overflow-wrap: anywhere;
 }
 
 .neo-window {

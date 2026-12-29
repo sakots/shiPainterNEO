@@ -18,7 +18,7 @@ Feito com Codex e Claude Code.
 
 Implementado em TypeScript e distribuído como `dist/s-neo.js` e `dist/s-neo.css`. A forma de incorporação e os parâmetros de inicialização seguem a versão mais recente do [neo](https://github.com/funige/neo).
 
-Esta é uma versão alfa em desenvolvimento. Você pode desenhar com as principais ferramentas e camadas da versão Java, enviar o desenho ao BBS, continuar um desenho anterior e reproduzir as etapas do desenho.
+Esta é uma versão beta para testes. Você pode desenhar com as principais ferramentas e camadas da versão Java, enviar o desenho ao BBS, continuar um desenho anterior e reproduzir as etapas do desenho.
 
 ## Documentos
 
