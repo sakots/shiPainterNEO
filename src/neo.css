@@ -64,7 +64,7 @@
 #neo-view {
   position: absolute;
   display: grid;
-  grid-template: "viewport vertical" auto "horizontal corner" 18px / auto 18px;
+  grid-template: "title title" 16px "viewport vertical" auto "horizontal corner" 18px / auto 18px;
   border: 1px solid;
   user-select: none;
   -webkit-user-select: none;
@@ -117,6 +117,14 @@
 
 #neo-scroll-y-track {
   grid-area: vertical;
+}
+
+#neo-view > .neo-window-title {
+  grid-area: title;
+  height: 16px;
+  line-height: 16px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .neo-scroll-thumb {
