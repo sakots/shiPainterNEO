@@ -989,6 +989,21 @@ describe("コピー", () => {
     expect(pixel(60, 15)).toEqual(gray(0));
   });
 
+  it("「線四角」でも複製でき、囲めない描画方法で押すと選んだ範囲を捨てる", () => {
+    stroke([10, 15], [30, 15]);
+    copy();
+    chooseDraw("線四角");
+    stroke([10, 14], [23, 17]);
+    chooseDraw("直線");
+    stroke([20, 20], [65, 20]);
+    expect(pixel(60, 15)).toEqual(gray(255));
+    chooseDraw("線四角");
+    stroke([10, 14], [23, 17]);
+    expect(pixel(60, 15)).toEqual(gray(255));
+    stroke([20, 20], [65, 20]);
+    expect(pixel(60, 15)).toEqual(gray(0));
+  });
+
   it.each(["Esc", "右クリック", "ポインタ中止", "ツール切り替え"])("%s で貼り付けを中止する", (method) => {
     stroke([10, 15], [30, 15]);
     copy();
