@@ -158,7 +158,7 @@ describe("描画方法", () => {
     expect(seen).toEqual([
       ...["手書き", "手書き", "手書き", "曲線", "手書き", "手書き"],
       ...["手書き", "手書き", "手書き", "塗潰し", "四角"],
-      ...["", "四角", "四角", "四角"],
+      ...["四角", "四角", "四角", "四角"],
       ...["手書き", "手書き", "四角", ""],
     ]);
   });
@@ -188,7 +188,7 @@ describe("描画方法", () => {
   });
 
   it("描画方法なしのツールでは一覧を開かない", () => {
-    tool(2).click();
+    for (let i = 0; i < 4; i++) tool(3).click();
     pointer(draw(), "pointerdown");
     expect(list()).toBeNull();
   });
@@ -246,7 +246,7 @@ describe("タップで開く一覧", () => {
   it("一覧が開くボタンにだけ印を付ける", () => {
     const marked = () => [...document.querySelectorAll(".neo-has-list")].map((element) => element.id);
     expect(marked()).toEqual(["neo-color", "neo-draw", "neo-mask"]);
-    tool(2).click();
+    for (let i = 0; i < 4; i++) tool(3).click();
     expect(marked()).toEqual(["neo-color", "neo-mask"]);
   });
 });
@@ -284,7 +284,7 @@ describe("ボタンの画像", () => {
   });
 
   it("描画方法なしのツールでは画像を出さない", () => {
-    tool(2).click();
+    for (let i = 0; i < 4; i++) tool(3).click();
     expect(icon(draw())).toBeNull();
   });
 });

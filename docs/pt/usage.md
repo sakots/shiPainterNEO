@@ -70,7 +70,7 @@ Ao pressionar "Preencher" na barra superior, você pode pintar essa mesma área 
 
 ## Copiar uma área
 
-1. Selecione "Copiar" e arraste para delimitar a área na camada de origem.
+1. Selecione "Copiar" e arraste para delimitar a área na camada de origem. O método de desenho deve ser "Quadro" ou "Moldura".
 2. Se necessário, selecione a camada de destino. Arraste novamente na tela de desenho para mover a moldura e solte para colar.
 
 O desenho original permanece. As partes transparentes da origem também ficam transparentes no destino. Antes de confirmar, você pode cancelar com Esc, com o clique direito na tela de desenho ou trocando de ferramenta.

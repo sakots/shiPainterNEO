@@ -70,7 +70,7 @@ Pressing "Fill" on the top bar lets you fill the same area with any tool. This o
 
 ## Copying an area
 
-1. Select "Copy" and drag to enclose an area on the layer you want to copy from.
+1. Select "Copy" and drag to enclose an area on the layer you want to copy from. Use "Rect" or "Rect Line" as the draw method.
 2. If necessary, select the layer to paste into. Drag on the canvas again to move the frame, and release to paste.
 
 The original picture remains. Transparent parts of the source are also transparent where you paste. Before confirming, you can cancel by pressing Esc, right-clicking on the canvas, or switching tools.

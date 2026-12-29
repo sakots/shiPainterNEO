@@ -603,6 +603,10 @@ export function createPainter(
       return;
     }
     if (tool.id === COPY) {
+      if (tool.draw !== RECT && tool.draw !== RECT_OUTLINE) {
+        copyTool?.cancel();
+        return;
+      }
       copyTool ??= createCopyTool(canvas, position, captureCopy, commitCopy);
       copyTool.start(event);
       return;
