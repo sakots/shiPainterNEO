@@ -8,7 +8,7 @@ const canvas = () => byId("neo-canvas") as HTMLCanvasElement;
 /** 倍率と、枠の左上に見えているキャンバスの位置 */
 const view = () => {
   const [, x, y, scale] = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(byId("neo-stage").style.transform)!.map(Number);
-  return { scale: scale!, x: -x! / scale!, y: -y! / scale! };
+  return { scale: scale!, x: (0 - x!) / scale!, y: (0 - y!) / scale! };
 };
 const pointer = (type: string, pointerId: number, x: number, y: number, init: PointerEventInit = {}) =>
   canvas().dispatchEvent(new PointerEvent(type, {
@@ -37,7 +37,7 @@ beforeEach(() => {
       },
     } as unknown as CanvasRenderingContext2D;
   });
-  Neo.params = { paintbbs: { image_width: `${SIZE}`, image_height: `${SIZE}`, neo_show_right_button: "true" } };
+  Neo.params = { paintbbs: { image_width: `${SIZE}`, image_height: `${SIZE}` } };
   document.body.innerHTML = '<div class="neo-applet-paintbbs" data-width="520" data-height="460"></div>';
   Neo.init();
   Neo.start();
@@ -103,7 +103,7 @@ it("塗潰しでも、2 本の指なら塗らず、1 本で押して離せば塗
 });
 
 it("1 本の指の線は、ゆっくりでも速くても、押した所から描く", () => {
-  const now = vi.spyOn(Event.prototype, "timeStamp", "get").mockReturnValue(1000);
+  const now = vi.spyOn(performance, "now").mockReturnValue(1000);
   pointer("pointerdown", 1, 10, 10);
   pointer("pointermove", 1, 15, 10);
   expect(painted()).toEqual([]);
