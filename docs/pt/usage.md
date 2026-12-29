@@ -77,11 +77,11 @@ O desenho original permanece. As partes transparentes da origem também ficam tr
 
 ## Inverter na horizontal ou na vertical
 
-Selecione "Inverter H" ou "Inverter V" no botão do mesmo grupo de Copiar e delimite a área com "Quadro" ou "Moldura". Ao soltar, só o interior da moldura na camada selecionada é invertido na direção escolhida. Isso pode ser desfeito como uma única operação.
+Selecione "Inverter H" ou "Inverter V" no botão do mesmo grupo de Copiar e arraste para delimitar uma área retangular. Ao soltar, só o interior da moldura na camada selecionada é invertido na direção escolhida. Todos os métodos de desenho funcionam do mesmo modo, exceto "Encher": com ele, pressionar a tela de desenho inverte toda a camada selecionada. Isso pode ser desfeito como uma única operação.
 
 ## Girar 90 graus
 
-Selecione "Girar" no botão do mesmo grupo de Copiar e delimite a área com "Quadro" ou "Moldura". Ao soltar, o desenho dessa camada gira 90 graus no sentido horário, tendo como referência o canto superior esquerdo da moldura. Uma área mais larga que alta passa a ser mais alta que larga, e a parte que ultrapassa a tela de desenho é cortada. Se já houver desenho no destino, ele é sobrescrito, inclusive pelas partes transparentes.
+Selecione "Girar" no botão do mesmo grupo de Copiar e arraste para delimitar uma área retangular. Ao soltar, o desenho dessa camada gira 90 graus no sentido horário, tendo como referência o canto superior esquerdo da moldura. Uma área mais larga que alta passa a ser mais alta que larga, e a parte que ultrapassa a tela de desenho é cortada. Se já houver desenho no destino, ele é sobrescrito, inclusive pelas partes transparentes. Os métodos de desenho funcionam como na inversão: com "Encher", toda a camada gira.
 
 ## Ocupar a janela inteira
 
@@ -124,7 +124,7 @@ Mantenha **Cor** pressionado ou clique com o botão direito para escolher Cor, T
 
 ## Tamanho
 
-Na linha de tamanho, defina o valor pela altura em que você pressiona ou arrastando; os botões ↑ e ↓ aumentam ou diminuem de 1 em 1. O tamanho é memorizado para cada ferramenta, e o limite varia conforme a ferramenta.
+Na linha de tamanho, defina o valor pela altura em que você pressiona ou arrastando; os botões ↑ e ↓ aumentam ou diminuem de 1 em 1. O tamanho é memorizado para cada ferramenta, e o limite varia conforme a ferramenta. Ao escolher o método de desenho "Quadro", "Moldura", "Oval" ou "Aro", o limite sobe para 254. Ao mudar para outro método, o tamanho desce até o limite normal da ferramenta.
 
 ## Camadas
 

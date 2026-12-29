@@ -91,6 +91,33 @@ describe("ツールごとのサイズ", () => {
     expect(seen).toEqual(sizes);
   });
 
+  const chooseDraw = (name: string) => {
+    pointer(document.getElementById("neo-draw")!, "pointerdown", 0);
+    pointer([...document.querySelectorAll(".neo-list > *")].find((item) => item.textContent === name)!, "pointerup", 0);
+  };
+  it.each([
+    [0, [22, 17, 17, 31, 7, 22]],
+    [1, [17, 17, 22, null, 22]],
+    [2, [22, 22, 22, 22]],
+    [3, [22, 17, 22]],
+  ])("系統 %i は図形で 254 まで上がり、手書きでは筆の上限に下がる", (group, brushes) => {
+    if (group !== 0) tool(group).click();
+    for (const brush of brushes) {
+      const seen = ["線四角", "手書き", "楕円"].map((name) => {
+        chooseDraw(name);
+        const kept = Number(label());
+        pointer(view(), "pointerdown", 1000);
+        pointer(view(), "pointerup", 1000);
+        return [kept, Number(label())];
+      });
+      // ABC のサイズは文字の大きさなので変わらない
+      const low = brush ?? 254;
+      expect(seen.map(([, max]) => max)).toEqual([254, low, 254]);
+      expect(seen.slice(1).map(([kept]) => kept)).toEqual([low, low]);
+      tool(group).click();
+    }
+  });
+
   it("最大値で止まり、すべて黒く塗る", () => {
     tool(0).click();
     for (let i = 0; i < 10; i++) down().click();
