@@ -73,6 +73,7 @@
 | `thumbnail_type` | 設為 `animation` 時，投稿時也會傳送包含圖層與繪製過程的檔案（npch） | 無 |
 | `neo_record_steps` | 設為 `false` 時，npch 中不包含繪製過程。圖層仍會包含 | `true` |
 | `neo_max_pch` | 擴充標頭、PNG、npch 合計的上限（MB）。超過時，會確認是要去除繪製過程，還是只投稿畫作。0 以下則無限制 | 無 |
+| `neo_confirm_unload` | 為 `true` 時，只要有未投稿的畫，關閉頁面前一律會確認。未指定時，只在自動儲存尚未完成時確認 | `false` |
 | `url_save` | 投稿的傳送目的地。以頁面的 URL 為基準 | 無 |
 | `url_exit` | 投稿成功後移至的頁面 | `finish.cgi` |
 | `send_header` | 投稿時傳送的擴充標頭 | 無 |

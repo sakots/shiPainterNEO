@@ -43,13 +43,14 @@ function sendBody(config: Record<string, string>, header: string, png: Blob, npc
 
 /**
  * 「投稿」が押されたときの処理を返す。確認してから表示中の絵を PNG に（指定があればレイヤーも npch に）して `url_save` に送り、
- * 応答に従ってページを移るか、エラーを表示して `button` を押せるように戻す。
+ * `onSent` を待ってから応答に従ってページを移るか、エラーを表示して `button` を押せるように戻す。
  */
 export function createUploader(
   canvas: HTMLCanvasElement,
   config: Record<string, string>,
   snapshot: () => SavedLayers,
   handleExit: () => (() => void) | undefined,
+  onSent: () => Promise<void>,
 ): (button: HTMLButtonElement) => Promise<void> {
   return async (button) => {
     const check = window.paintBBSCallback?.("check");
@@ -101,6 +102,7 @@ export function createUploader(
       if (error) return fail(text.slice(error.index + error[0].length));
       if (config["neo_validate_exact_ok_text_in_response"] === "true" && text !== "ok") return fail(messages().submitFailed);
 
+      await onSent();
       const exit = handleExit();
       if (typeof exit === "function") return exit();
       const next = text.startsWith("URL:") ? text.slice(4) : config["url_exit"] || "finish.cgi";

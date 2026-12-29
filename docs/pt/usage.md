@@ -147,6 +147,16 @@ Escolha "Mesclar camadas visíveis" em "Menu", na janela de camadas, e aceite a 
 
 Ao continuar um desenho cujas etapas foram salvas, também é possível desfazer as operações das sessões anteriores. Mudanças consecutivas na opacidade, na visibilidade e na ordem das camadas são desfeitas juntas, de uma só vez. Se você desfizer uma operação e enviar, ela também desaparece das etapas.
 
+## Recuperar um desenho inacabado
+
+O desenho é salvo automaticamente no navegador a cada poucos segundos. Se você fechar a página antes de enviar, abra a mesma tela de novo no mesmo aparelho e navegador, e aparecerá a pergunta se quer continuar. Se aceitar, as camadas também são restauradas. Se recusar, o desenho salvo é mantido até você começar a desenhar.
+
+- Se for um desenho novo, abra a tela de novo com o mesmo tamanho de tela de pintura.
+- O desenho salvo é apagado quando você o envia. Mesmo sem enviar, depois de 7 dias ele é apagado na próxima vez que você abrir a tela.
+- Se você fizer o mesmo desenho em duas abas, só fica o da última em que desenhou.
+- Ele não é mantido em janelas anônimas nem se o navegador estiver configurado para apagar os dados dos sites.
+- Em um aparelho compartilhado, a pergunta também pode aparecer para a próxima pessoa.
+
 ## Enviar
 
 Pressione "Enviar" na barra superior e aceite a confirmação para enviar ao BBS o desenho exibido. Quando o envio é concluído, você vai para a página definida pelo BBS. Se o BBS retornar um erro ou se o envio falhar, isso é informado e você permanece na tela do programa. Você pode pressionar "Enviar" novamente.

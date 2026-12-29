@@ -73,6 +73,7 @@
 | `thumbnail_type` | `animation`이면 올릴 때 레이어와 그린 과정의 파일(npch)도 보냅니다 | 없음 |
 | `neo_record_steps` | `false`이면 npch에 그린 과정을 넣지 않습니다. 레이어는 넣습니다 | `true` |
 | `neo_max_pch` | 확장 헤더·PNG·npch 합계의 상한(MB). 넘을 때는 과정을 뺄지, 그림만 올릴지 확인합니다. 0 이하이면 무제한 | 없음 |
+| `neo_confirm_unload` | `true`이면 올리지 않은 그림이 있을 때 페이지를 닫기 전에 항상 확인합니다. 지정하지 않으면 자동 저장이 끝나지 않았을 때만 확인합니다 | `false` |
 | `url_save` | 그림을 보낼 곳. 페이지의 URL을 기준으로 합니다 | 없음 |
 | `url_exit` | 올린 뒤에 이동할 페이지 | `finish.cgi` |
 | `send_header` | 올릴 때 보낼 확장 헤더 | 없음 |

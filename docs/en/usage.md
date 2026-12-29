@@ -147,6 +147,16 @@ You can undo lines, shapes, and fills on the canvas, text confirmed with Text, m
 
 When you continue a picture whose drawing steps were saved, you can also undo operations from previous sessions. Consecutive changes to layer opacity, visibility, and order are undone together in one step. If you undo an operation and then submit, it is also removed from the steps.
 
+## Recovering an unfinished picture
+
+The picture you are drawing is saved automatically inside your browser every few seconds. If you close the page before submitting, open the same screen again on the same device and in the same browser, and you will be asked whether to continue. If you accept, the layers are restored as well. If you decline, the saved picture is kept until you start drawing.
+
+- For a new picture, open the screen again with the same canvas size.
+- The saved picture is deleted when you submit it. Even if you do not submit it, it is deleted the next time you open the screen after 7 days.
+- If you draw the same picture in two tabs, only the one drawn later is kept.
+- Pictures are not kept in private windows or if your browser is set to clear site data.
+- On a shared device, the next person may also be asked whether to continue your picture.
+
 ## Submitting
 
 Press "Upload" on the top bar and accept the confirmation to send the visible picture to the board. Once it has been sent, you move to the page chosen by the board. If the board returns an error or the picture could not be sent, a message tells you so and you stay on the drawing screen. You can press "Upload" again.
