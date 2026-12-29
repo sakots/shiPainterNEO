@@ -57,15 +57,15 @@
 | `color_bk` | 绘图界面的背景色 | `#ccccff` |
 | `color_bk2` | 绘图界面背景的网格颜色 | `#bbbbff` |
 | `tool_color_button` | 工具按钮的背景色 | `#e8dfae` |
-| `tool_color_button2` | 绘制方式、蒙版按钮的背景色 | `#f8daaa` |
+| `tool_color_button2` | 绘制方式和蒙版按钮、滑块两端的按钮，以及大小行的背景色 | `#f8daaa` |
 | `tool_color_text` | 工具栏的文字、按钮的线条图案、大小箭头的颜色 | `#773333` |
 | `tool_color_frame` | 工具栏的边框颜色 | `#000000` |
 | `tool_color_bar` | 滑块、图层行的底色 | `#ddddff` |
-| `window_color_bar` | 窗口标题部分的背景色 | `#6666ff` |
-| `window_color_bar_text` | 窗口标题的文字颜色 | `#ffffff` |
+| `window_color_bar` | 窗口和画布标题部分的背景色 | `#6666ff` |
+| `window_color_bar_text` | 窗口和画布标题的文字颜色 | `#ffffff` |
 | `window_color_bk` | 窗口和顶部栏的背景色 | `#cfcfff` |
 | `window_color_text` | 窗口和顶部栏的文字颜色 | `#505078` |
-| `window_color_frame` | 窗口的边框颜色 | `#000000` |
+| `window_color_frame` | 窗口和画布的边框颜色 | `#000000` |
 | `color_bar` | 画布边框的滚动条滑块颜色 | `#6f6fae` |
 | `neo_language` | 显示语言。`ja`・`en`・`zh-Hans`・`zh-Hant`・`ko`・`es`・`pt`（[显示语言](#显示语言)） | 留言板的 `lang` 属性 |
 | `image_canvas` | 启动时以原始尺寸放到最底层的静态图像的 URL。相对 URL 以页面为基准。不同源的图像需要 CORS | 无 |

@@ -57,15 +57,15 @@
 | `color_bk` | 描画画面の背景色 | `#ccccff` |
 | `color_bk2` | 描画画面の背景の格子の色 | `#bbbbff` |
 | `tool_color_button` | ツールボタンの背景色 | `#e8dfae` |
-| `tool_color_button2` | 描画方法・マスクのボタンの背景色 | `#f8daaa` |
+| `tool_color_button2` | 描画方法・マスクのボタン、スライダーの両端のボタン、サイズの行の背景色 | `#f8daaa` |
 | `tool_color_text` | ツールバーの文字、ボタンの線の絵、サイズの矢印の色 | `#773333` |
 | `tool_color_frame` | ツールバーの枠の色 | `#000000` |
 | `tool_color_bar` | スライダー・レイヤーの行の地の色 | `#ddddff` |
-| `window_color_bar` | ウインドウのタイトル部分の背景色 | `#6666ff` |
-| `window_color_bar_text` | ウインドウのタイトルの文字色 | `#ffffff` |
+| `window_color_bar` | ウインドウとキャンバスのタイトル部分の背景色 | `#6666ff` |
+| `window_color_bar_text` | ウインドウとキャンバスのタイトルの文字色 | `#ffffff` |
 | `window_color_bk` | ウインドウと上端のバーの背景色 | `#cfcfff` |
 | `window_color_text` | ウインドウと上端のバーの文字色 | `#505078` |
-| `window_color_frame` | ウインドウの枠の色 | `#000000` |
+| `window_color_frame` | ウインドウとキャンバスの枠の色 | `#000000` |
 | `color_bar` | キャンバスの枠のスクロールバーのつまみの色 | `#6f6fae` |
 | `neo_language` | 表示する言語。`ja`・`en`・`zh-Hans`・`zh-Hant`・`ko`・`es`・`pt`（[表示する言語](#表示する言語)） | 掲示板の `lang` 属性 |
 | `image_canvas` | 起動時に最下層へ原寸で置く静止画のURL。相対URLはページ基準。別オリジンの画像はCORSが必要 | なし |

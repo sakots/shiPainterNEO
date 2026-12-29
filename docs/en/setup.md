@@ -57,15 +57,15 @@ All values are treated as strings. Colors written as `#` and 5 hexadecimal digit
 | `color_bk` | Background color of the drawing screen | `#ccccff` |
 | `color_bk2` | Color of the background grid on the drawing screen | `#bbbbff` |
 | `tool_color_button` | Background color of the tool buttons | `#e8dfae` |
-| `tool_color_button2` | Background color of the draw method and mask buttons | `#f8daaa` |
+| `tool_color_button2` | Background color of the draw method and mask buttons, the buttons at both ends of the sliders, and the size row | `#f8daaa` |
 | `tool_color_text` | Color of the toolbar text, the line art on buttons, and the size arrows | `#773333` |
 | `tool_color_frame` | Color of the toolbar frame | `#000000` |
 | `tool_color_bar` | Base color of the sliders and the layer row | `#ddddff` |
-| `window_color_bar` | Background color of window titles | `#6666ff` |
-| `window_color_bar_text` | Text color of window titles | `#ffffff` |
+| `window_color_bar` | Background color of window and canvas titles | `#6666ff` |
+| `window_color_bar_text` | Text color of window and canvas titles | `#ffffff` |
 | `window_color_bk` | Background color of windows and the top bar | `#cfcfff` |
 | `window_color_text` | Text color of windows and the top bar | `#505078` |
-| `window_color_frame` | Color of window frames | `#000000` |
+| `window_color_frame` | Color of window and canvas frames | `#000000` |
 | `color_bar` | Color of the scroll bar handles on the canvas frame | `#6f6fae` |
 | `neo_language` | Display language: `ja`, `en`, `zh-Hans`, `zh-Hant`, `ko`, `es`, or `pt` ([Display language](#display-language)) | The board's `lang` attribute |
 | `image_canvas` | URL of a still image placed at its original size on the bottom layer at startup. Relative URLs are based on the page. Images from another origin require CORS | None |

@@ -57,6 +57,7 @@ El color con el que se muestran las capas superpuestas y los niveles de opacidad
 
 Pequeñas diferencias de pantalla y de manejo:
 
+- **Textura, Fuente y Pinceles guardados:** igual que en la versión Java, se eligen manteniendo pulsado «Color». El diseño de las ventanas, los patrones de textura (16 tipos) y el número de casillas de pinceles (8) son propios, y no se han comparado en detalle con la versión Java.
 - **Controles deslizantes RGBA y fila de tamaño:** como la anchura de la base es distinta de la de la versión Java, al mover 1 píxel solo se conserva la relación proporcional en la forma en que cambia el valor. No aparece el marco rojo durante la operación.
 - **Método de dibujo de Copiar y Texto:** en la versión Java, el botón del método de dibujo queda en blanco con Copiar. Aquí muestra «Cuadro» para que se sepa cómo se delimita el área. En la versión Java, al elegir otro método con Copiar o Texto, la herramienta pasa a dibujar líneas y formas normales; esto no se reproduce.
 - **Listas de métodos de dibujo y de máscaras:** además de mantener pulsado, elegir y soltar, como en la versión Java, al pulsar el botón la lista queda abierta y se puede elegir pulsando la opción. Los botones que abren una lista llevan «▼».

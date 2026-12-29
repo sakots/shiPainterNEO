@@ -57,15 +57,15 @@
 | `color_bk` | 繪圖畫面的背景色 | `#ccccff` |
 | `color_bk2` | 繪圖畫面背景的格線顏色 | `#bbbbff` |
 | `tool_color_button` | 工具按鈕的背景色 | `#e8dfae` |
-| `tool_color_button2` | 繪製方式、遮罩按鈕的背景色 | `#f8daaa` |
+| `tool_color_button2` | 繪製方式與遮罩按鈕、滑桿兩端的按鈕，以及大小列的背景色 | `#f8daaa` |
 | `tool_color_text` | 工具列的文字、按鈕的線條圖示、大小箭頭的顏色 | `#773333` |
 | `tool_color_frame` | 工具列的框線顏色 | `#000000` |
 | `tool_color_bar` | 滑桿、圖層列的底色 | `#ddddff` |
-| `window_color_bar` | 視窗標題部分的背景色 | `#6666ff` |
-| `window_color_bar_text` | 視窗標題的文字顏色 | `#ffffff` |
+| `window_color_bar` | 視窗與畫布標題部分的背景色 | `#6666ff` |
+| `window_color_bar_text` | 視窗與畫布標題的文字顏色 | `#ffffff` |
 | `window_color_bk` | 視窗與頂端列的背景色 | `#cfcfff` |
 | `window_color_text` | 視窗與頂端列的文字顏色 | `#505078` |
-| `window_color_frame` | 視窗的框線顏色 | `#000000` |
+| `window_color_frame` | 視窗與畫布的框線顏色 | `#000000` |
 | `color_bar` | 畫布外框捲軸滑塊的顏色 | `#6f6fae` |
 | `neo_language` | 顯示語言。`ja`、`en`、`zh-Hans`、`zh-Hant`、`ko`、`es`、`pt`（[顯示語言](#顯示語言)） | 留言板的 `lang` 屬性 |
 | `image_canvas` | 啟動時以原尺寸放在最下層的靜態圖片 URL。相對 URL 以頁面為基準。不同來源的圖片需要 CORS | 無 |

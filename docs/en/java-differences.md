@@ -57,6 +57,7 @@ The displayed colors of overlaid layers and the layer opacity levels (256 levels
 
 Small differences in the screen and operation:
 
+- **Texture, Font, and Stored Pens:** As in the Java version, you choose them by long-pressing Color. The window designs, the texture patterns (16 kinds), and the number of pen slots (8) are our own, and they have not been compared with the Java version in detail.
 - **RGBA sliders and size row:** Because the base width differs from the Java version, only the proportional relationship is matched for how much the value changes per dot of movement. There is no red frame during operation.
 - **Draw method for Copy and Text:** In the Java version, the draw method button is blank for Copy. Here it shows "Rect" so you can tell how the area is enclosed. In the Java version, choosing another draw method for Copy or Text turns it into a tool that draws ordinary lines and shapes; this is not reproduced.
 - **Draw method and mask lists:** In addition to holding down, choosing, and releasing as in the Java version, pressing the button keeps the list open so you can press an item to select it. Buttons that open a list are marked "▼".

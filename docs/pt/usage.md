@@ -2,7 +2,7 @@
 
 [日本語](../usage.md) · [English](../en/usage.md) · [简体中文](../zh-Hans/usage.md) · [繁體中文](../zh-Hant/usage.md) · [한국어](../ko/usage.md) · [Español](../es/usage.md) · Português
 
-Esta é uma explicação para quem desenha na tela do programa. O ShiPainterNEO está em desenvolvimento e, das operações da versão Java do Shi-Painter, só as descritas aqui estão disponíveis.
+Esta é uma explicação para quem desenha na tela do programa. O ShiPainterNEO está em fase beta e, das operações da versão Java do Shi-Painter, só as descritas aqui estão disponíveis.
 
 ## Organização da tela
 
@@ -118,9 +118,9 @@ Selecione "Limpar" no mesmo botão da "Borracha", clique na tela de desenho e ac
 
 Mantenha **Cor** pressionado ou clique com o botão direito para escolher Cor, Textura, Fonte ou Pincéis salvos.
 
-- **Textura:** escolha uma retícula, diagonais, grade, pontos ou listras verticais ou horizontais para aplicar aos traços e preenchimentos. O padrão fica alinhado à tela. Escolha «Nenhuma» para desativá-lo. Os padrões são originais do ShiPainterNEO.
-- **Fonte:** escolha a fonte, negrito, itálico ou escrita vertical para ABC. Os caracteres dependem das fontes disponíveis no dispositivo.
-- **Pincéis salvos:** clique com o botão direito em um espaço, ou clique em «Salvar» e escolha um espaço, para guardar o pincel atual. Clique no espaço para recuperá-lo. Os espaços são mantidos enquanto a página de desenho estiver aberta.
+- **Textura:** escolha uma retícula, diagonais, grade, pontos ou listras verticais ou horizontais para aplicar aos traços e preenchimentos. O padrão fica alinhado à tela. Também se aplica ao apagar e a efeitos como Mosaico, mas não ao copiar, mesclar, inverter, girar ou limpar tudo. Escolha «Nenhuma» para desativá-lo. Os padrões são originais do ShiPainterNEO.
+- **Fonte:** escolha a fonte, negrito, itálico ou escrita vertical para a ferramenta "Texto". Também é possível digitar o nome de uma fonte instalada no dispositivo. Os caracteres dependem das fontes disponíveis no dispositivo.
+- **Pincéis salvos:** há 8 espaços. Clique com o botão direito em um espaço, ou clique em «Salvar» e escolha um espaço, para guardar a ferramenta, o método de desenho, a cor, A, o tamanho, a máscara, a textura e a fonte atuais. Clique no espaço para recuperá-lo. Os espaços são mantidos enquanto a página de desenho estiver aberta.
 
 ## Tamanho
 
@@ -153,7 +153,7 @@ Escolha "Mesclar camadas visíveis" em "Menu", na janela de camadas, e aceite a 
 | Desfazer | Desfazer | Ctrl+Z, Ctrl+U |
 | Refazer | Refazer | Ctrl+Y, Ctrl+Alt+Z |
 
-É possível desfazer linhas, formas e preenchimentos feitos na tela de desenho, textos confirmados com "Texto", mesclagem e colagem de áreas e mudanças na opacidade e na visibilidade das camadas. Ao adicionar ou excluir uma camada, o registro de desfazer e refazer até aquele momento é apagado. O número de vezes que se pode desfazer é determinado pela configuração do BBS (padrão: 89).
+É possível desfazer as operações que alteram o desenho (linhas, formas, preenchimentos, textos, apagamento, colagem, mesclagem, inversão, giro e limpeza total) e as mudanças na opacidade, na visibilidade e na ordem das camadas. Mudanças no nome e no modo de mesclagem de uma camada não podem ser desfeitas. Ao adicionar ou excluir uma camada, o registro de desfazer e refazer até aquele momento é apagado. O número de vezes que se pode desfazer é determinado pela configuração do BBS (padrão: 89).
 
 Ao continuar um desenho cujas etapas foram salvas, também é possível desfazer as operações das sessões anteriores. Mudanças consecutivas na opacidade, na visibilidade e na ordem das camadas são desfeitas juntas, de uma só vez. Se você desfizer uma operação e enviar, ela também desaparece das etapas.
 

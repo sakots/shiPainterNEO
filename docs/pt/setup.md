@@ -57,15 +57,15 @@ Todos os valores são tratados como strings. Cores formadas por `#` e 5 dígitos
 | `color_bk` | Cor de fundo da tela do programa | `#ccccff` |
 | `color_bk2` | Cor da grade no fundo da tela do programa | `#bbbbff` |
 | `tool_color_button` | Cor de fundo dos botões de ferramenta | `#e8dfae` |
-| `tool_color_button2` | Cor de fundo dos botões de método de desenho e de máscara | `#f8daaa` |
+| `tool_color_button2` | Cor de fundo dos botões de método de desenho e de máscara, dos botões nas pontas dos controles deslizantes e da linha de tamanho | `#f8daaa` |
 | `tool_color_text` | Cor do texto da barra de ferramentas, das figuras de linha dos botões e das setas de tamanho | `#773333` |
 | `tool_color_frame` | Cor da moldura da barra de ferramentas | `#000000` |
 | `tool_color_bar` | Cor de base dos controles deslizantes e da linha de camada | `#ddddff` |
-| `window_color_bar` | Cor de fundo da parte do título das janelas | `#6666ff` |
-| `window_color_bar_text` | Cor do texto do título das janelas | `#ffffff` |
+| `window_color_bar` | Cor de fundo da parte do título das janelas e da tela de desenho | `#6666ff` |
+| `window_color_bar_text` | Cor do texto do título das janelas e da tela de desenho | `#ffffff` |
 | `window_color_bk` | Cor de fundo das janelas e da barra superior | `#cfcfff` |
 | `window_color_text` | Cor do texto das janelas e da barra superior | `#505078` |
-| `window_color_frame` | Cor da moldura das janelas | `#000000` |
+| `window_color_frame` | Cor da moldura das janelas e da tela de desenho | `#000000` |
 | `color_bar` | Cor do cursor das barras de rolagem na moldura da tela de desenho | `#6f6fae` |
 | `neo_language` | Idioma de exibição. `ja`, `en`, `zh-Hans`, `zh-Hant`, `ko`, `es`, `pt` ([Idioma de exibição](#idioma-de-exibição)) | Atributo `lang` do BBS |
 | `image_canvas` | URL da imagem estática colocada em tamanho original na camada mais baixa ao iniciar. URLs relativas têm a página como base. Imagens de outra origem exigem CORS | Nenhum |
