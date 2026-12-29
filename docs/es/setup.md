@@ -73,6 +73,7 @@ Todos los valores se tratan como cadenas de texto. A los colores formados por `#
 | `thumbnail_type` | Si es `animation`, al enviar se manda también el archivo (npch) con las capas y los pasos del dibujo | Ninguno |
 | `neo_record_steps` | Si es `false`, no se incluyen los pasos del dibujo en el npch. Las capas sí se incluyen | `true` |
 | `neo_max_pch` | Límite de la suma del encabezado extendido, el PNG y el npch (MB). Si se supera, se pregunta si se quieren excluir los pasos o enviar solo el dibujo. Con 0 o menos no hay límite | Ninguno |
+| `neo_confirm_unload` | Si es `true`, siempre se pide confirmación antes de cerrar la página cuando hay un dibujo sin enviar. Si no se indica, solo se pide cuando el guardado automático no ha terminado | `false` |
 | `url_save` | Destino del envío. Toma como base la URL de la página | Ninguno |
 | `url_exit` | Página a la que se pasa después de enviar correctamente | `finish.cgi` |
 | `send_header` | Encabezado extendido que se manda al enviar | Ninguno |

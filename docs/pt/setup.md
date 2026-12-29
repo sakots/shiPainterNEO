@@ -73,6 +73,7 @@ Todos os valores são tratados como strings. Cores formadas por `#` e 5 dígitos
 | `thumbnail_type` | Se for `animation`, o envio inclui também o arquivo (npch) com as camadas e as etapas do desenho | Nenhum |
 | `neo_record_steps` | Se for `false`, as etapas do desenho não são incluídas no npch. As camadas são incluídas | `true` |
 | `neo_max_pch` | Limite do total de cabeçalho estendido, PNG e npch (MB). Se for ultrapassado, o programa pergunta se deve retirar as etapas ou enviar só o desenho. Com 0 ou menos, não há limite | Nenhum |
+| `neo_confirm_unload` | Se for `true`, sempre pede confirmação antes de fechar a página quando há um desenho não enviado. Se não for especificado, só pede quando o salvamento automático não terminou | `false` |
 | `url_save` | Destino do envio. Tem a URL da página como base | Nenhum |
 | `url_exit` | Página para a qual ir depois do envio concluído | `finish.cgi` |
 | `send_header` | Cabeçalho estendido transmitido no envio | Nenhum |

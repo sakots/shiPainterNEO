@@ -12,6 +12,7 @@
 | No se puede dibujar con Pluma | No dibuja con solo pulsar. Empieza a dibujar al desplazarse 4 píxeles o más en vertical u horizontal desde el punto pulsado. Con el método predeterminado, «Curva», el final de la línea se dibuja con un poco de retraso hasta que suelta. |
 | No se ve la línea | Compruebe que el A de la herramienta seleccionada no sea 0 y que la capa seleccionada no esté oculta (opacidad 0%). |
 | No se puede deshacer | Al añadir o eliminar una capa, se pierde el historial anterior. El número de veces que se puede deshacer también tiene un límite. |
+| Se cerró la página antes de enviar | Vuelva a abrir la pantalla de dibujo con el mismo tamaño, en el mismo dispositivo y navegador. Puede continuar desde el [dibujo guardado automáticamente](usage.md#recuperar-un-dibujo-sin-terminar). |
 | No se puede enviar el dibujo | Si aparece «No se pudo enviar el dibujo.», espere un poco y pulse «Enviar» otra vez. El dibujo permanece en la pantalla. Si el problema continúa, avise al administrador del tablón. |
 
 ## Para quienes lo integran en un tablón

@@ -147,6 +147,16 @@ Se pueden deshacer las líneas, figuras y rellenos hechos en el lienzo, el texto
 
 Cuando continúa un dibujo que tiene guardados los pasos con los que se dibujó, también puede deshacer las operaciones de las sesiones anteriores. Los cambios seguidos de opacidad, visibilidad y orden de las capas se deshacen juntos de una vez. Si deshace una operación y envía el dibujo, esa operación también desaparece de los pasos.
 
+## Recuperar un dibujo sin terminar
+
+El dibujo se guarda automáticamente en el navegador cada pocos segundos. Si cierra la página antes de enviarlo, vuelva a abrir la misma pantalla en el mismo dispositivo y navegador, y se le preguntará si quiere continuar. Si acepta, también se recuperan las capas. Si no acepta, el dibujo guardado se conserva hasta que empiece a dibujar.
+
+- Si es un dibujo nuevo, vuelva a abrir la pantalla con el mismo tamaño de lienzo.
+- El dibujo guardado se borra al enviarlo. Aunque no lo envíe, pasados 7 días se borra la próxima vez que abra la pantalla.
+- Si dibuja lo mismo en dos pestañas, solo se conserva la última en la que haya dibujado.
+- No se conserva en ventanas privadas ni si el navegador está configurado para borrar los datos de los sitios.
+- En un dispositivo compartido, es posible que también se pregunte a la siguiente persona.
+
 ## Enviar
 
 Pulse «Enviar» en la barra superior y acepte la confirmación para enviar al tablón el dibujo visible. Una vez enviado, se pasa a la página que haya definido el tablón. Si el tablón devuelve un error o no se puede enviar, se le avisa y permanece en la pantalla de dibujo. Puede pulsar «Enviar» otra vez.

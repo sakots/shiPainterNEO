@@ -12,6 +12,7 @@
 | Cannot draw with Pen | Just pressing does not draw. Drawing starts once you move at least 4 dots vertically or horizontally from where you pressed. With the default "Curve", the end of the line is drawn slightly late until you release. |
 | Lines are not visible | Check that A for the selected tool is not 0 and that the selected layer is not hidden (0% opacity). |
 | Cannot undo | Adding or deleting a layer clears the history up to that point. There is also a limit on the number of times you can undo. |
+| Closed the page before submitting | Open the drawing screen again at the same size, on the same device and in the same browser. You can continue from the [automatically saved picture](usage.md#recovering-an-unfinished-picture). |
 | Cannot submit a picture | If "Failed to submit the picture." appears, wait a moment and press "Upload" again. Your picture stays on the screen. If it keeps failing, tell the board administrator. |
 
 ## For people embedding it in a board

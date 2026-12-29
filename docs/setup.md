@@ -73,6 +73,7 @@
 | `thumbnail_type` | `animation` なら、投稿のときにレイヤーと描いた手順のファイル（npch）も送ります | なし |
 | `neo_record_steps` | `false` なら、npchに描いた手順を入れません。レイヤーは入れます | `true` |
 | `neo_max_pch` | 拡張ヘッダ・PNG・npchの合計の上限（MB）。超えるときは、手順を除くか、絵だけを投稿するかを確認します。0以下なら無制限 | なし |
+| `neo_confirm_unload` | `true` なら、投稿していない絵があるとき、ページを閉じる前にいつも確認します。指定しなければ、自動保存が済んでいないときだけ確認します | `false` |
 | `url_save` | 投稿の送り先。ページのURLを基準にします | なし |
 | `url_exit` | 投稿できた後に移るページ | `finish.cgi` |
 | `send_header` | 投稿のときに送る拡張ヘッダ | なし |

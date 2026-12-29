@@ -12,6 +12,7 @@
 | Não consigo desenhar com a "Caneta" | Só pressionar não desenha. O traço começa quando você move o ponteiro 4 pixels ou mais na vertical ou na horizontal a partir da posição pressionada. Com o método padrão, "Curva", o final da linha é desenhado com um pequeno atraso até você soltar. |
 | A linha não aparece | Verifique se o A da ferramenta selecionada não está em 0 e se a camada selecionada não está oculta (opacidade de 0%). |
 | Não consigo desfazer | Ao adicionar ou excluir uma camada, o registro anterior é apagado. Também há um limite de vezes que se pode desfazer. |
+| Fechei a página antes de enviar | Abra a tela de desenho de novo com o mesmo tamanho, no mesmo aparelho e navegador. É possível continuar do [desenho salvo automaticamente](usage.md#recuperar-um-desenho-inacabado). |
 | Não consigo enviar o desenho | Se aparecer "Não foi possível enviar o desenho.", espere um pouco e pressione "Enviar" novamente. O desenho continua na tela. Se o problema persistir, avise o administrador do BBS. |
 
 ## Para quem incorpora em um BBS

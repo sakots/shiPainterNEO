@@ -73,6 +73,7 @@ All values are treated as strings. Colors written as `#` and 5 hexadecimal digit
 | `thumbnail_type` | If `animation`, a file (npch) with the layers and drawing steps is also sent when submitting | None |
 | `neo_record_steps` | If `false`, the drawing steps are not included in the npch. The layers are included | `true` |
 | `neo_max_pch` | Limit on the total size of the extended header, PNG, and npch (MB). If it is exceeded, the user is asked whether to leave out the steps or submit only the picture. 0 or less means no limit | None |
+| `neo_confirm_unload` | If `true`, the user is always asked before closing the page while there is a picture that has not been submitted. If not specified, the user is asked only when the automatic save has not finished | `false` |
 | `url_save` | Where submissions are sent. Based on the page URL | None |
 | `url_exit` | Page to move to after a successful submission | `finish.cgi` |
 | `send_header` | Extended header sent with a submission | None |
