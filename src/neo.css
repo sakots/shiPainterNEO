@@ -288,6 +288,11 @@
   touch-action: none;
 }
 
+/* 押している間の見た目。これが無いと、Chrome は指の位置を下のボタンに寄せる */
+.neo-window-title:active {
+  filter: brightness(0.9);
+}
+
 .neo-tool-button {
   position: relative;
   box-sizing: border-box;
@@ -658,6 +663,18 @@
 .neo-color-tool-window > .neo-window-title {
   min-height: 16px;
   line-height: 16px;
+}
+
+/* 指でつかめる大きさにする。ツールバーは、これより高いと既定の描画画面に収まらない */
+@media (pointer: coarse) {
+  .neo-window > .neo-window-title {
+    height: 20px;
+    line-height: 20px;
+  }
+
+  .neo-window-close {
+    width: 20px;
+  }
 }
 
 .neo-color-tool-content {
