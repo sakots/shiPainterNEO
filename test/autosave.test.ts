@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
 import { decodeNpch, type SavedLayers } from "../src/npch";
 import { navigation } from "../src/upload";
@@ -212,4 +212,66 @@ it("保存を使えないブラウザーでも起動し、閉じる前に確認�
   await submit(new Response("ok"));
   expect(navigation.go).toHaveBeenCalled();
   expect(asksOnLeave()).toBe(false);
+});
+
+describe("手数と時間の確認", () => {
+  const limits = { neo_emulate_security_error: "true", security_click: "2", security_url: "short.html", url_exit: "done.html" };
+  const movedTo = () => vi.mocked(navigation.go).mock.calls.map(([url]) => url.split("/").pop());
+
+  it("手数が足りなければ送らずに移り、開き直して足した分と合わせて投稿できる", async () => {
+    await boot(limits);
+    line(5);
+    await submit(new Response("ok"));
+    expect(movedTo()).toEqual(["short.html"]);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(asksOnLeave()).toBe(false);
+
+    vi.mocked(navigation.go).mockClear();
+    await boot(limits);
+    expect(drawn(5)).toBe(true);
+    line(12);
+    await submit(new Response("ok"));
+    expect(movedTo()).toEqual(["done.html"]);
+  });
+
+  it("取り消した操作は数え、続きから描く絵の前回までの操作は数えない", async () => {
+    await boot(limits);
+    line(5);
+    line(12);
+    button("戻る").click();
+    await submit(new Response("ok"));
+    expect(movedTo()).toEqual(["done.html"]);
+    const file = (fetchMock.mock.calls[0]![1].body as FormData).get("pch") as Blob;
+
+    vi.mocked(navigation.go).mockClear();
+    fetchMock.mockResolvedValueOnce(new Response(await file.arrayBuffer()));
+    await boot({ ...limits, pch_file: "1.npch" });
+    line(9);
+    await submit(new Response("ok"));
+    expect(movedTo()).toEqual(["short.html"]);
+  });
+
+  it("時間が足りなければ断り、開き直しても引き継ぐ", async () => {
+    const timer = { ...limits, security_click: "", security_timer: "60" };
+    const now = vi.spyOn(Date, "now").mockReturnValue(1e12);
+    await boot(timer);
+    line(5);
+    now.mockReturnValue(1e12 + 59_000);
+    await submit(new Response("ok"));
+    expect(movedTo()).toEqual(["short.html"]);
+
+    vi.mocked(navigation.go).mockClear();
+    now.mockReturnValue(1e12 + 3_600_000);
+    await boot(timer);
+    now.mockReturnValue(1e12 + 3_601_000);
+    await submit(new Response("ok"));
+    expect(movedTo()).toEqual(["done.html"]);
+  });
+
+  it.each([{ neo_emulate_security_error: "false" }, { security_url: "" }])("%o なら確かめない", async (params) => {
+    await boot({ ...limits, ...params });
+    line(5);
+    await submit(new Response("ok"));
+    expect(movedTo()).toEqual(["done.html"]);
+  });
 });
