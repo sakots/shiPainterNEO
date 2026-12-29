@@ -26,6 +26,9 @@ import { createSurface, rgb } from "./surface";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
 import { BEZIER, CURVE, FILL, FREEHAND, LINE, OVAL, OVAL_OUTLINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 
+/** まとめて届いた途中の位置のうち、前後の位置からこれ以上離れたものだけを線に使う（縦横のドット数） */
+const MIN_PASSED = 12;
+
 export interface Painter {
   /** 今のレイヤーの構成と手順の写し */
   snapshot(): SavedLayers;
@@ -494,15 +497,26 @@ export function createPainter(
     const scale = rect.width / width || 1;
     return [Math.floor((event.clientX - rect.left) / scale), Math.floor((event.clientY - rect.top) / scale)] as const;
   };
-  const move = (event: PointerEvent) => {
+  const isApart = (x0: number, y0: number, x1: number, y1: number) => Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) >= MIN_PASSED;
+  /** 線を (x, y) まで伸ばす */
+  const strokeTo = (x: number, y: number) => {
     if (!stroke) return;
-    const [x, y] = position(event);
-    if (x === stroke.x && y === stroke.y) return;
     const { x: x0, y: y0, brush } = stroke;
     draw((area) => brush.move(x0, y0, x, y, area));
     stroke.x = x;
     stroke.y = y;
     stroke.points.push(x, y);
+  };
+  const move = (event: PointerEvent) => {
+    if (!stroke) return;
+    const [x, y] = position(event);
+    // 速く動かすと、途中の位置はまとめて届く（HTTPS のページだけで取り出せる）
+    for (const passed of event.getCoalescedEvents?.() ?? []) {
+      const [px, py] = position(passed);
+      if (isApart(px, py, stroke.x, stroke.y) && isApart(px, py, x, y)) strokeTo(px, py);
+    }
+    if (x === stroke.x && y === stroke.y) return;
+    strokeTo(x, y);
     stroke.onMove?.(x, y);
   };
   /** ポインタの位置に表示している色を、現在の色にする */

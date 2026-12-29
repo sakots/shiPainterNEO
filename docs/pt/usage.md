@@ -91,6 +91,8 @@ Pressione "Janela" na barra superior para que a tela do programa ocupe toda a ja
 
 Use "＋", no canto inferior esquerdo da moldura da tela de desenho, para ampliar e "−", no canto inferior direito, para reduzir. A escala vai de 1/2 a 12 vezes. Quando o desenho não cabe na moldura, arraste os cursores das barras de rolagem à direita e abaixo para mover a área visível. O tamanho do desenho enviado não muda.
 
+Em um aparelho com tela sensível ao toque, toque na tela de pintura com dois dedos ao mesmo tempo: afaste-os para ampliar ou aproxime-os para reduzir. Mova os dois juntos para mudar a parte visível. A ampliação muda nos mesmos níveis dos botões. Se você já começou a desenhar com um dedo, outro dedo que tocar depois não muda a ampliação.
+
 ## Escolher e proteger uma cor (máscara)
 
 Pressione o botão de máscara da barra de ferramentas para abrir a lista e escolha. Com "Máscara", as partes com a cor especificada deixam de mudar; com "Inversa", só é possível desenhar nas partes que têm essa cor.

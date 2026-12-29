@@ -1,8 +1,11 @@
 import { trackPointer } from "./drag";
 import { messages } from "./i18n";
+import { trackPinch } from "./pinch";
 
 /** 倍率の段階。ブラウザーの縮小は隣の 2 ドットまでしか混ぜず、1/3 以下では細い線が消えるので 1/2 までにする */
 const SCALES = [1 / 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+/** 2 本の指では、隣の倍率との中間をこの割合だけ超えたら切り替え、境目で行き来しないようにする */
+const PINCH_MARGIN = 1.05;
 /** スクロールバーとボタンの太さ */
 const BAR = 18;
 /** 枠の線の太さ */
@@ -111,5 +114,29 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
     thumbY.style.top = `${(y / height) * 100}%`;
   };
   render();
+
+  // 2 本の指の中間にあるキャンバスの位置と、間隔が 1 ドットあたりの倍率
+  let anchorX = 0;
+  let anchorY = 0;
+  let scalePerDot = 1;
+  trackPinch(viewport, canvas, (pinch) => {
+    const { left, top } = viewport.getBoundingClientRect();
+    const scale = SCALES[level]!;
+    anchorX = x + (pinch.x - left) / scale;
+    anchorY = y + (pinch.y - top) / scale;
+    scalePerDot = scale / Math.max(1, pinch.distance);
+  }, (pinch) => {
+    const wanted = pinch.distance * scalePerDot;
+    const middle = (index: number) => Math.sqrt(SCALES[index]! * SCALES[index + 1]!);
+    const before = level;
+    while (level < SCALES.length - 1 && wanted > middle(level) * PINCH_MARGIN) level++;
+    while (level > 0 && wanted < middle(level - 1) / PINCH_MARGIN) level--;
+    // 倍率が変わると枠の位置と大きさも変わる
+    if (level !== before) render();
+    const { left, top } = viewport.getBoundingClientRect();
+    x = anchorX - (pinch.x - left) / SCALES[level]!;
+    y = anchorY - (pinch.y - top) / SCALES[level]!;
+    render();
+  });
   return render;
 }
