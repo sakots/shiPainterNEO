@@ -116,7 +116,7 @@ Selecione "Limpar" no mesmo botão da "Borracha", clique na tela de desenho e ac
 
 Mantenha **Cor** pressionado ou clique com o botão direito para escolher Cor, Textura, Fonte ou Pincéis salvos.
 
-- **Textura:** escolha um padrão ou uma retícula para aplicar aos traços e preenchimentos. O padrão fica alinhado à tela. Escolha «Nenhuma» para desativá-lo. Os padrões são originais do ShiPainterNEO.
+- **Textura:** escolha uma retícula, diagonais, grade, pontos ou listras verticais ou horizontais para aplicar aos traços e preenchimentos. O padrão fica alinhado à tela. Escolha «Nenhuma» para desativá-lo. Os padrões são originais do ShiPainterNEO.
 - **Fonte:** escolha a fonte, negrito, itálico ou escrita vertical para ABC. Os caracteres dependem das fontes disponíveis no dispositivo.
 - **Pincéis salvos:** clique com o botão direito em um espaço, ou clique em «Salvar» e escolha um espaço, para guardar o pincel atual. Clique no espaço para recuperá-lo. Os espaços são mantidos enquanto a página de desenho estiver aberta.
 

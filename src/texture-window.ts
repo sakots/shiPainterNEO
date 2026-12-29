@@ -7,6 +7,8 @@ interface TextureLabels {
   diagonal: string;
   crosshatch: string;
   dots: string;
+  vertical: string;
+  horizontal: string;
 }
 
 export interface TextureWindow {
@@ -44,7 +46,10 @@ export function createTextureWindow(
   config: Record<string, string>,
   labels: TextureLabels,
 ): TextureWindow {
-  const names = [labels.none, ...TEXTURE_TONES.map((tone) => `${tone}%`), labels.diagonal, labels.crosshatch, labels.dots];
+  const names = [
+    labels.none, ...TEXTURE_TONES.map((tone) => `${tone}%`),
+    labels.diagonal, labels.crosshatch, labels.dots, labels.vertical, labels.horizontal,
+  ];
   let selected = 0;
   let win: HTMLElement | undefined;
   let options: HTMLButtonElement[] | undefined;

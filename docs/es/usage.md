@@ -116,7 +116,7 @@ Elija «Vaciar» con el mismo botón que «Goma», haga clic en el lienzo y acep
 
 Mantenga pulsado **Color** o haga clic con el botón derecho para elegir Color, Textura, Fuente o Pinceles guardados.
 
-- **Textura:** elija un patrón o una trama para aplicarlo a los trazos y rellenos. El patrón queda alineado con el lienzo. Elija «Ninguna» para desactivarlo. Los patrones son originales de ShiPainterNEO.
+- **Textura:** elija una trama, diagonales, cuadrícula, puntos o rayas verticales u horizontales para aplicarlas a los trazos y rellenos. El patrón queda alineado con el lienzo. Elija «Ninguna» para desactivarlo. Los patrones son originales de ShiPainterNEO.
 - **Fuente:** elija el tipo de letra, negrita, cursiva o escritura vertical para ABC. Los caracteres dependen de las fuentes disponibles en el dispositivo.
 - **Pinceles guardados:** haga clic con el botón derecho en una casilla, o pulse «Guardar» y elija una casilla, para guardar el pincel actual. Pulse la casilla para recuperarlo. Las casillas se conservan mientras la página de dibujo esté abierta.
 
