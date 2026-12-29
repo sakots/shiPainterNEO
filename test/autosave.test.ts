@@ -120,6 +120,9 @@ it("断ると白紙で始め、描くまでは残し、描いたら新しい絵�
 
 it("描いてから数秒で保存し、線の途中では保存しない", async () => {
   await boot();
+  const put = vi.spyOn(IDBObjectStore.prototype, "put");
+  const realTimeout = setTimeout;
+  const wait = () => new Promise((resolve) => realTimeout(resolve, 50));
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   line(5);
   expect(asksOnLeave()).toBe(true);
@@ -127,15 +130,15 @@ it("描いてから数秒で保存し、線の途中では保存しない", asyn
   pointer("pointermove", 9, 12);
   vi.advanceTimersByTime(3000);
   hide();
-  vi.useRealTimers();
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(asksOnLeave()).toBe(true);
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  await wait();
+  expect(put).not.toHaveBeenCalled();
   pointer("pointermove", 15, 12);
   pointer("pointerup", 15, 12);
-  vi.advanceTimersByTime(6000);
+  vi.advanceTimersByTime(3000);
+  await wait();
+  expect(put).toHaveBeenCalledTimes(1);
+  expect(asksOnLeave()).toBe(false);
   vi.useRealTimers();
-  await isSaved();
   await boot();
   expect([drawn(5), drawn(12, 14)]).toEqual([true, true]);
 });

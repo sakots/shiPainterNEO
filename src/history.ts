@@ -10,6 +10,8 @@ export interface History {
   undo(): void;
   redo(): void;
   clear(): void;
+  /** 記録・取り消し・やり直しの後に呼ぶ */
+  onChange: () => void;
 }
 
 const toCount = (value: string | undefined, fallback: number) => Math.max(1, parseInt(value ?? "", 10) || fallback);
@@ -27,23 +29,28 @@ export function createHistory(config: Record<string, string>): History {
   // 取り消していない操作の数
   let position = 0;
 
-  return {
+  const history: History = {
     push(operation) {
       operations.splice(position, operations.length - position, operation);
       if (operations.length > limit) operations.shift();
       position = operations.length;
+      history.onChange();
     },
     undo() {
       if (position === 0) return;
       operations[--position]!.undo();
+      history.onChange();
     },
     redo() {
       if (position === operations.length) return;
       operations[position++]!.redo();
+      history.onChange();
     },
     clear() {
       operations.length = 0;
       position = 0;
     },
+    onChange() {},
   };
+  return history;
 }

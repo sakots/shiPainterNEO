@@ -38,6 +38,7 @@ interface Messages {
   confirmSubmit: string;
   confirmWithoutLayers: string;
   confirmWithoutSteps: string;
+  confirmDraft: (date: string) => string;
   submitFailed: string;
   layersFailed: string;
   imageFailed: string;
@@ -91,6 +92,7 @@ const ja: Messages = {
   confirmSubmit: "絵を投稿しますか？",
   confirmWithoutLayers: "レイヤーを保存できません。絵だけを投稿しますか？",
   confirmWithoutSteps: "手順が大きすぎて動画を保存できません。絵とレイヤーだけを投稿しますか？",
+  confirmDraft: (date) => `描きかけの絵があります（${date}）。続きから描きますか？`,
   submitFailed: "投稿に失敗しました。",
   layersFailed: "レイヤーを復元できませんでした。",
   imageFailed: "画像を読み込めませんでした。",
@@ -143,6 +145,7 @@ const en: Messages = {
   confirmSubmit: "Submit your picture?",
   confirmWithoutLayers: "The layers cannot be saved. Submit only the picture?",
   confirmWithoutSteps: "The animation is too large to save. Submit only the picture and its layers?",
+  confirmDraft: (date) => `You have an unfinished picture (${date}). Continue drawing it?`,
   submitFailed: "Failed to submit the picture.",
   layersFailed: "The layers could not be restored.",
   imageFailed: "The image could not be loaded.",
@@ -195,6 +198,7 @@ const zhHans: Messages = {
   confirmSubmit: "要投稿这幅画吗？",
   confirmWithoutLayers: "无法保存图层。只投稿画作吗？",
   confirmWithoutSteps: "绘制过程过大，无法保存动画。只投稿画作和图层吗？",
+  confirmDraft: (date) => `有一幅未完成的画（${date}）。要继续绘制吗？`,
   submitFailed: "投稿失败。",
   layersFailed: "无法恢复图层。",
   imageFailed: "无法加载图像。",
@@ -247,6 +251,7 @@ const zhHant: Messages = {
   confirmSubmit: "要投稿這幅畫嗎？",
   confirmWithoutLayers: "無法儲存圖層。只投稿畫作嗎？",
   confirmWithoutSteps: "繪製過程過大，無法儲存動畫。只投稿畫作和圖層嗎？",
+  confirmDraft: (date) => `有一幅未完成的畫（${date}）。要繼續繪製嗎？`,
   submitFailed: "投稿失敗。",
   layersFailed: "無法還原圖層。",
   imageFailed: "無法載入圖片。",
@@ -299,6 +304,7 @@ const ko: Messages = {
   confirmSubmit: "그림을 올릴까요?",
   confirmWithoutLayers: "레이어를 저장할 수 없습니다. 그림만 올릴까요?",
   confirmWithoutSteps: "그린 과정이 너무 커서 동영상을 저장할 수 없습니다. 그림과 레이어만 올릴까요?",
+  confirmDraft: (date) => `그리던 그림이 있습니다(${date}). 이어서 그릴까요?`,
   submitFailed: "그림을 올리지 못했습니다.",
   layersFailed: "레이어를 복원하지 못했습니다.",
   imageFailed: "이미지를 불러오지 못했습니다.",
@@ -351,6 +357,7 @@ const es: Messages = {
   confirmSubmit: "¿Enviar el dibujo?",
   confirmWithoutLayers: "No se pueden guardar las capas. ¿Enviar solo el dibujo?",
   confirmWithoutSteps: "La animación es demasiado grande para guardarla. ¿Enviar solo el dibujo y las capas?",
+  confirmDraft: (date) => `Hay un dibujo sin terminar (${date}). ¿Desea continuarlo?`,
   submitFailed: "No se pudo enviar el dibujo.",
   layersFailed: "No se pudieron restaurar las capas.",
   imageFailed: "No se pudo cargar la imagen.",
@@ -403,6 +410,7 @@ const pt: Messages = {
   confirmSubmit: "Enviar o desenho?",
   confirmWithoutLayers: "Não é possível salvar as camadas. Enviar só o desenho?",
   confirmWithoutSteps: "A animação é grande demais para salvar. Enviar só o desenho e as camadas?",
+  confirmDraft: (date) => `Há um desenho inacabado (${date}). Quer continuar?`,
   submitFailed: "Não foi possível enviar o desenho.",
   layersFailed: "Não foi possível restaurar as camadas.",
   imageFailed: "Não foi possível carregar a imagem.",

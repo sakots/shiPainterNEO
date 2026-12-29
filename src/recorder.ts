@@ -54,15 +54,22 @@ export function createRecorder(layers: () => readonly Layer[], previous: readonl
     return ids.get(layer)!;
   };
 
-  /** レイヤーの並び・不透明度・合成方法が最後の記録から変わっていれば、今の状態を加える */
-  const sync = () => {
+  /**
+   * レイヤーの並び・不透明度・合成方法が最後の記録から変わっていれば、今の状態を `step` に返す。
+   * 間に描いていなければ途中の状態は残さないので、置き換える記録を `replaced` に返す。
+   */
+  const unrecorded = () => {
     const step: Step = { type: "layers", layers: layers().map((layer) => [idOf(layer), layer.alpha, layer.mode]) };
     const active = entries.filter((entry) => entry.active);
     const recorded = active.filter((entry) => entry.step.type === "layers").pop();
-    if (recorded && JSON.stringify(recorded.step) === JSON.stringify(step)) return;
-    // 間に描いていなければ、途中の状態は残さない
-    if (recorded && recorded === active[active.length - 1]) recorded.step = step;
-    else entries.push({ step, active: true });
+    if (recorded && JSON.stringify(recorded.step) === JSON.stringify(step)) return undefined;
+    return { step, replaced: recorded && recorded === active[active.length - 1] ? recorded : undefined };
+  };
+  const sync = () => {
+    const state = unrecorded();
+    if (!state) return;
+    if (state.replaced) state.replaced.step = state.step;
+    else entries.push({ step: state.step, active: true });
   };
   const toggle = (entry: { active: boolean }) => (active: boolean) => {
     entry.active = active;
@@ -88,8 +95,10 @@ export function createRecorder(layers: () => readonly Layer[], previous: readonl
     clear: () => add({ type: "clear" }),
     previous: (index) => toggle(restored[index]!),
     steps() {
-      sync();
-      return entries.filter((entry) => entry.active).map((entry) => entry.step);
+      // 描いている途中の保存でも呼ぶので、記録は変えない
+      const state = unrecorded();
+      const kept = entries.filter((entry) => entry.active && entry !== state?.replaced).map((entry) => entry.step);
+      return state ? [...kept, state.step] : kept;
     },
   };
 }

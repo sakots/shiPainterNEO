@@ -26,7 +26,14 @@ import { createSurface, rgb } from "./surface";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
 import { BEZIER, CURVE, FILL, FREEHAND, LINE, OVAL, OVAL_OUTLINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 
-/** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。今のレイヤーの構成と手順を返す関数を返す。 */
+export interface Painter {
+  /** 今のレイヤーの構成と手順の写し */
+  snapshot(): SavedLayers;
+  /** 線を引いている途中か */
+  isDrawing(): boolean;
+}
+
+/** キャンバスへのポインタ操作で選択中のレイヤーに描き、レイヤーを重ねて表示する。 */
 export function createPainter(
   canvas: HTMLCanvasElement,
   config: Record<string, string>,
@@ -34,7 +41,7 @@ export function createPainter(
   history: History,
   initial?: SavedLayers | ImageData,
   restored: readonly RestoredOperation[] = [],
-): () => SavedLayers {
+): Painter {
   const { width, height } = canvas;
   const surface = createSurface(canvas, config["image_bkcolor"] ?? "#ffffff", () => toolbar.layers.list);
   const { display, pixelsOf, show, showAll } = surface;
@@ -636,9 +643,12 @@ export function createPainter(
   });
 
   showAll();
-  return () => ({
-    ...toolbar.layers.state(),
-    layers: toolbar.layers.list.map((layer) => ({ ...layer, pixels: pixelsOf(layer).slice() })),
-    ...(recorder && { animation: recorder.steps() }),
-  });
+  return {
+    snapshot: () => ({
+      ...toolbar.layers.state(),
+      layers: toolbar.layers.list.map((layer) => ({ ...layer, pixels: pixelsOf(layer).slice() })),
+      ...(recorder && { animation: recorder.steps() }),
+    }),
+    isDrawing: () => stroke !== null,
+  };
 }

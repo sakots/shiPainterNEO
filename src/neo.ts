@@ -1,3 +1,4 @@
+import { createAutosave, draftKey, loadDraft, type Autosave } from "./autosave";
 import { createView } from "./view";
 import { createWindowView } from "./window-view";
 import { version } from "../package.json";
@@ -5,7 +6,7 @@ import { readParams, type BootParams } from "./config";
 import { canvasSize, createContainer } from "./container";
 import { applyCssColors } from "./css-colors";
 import { createHistory, historyLimit } from "./history";
-import { messages, selectLanguage } from "./i18n";
+import { language, messages, selectLanguage } from "./i18n";
 import { decodeNpch, type SavedLayers } from "./npch";
 import { createPainter } from "./painter";
 import { restoreOperations, type RestoredOperation } from "./restore-history";
@@ -75,16 +76,26 @@ async function loadImage(path: string, width: number, height: number): Promise<I
   return ctx.getImageData(0, 0, width, height);
 }
 
-/** レイヤーのファイルを読み、無いか読めなければ静止画を読む */
-async function loadInitial(config: Record<string, string>, layerFile?: string, imageFile?: string): Promise<Initial> {
+/** 描きかけの保存があり、続きから描くと答えたら、それを返す */
+async function loadUnfinished(key: string): Promise<SavedLayers | undefined> {
+  const draft = await loadDraft(key).catch(() => undefined);
+  if (!draft) return undefined;
+  const date = new Date(draft.savedAt).toLocaleString(language(), { dateStyle: "medium", timeStyle: "short" });
+  return window.confirm(messages().confirmDraft(date)) ? draft.content : undefined;
+}
+
+/** 描きかけの保存、レイヤーのファイル、静止画の順に、使えるものを読む */
+async function loadInitial(config: Record<string, string>, key: string, layerFile?: string, imageFile?: string): Promise<Initial> {
   const { width, height } = canvasSize(config);
   const errors: string[] = [];
+  /** 描き直せない手順なら、取り消しの記録だけを省く */
+  const operationsOf = (content: SavedLayers) => restoreOperations(content, width, height, historyLimit(config)).catch(() => []);
+  const unfinished = await loadUnfinished(key);
+  if (unfinished) return { content: unfinished, operations: await operationsOf(unfinished), errors };
   if (layerFile) {
     try {
       const content = await loadLayers(layerFile, width, height);
-      // 描き直せない手順なら、取り消しの記録だけを省く
-      const operations = await restoreOperations(content, width, height, historyLimit(config)).catch(() => []);
-      return { content, operations, errors };
+      return { content, operations: await operationsOf(content), errors };
     } catch {
       errors.push(messages().layersFailed);
     }
@@ -133,18 +144,26 @@ export const Neo: NeoApi = {
       Neo.applet = null;
       return;
     }
+    const key = draftKey(config);
     const startDrawing = ({ content, operations, errors }: Initial) => {
       const container = createContainer(applet, config);
       const history = createHistory(config);
       const canvas = container.querySelector("canvas")!;
       const toggleWindow = createWindowView(container, createView(container, canvas, config));
-      const upload = createUploader(canvas, config, () => snapshot(), () => Neo.handleExit);
+      const upload = createUploader(canvas, config, () => painter.snapshot(), () => Neo.handleExit, () => autosave.discard());
       // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
       createTopbar(container, config, history, upload, toggleWindow, () => toolbar.startFill());
       const toolbar = createToolbar(container, config, history);
       createRightButton(container, config);
       deliverTaps(container);
-      const snapshot = createPainter(canvas, config, toolbar, history, content, operations);
+      const painter = createPainter(canvas, config, toolbar, history, content, operations);
+      const autosave: Autosave = createAutosave(key, painter.snapshot, painter.isDrawing, config["neo_confirm_unload"] === "true");
+      history.onChange = autosave.touch;
+      const showLayers = toolbar.layers.onChange;
+      toolbar.layers.onChange = () => {
+        showLayers();
+        autosave.touch();
+      };
       Neo.applet = null;
       loading = false;
       document.paintbbs = Neo;
@@ -154,8 +173,8 @@ export const Neo: NeoApi = {
 
     const layerFile = config["pch_file"]?.trim();
     const imageFile = config["image_canvas"]?.trim();
-    if (!layerFile && !imageFile) return startDrawing({ errors: [] });
+    if (!layerFile && !imageFile && typeof indexedDB === "undefined") return startDrawing({ errors: [] });
     loading = true;
-    void loadInitial(config, layerFile, imageFile).then(startDrawing);
+    void loadInitial(config, key, layerFile, imageFile).then(startDrawing);
   },
 };
