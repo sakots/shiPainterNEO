@@ -14,6 +14,8 @@ const patterns = [
   (x: number, y: number) => (x + y) % 5 === 0,
   (x: number, y: number) => (x + y) % 5 === 0 || (x - y) % 5 === 0,
   (x: number, y: number) => Math.abs((x % 5) - 2) + Math.abs((y % 5) - 2) <= 1,
+  (x: number) => x % 4 < 2,
+  (_x: number, y: number) => y % 4 < 2,
 ];
 
 function repeat(mask: Uint8Array, start: number, filled: number, length: number): void {

@@ -9,7 +9,7 @@ interface Messages {
   masks: readonly [normal: string, mask: string, reverse: string];
   toolbar: string;
   color: string;
-  texture: { title: string; none: string; diagonal: string; crosshatch: string; dots: string };
+  texture: { title: string; none: string; diagonal: string; crosshatch: string; dots: string; vertical: string; horizontal: string };
   font: { title: string; family: string; sans: string; serif: string; monospace: string; custom: string; bold: string; italic: string; vertical: string };
   storedPen: { title: string; save: string; empty: string };
   submit: string;
@@ -67,7 +67,7 @@ const ja: Messages = {
   masks: ["通常", "マスク", "逆マスク"],
   toolbar: "ツールバー",
   color: "カラー",
-  texture: { title: "テクスチャ", none: "なし", diagonal: "斜線", crosshatch: "格子", dots: "ドット" },
+  texture: { title: "テクスチャ", none: "なし", diagonal: "斜線", crosshatch: "格子", dots: "ドット", vertical: "縦縞", horizontal: "横縞" },
   font: { title: "フォント", family: "書体", sans: "ゴシック", serif: "明朝", monospace: "等幅", custom: "フォント名を指定", bold: "太字", italic: "斜体", vertical: "縦書き" },
   storedPen: { title: "保管ペン", save: "登録", empty: "未登録" },
   submit: "投稿",
@@ -123,7 +123,7 @@ const en: Messages = {
   masks: ["Normal", "Mask", "Inverse"],
   toolbar: "Toolbar",
   color: "Color",
-  texture: { title: "Texture", none: "None", diagonal: "Diagonal", crosshatch: "Crosshatch", dots: "Dots" },
+  texture: { title: "Texture", none: "None", diagonal: "Diagonal", crosshatch: "Crosshatch", dots: "Dots", vertical: "Vertical", horizontal: "Horizontal" },
   font: { title: "Font", family: "Typeface", sans: "Sans serif", serif: "Serif", monospace: "Monospace", custom: "Enter font name", bold: "Bold", italic: "Italic", vertical: "Vertical" },
   storedPen: { title: "Stored Pens", save: "Save", empty: "Empty" },
   submit: "Upload",
@@ -179,7 +179,7 @@ const zhHans: Messages = {
   masks: ["正常", "蒙版", "反向蒙版"],
   toolbar: "工具栏",
   color: "颜色",
-  texture: { title: "纹理", none: "无", diagonal: "斜线", crosshatch: "网格", dots: "圆点" },
+  texture: { title: "纹理", none: "无", diagonal: "斜线", crosshatch: "网格", dots: "圆点", vertical: "竖条纹", horizontal: "横条纹" },
   font: { title: "字体", family: "字族", sans: "无衬线", serif: "衬线", monospace: "等宽", custom: "输入字体名称", bold: "粗体", italic: "斜体", vertical: "竖排" },
   storedPen: { title: "画笔预设", save: "保存", empty: "空" },
   submit: "投稿",
@@ -235,7 +235,7 @@ const zhHant: Messages = {
   masks: ["正常", "遮罩", "反向遮罩"],
   toolbar: "工具列",
   color: "顏色",
-  texture: { title: "紋理", none: "無", diagonal: "斜線", crosshatch: "網格", dots: "圓點" },
+  texture: { title: "紋理", none: "無", diagonal: "斜線", crosshatch: "網格", dots: "圓點", vertical: "直條紋", horizontal: "橫條紋" },
   font: { title: "字型", family: "字體", sans: "無襯線", serif: "襯線", monospace: "等寬", custom: "輸入字型名稱", bold: "粗體", italic: "斜體", vertical: "直排" },
   storedPen: { title: "筆刷預設", save: "儲存", empty: "空白" },
   submit: "投稿",
@@ -291,7 +291,7 @@ const ko: Messages = {
   masks: ["일반", "마스크", "역마스크"],
   toolbar: "도구 모음",
   color: "색상",
-  texture: { title: "텍스처", none: "없음", diagonal: "사선", crosshatch: "격자", dots: "점" },
+  texture: { title: "텍스처", none: "없음", diagonal: "사선", crosshatch: "격자", dots: "점", vertical: "세로줄", horizontal: "가로줄" },
   font: { title: "글꼴", family: "글꼴", sans: "고딕체", serif: "명조체", monospace: "고정폭", custom: "글꼴 이름 입력", bold: "굵게", italic: "기울임꼴", vertical: "세로쓰기" },
   storedPen: { title: "저장한 펜", save: "저장", empty: "비어 있음" },
   submit: "올리기",
@@ -347,7 +347,7 @@ const es: Messages = {
   masks: ["Normal", "Máscara", "Inversa"],
   toolbar: "Útiles",
   color: "Color",
-  texture: { title: "Textura", none: "Ninguna", diagonal: "Diagonal", crosshatch: "Cuadrícula", dots: "Puntos" },
+  texture: { title: "Textura", none: "Ninguna", diagonal: "Diagonal", crosshatch: "Cuadrícula", dots: "Puntos", vertical: "Vertical", horizontal: "Horizontal" },
   font: { title: "Fuente", family: "Tipo de letra", sans: "Sin remates", serif: "Con remates", monospace: "Monoespaciada", custom: "Escribir nombre de fuente", bold: "Negrita", italic: "Cursiva", vertical: "Vertical" },
   storedPen: { title: "Pinceles guardados", save: "Guardar", empty: "Vacío" },
   submit: "Enviar",
@@ -403,7 +403,7 @@ const pt: Messages = {
   masks: ["Normal", "Máscara", "Inversa"],
   toolbar: "Ferramentas",
   color: "Cor",
-  texture: { title: "Textura", none: "Nenhuma", diagonal: "Diagonal", crosshatch: "Grade", dots: "Pontos" },
+  texture: { title: "Textura", none: "Nenhuma", diagonal: "Diagonal", crosshatch: "Grade", dots: "Pontos", vertical: "Vertical", horizontal: "Horizontal" },
   font: { title: "Fonte", family: "Tipo de letra", sans: "Sem serifa", serif: "Com serifa", monospace: "Monoespaçada", custom: "Digitar nome da fonte", bold: "Negrito", italic: "Itálico", vertical: "Vertical" },
   storedPen: { title: "Pincéis salvos", save: "Salvar", empty: "Vazio" },
   submit: "Enviar",
