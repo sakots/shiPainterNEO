@@ -31,6 +31,77 @@ const choose = (button: HTMLElement, label: string | null) => {
   pointer(item ?? document.body, "pointerup");
 };
 
+describe("カラーメニュー", () => {
+  const color = () => byId("neo-color");
+  const menuItems = () => [...document.querySelectorAll<HTMLButtonElement>(".neo-color-menu button")];
+  const open = () => color().dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+
+  it("タッチで長押しして離してもカラーピッカーを開かず、選んだ項目だけを開く", () => {
+    vi.useFakeTimers();
+    try {
+      const touch = (type: string) => color().dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+      }));
+      touch("pointerdown");
+      vi.advanceTimersByTime(550);
+      touch("pointerup");
+      expect(menuItems().map((item) => item.textContent)).toEqual(["カラー", "テクスチャ", "フォント", "保管ペン"]);
+      expect(document.getElementById("neo-color-window")).toBeNull();
+      menuItems()[1]!.click();
+      expect(document.getElementById("neo-texture-window")).not.toBeNull();
+      expect(menuItems()).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("長押しと判断する前に指を動かすと開かない", () => {
+    vi.useFakeTimers();
+    try {
+      pointer(color(), "pointerdown");
+      pointer(color(), "pointermove", 16);
+      vi.advanceTimersByTime(550);
+      pointer(color(), "pointerup", 16);
+      expect(menuItems()).toHaveLength(0);
+      expect(document.getElementById("neo-color-window")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("キーボードで開き、Escape で閉じてカラーにフォーカスが戻る", () => {
+    color().focus();
+    color().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(document.activeElement).toBe(menuItems()[0]);
+    menuItems()[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(menuItems()).toHaveLength(0);
+    expect(document.activeElement).toBe(color());
+  });
+
+  it("保管ペンの登録で、別のツールから色・描画方法・A・サイズを戻せる", () => {
+    tool(0).click();
+    choose(draw(), "直線");
+    document.querySelectorAll<HTMLElement>("#neo-palette .neo-color-tip")[4]!.click();
+    document.querySelector<HTMLElement>(".neo-size-up")!.click();
+    const size = document.querySelector(".neo-size-view")!.textContent;
+    const alpha = document.querySelector("#neo-slider-a .neo-slider-bar")!.textContent;
+    open();
+    menuItems()[3]!.click();
+    const slot = document.querySelector<HTMLButtonElement>("#neo-stored-pen-window .neo-pen-slot")!;
+    byId("neo-store-pen").click();
+    slot.click();
+    tool(1).click();
+    document.querySelectorAll<HTMLElement>("#neo-palette .neo-color-tip")[0]!.click();
+    slot.click();
+    expect(toolLabels()[0]).toBe("水彩");
+    expect(selectedTools()).toEqual([0]);
+    expect(draw().textContent).toBe("直線");
+    expect(document.querySelector("#neo-slider-r .neo-slider-bar")!.textContent).toBe("R250");
+    expect(document.querySelector("#neo-slider-a .neo-slider-bar")!.textContent).toBe(alpha);
+    expect(document.querySelector(".neo-size-view")!.textContent).toBe(size);
+  });
+});
+
 describe("ツールバーの表示", () => {
   it("起動直後は鉛筆・手書き・通常で、鉛筆が選択状態", () => {
     expect(byId("neo-toolbar").querySelector(".neo-window-title")?.textContent).toBe("ツールバー");
@@ -174,9 +245,9 @@ describe("タップで開く一覧", () => {
 
   it("一覧が開くボタンにだけ印を付ける", () => {
     const marked = () => [...document.querySelectorAll(".neo-has-list")].map((element) => element.id);
-    expect(marked()).toEqual(["neo-draw", "neo-mask"]);
+    expect(marked()).toEqual(["neo-color", "neo-draw", "neo-mask"]);
     tool(2).click();
-    expect(marked()).toEqual(["neo-mask"]);
+    expect(marked()).toEqual(["neo-color", "neo-mask"]);
   });
 });
 
