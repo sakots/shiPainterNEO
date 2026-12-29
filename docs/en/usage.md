@@ -91,6 +91,8 @@ Press "Window" on the top bar to expand the drawing screen to fill the whole bro
 
 Zoom in with "＋" at the bottom left of the canvas frame, and zoom out with "−" at the bottom right. The zoom range is from 1/2 to 12 times. When the picture does not fit in the frame, drag the scroll bar handles on the right and at the bottom to move the visible area. The size of the submitted picture does not change.
 
+On a touch device, press the canvas with two fingers at the same time. Spread them to zoom in, or pinch them to zoom out. Move them together to change which part you see. The zoom changes in the same steps as the buttons. A finger that touches after you have started drawing with another finger does not zoom.
+
 ## Protecting a chosen color (masks)
 
 Press the mask button on the toolbar to open the list and make a selection. With "Mask", places that have the specified color no longer change; with "Inverse", you can draw only on places that have that color.
