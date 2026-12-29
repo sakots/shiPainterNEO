@@ -77,11 +77,11 @@ El dibujo original se conserva. Las partes transparentes del origen también que
 
 ## Voltear en horizontal o en vertical
 
-Elija «Voltear H» o «Voltear V» con el botón del mismo grupo que Copiar y delimite el área con «Cuadro» o «Marco». Al soltar, solo se voltea, en el sentido elegido, lo que está dentro del recuadro en la capa seleccionada. Se puede deshacer como una sola operación.
+Elija «Voltear H» o «Voltear V» con el botón del mismo grupo que Copiar y arrastre para delimitar un área rectangular. Al soltar, solo se voltea, en el sentido elegido, lo que está dentro del recuadro en la capa seleccionada. Todos los métodos de dibujo funcionan igual, salvo «Relleno»: con él, al pulsar el lienzo se voltea toda la capa seleccionada. Se puede deshacer como una sola operación.
 
 ## Girar 90 grados
 
-Elija «Girar» con el botón del mismo grupo que Copiar y delimite el área con «Cuadro» o «Marco». Al soltar, el dibujo de esa capa gira 90 grados en sentido horario tomando como referencia la esquina superior izquierda del recuadro. Un área apaisada pasa a ser vertical, y la parte que sobresale del lienzo se recorta. Si en el destino del giro también hay dibujo, se sobrescribe, incluidas las partes transparentes.
+Elija «Girar» con el botón del mismo grupo que Copiar y arrastre para delimitar un área rectangular. Al soltar, el dibujo de esa capa gira 90 grados en sentido horario tomando como referencia la esquina superior izquierda del recuadro. Un área apaisada pasa a ser vertical, y la parte que sobresale del lienzo se recorta. Si en el destino del giro también hay dibujo, se sobrescribe, incluidas las partes transparentes. Los métodos de dibujo funcionan como al voltear: con «Relleno» gira toda la capa.
 
 ## Ampliar a toda la ventana
 

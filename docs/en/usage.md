@@ -77,11 +77,11 @@ The original picture remains. Transparent parts of the source are also transpare
 
 ## Flipping horizontally or vertically
 
-Select "Flip H" or "Flip V" with the button in the same group as Copy, and enclose an area with "Rect" or "Rect Line". When you release, only the inside of the frame on the selected layer is flipped in the chosen direction. It can be undone as a single operation.
+Select "Flip H" or "Flip V" with the button in the same group as Copy, and drag to enclose a rectangular area. When you release, only the inside of the frame on the selected layer is flipped in the chosen direction. Any draw method other than "Fill" works the same way. With "Fill", pressing the canvas flips the whole selected layer. It can be undone as a single operation.
 
 ## Rotating 90 degrees
 
-Select "Rotate" with the button in the same group as Copy, and enclose an area with "Rect" or "Rect Line". When you release, the picture on that layer rotates 90 degrees clockwise around the top left of the frame. A wide area becomes tall, and any part that extends beyond the canvas is cut off. If there is already a picture at the destination, it is overwritten, including by transparent parts.
+Select "Rotate" with the button in the same group as Copy, and drag to enclose a rectangular area. When you release, the picture on that layer rotates 90 degrees clockwise around the top left of the frame. A wide area becomes tall, and any part that extends beyond the canvas is cut off. If there is already a picture at the destination, it is overwritten, including by transparent parts. Draw methods work as for flipping: "Fill" rotates the whole layer.
 
 ## Filling the whole browser window
 
