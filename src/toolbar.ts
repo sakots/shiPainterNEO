@@ -65,7 +65,7 @@ const TOOL_GROUPS: readonly (readonly Tool[])[] = [
     { id: MERGE, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
   ],
   [
-    { id: COPY, draw: null, alpha: 255, size: 0, maxSize: 22 },
+    { id: COPY, draw: RECT, alpha: 255, size: 0, maxSize: 22 },
     { id: FLIP_HORIZONTAL, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
     { id: FLIP_VERTICAL, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
     { id: ROTATE, draw: RECT, alpha: 255, size: 0, maxSize: 254 },
