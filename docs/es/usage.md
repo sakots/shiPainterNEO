@@ -70,7 +70,7 @@ Si pulsa «Rellenar» en la barra superior, podrá rellenar la misma área con c
 
 ## Copiar un área
 
-1. Elija «Copiar» y, en la capa de origen, arrastre para delimitar el área.
+1. Elija «Copiar» y, en la capa de origen, arrastre para delimitar el área. El método de dibujo debe ser «Cuadro» o «Marco».
 2. Si es necesario, seleccione la capa de destino. Arrastre otra vez en el lienzo para mover el recuadro; al soltar, se pega.
 
 El dibujo original se conserva. Las partes transparentes del origen también quedan transparentes en el destino. Antes de confirmar, puede cancelar con Esc, con un clic derecho sobre el lienzo o cambiando de herramienta.
