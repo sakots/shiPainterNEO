@@ -114,6 +114,12 @@ Selecione "Limpar" no mesmo botão da "Borracha", clique na tela de desenho e ac
 - **Controles deslizantes RGBA:** defina o valor pressionando uma posição ou arrastando; os botões nas duas pontas aumentam ou diminuem de 1 em 1. R, G e B são a cor atual e A é a opacidade. O A é memorizado para cada ferramenta. Ao clicar com o botão direito em qualquer controle deslizante, os três de cima mudam para H, S e B (matiz, saturação e brilho, de 0 a 255); clique de novo com o botão direito para voltar a R, G e B.
 - **Janela de cor:** abre com o botão "Cor" da barra de ferramentas. Escolha o matiz na faixa da direita e, no quadrado da esquerda, a saturação (mais viva quanto mais à esquerda) e o brilho (mais claro quanto mais abaixo). O quadro de baixo mostra, à esquerda, a cor escolhida e, à direita, a cor imediatamente anterior à escolha.
 
+Mantenha **Cor** pressionado ou clique com o botão direito para escolher Cor, Textura, Fonte ou Pincéis salvos.
+
+- **Textura:** escolha um padrão ou uma retícula para aplicar aos traços e preenchimentos. O padrão fica alinhado à tela. Escolha «Nenhuma» para desativá-lo. Os padrões são originais do ShiPainterNEO.
+- **Fonte:** escolha a fonte, negrito, itálico ou escrita vertical para ABC. Os caracteres dependem das fontes disponíveis no dispositivo.
+- **Pincéis salvos:** clique com o botão direito em um espaço, ou clique em «Salvar» e escolha um espaço, para guardar o pincel atual. Clique no espaço para recuperá-lo. Os espaços são mantidos enquanto a página de desenho estiver aberta.
+
 ## Tamanho
 
 Na linha de tamanho, defina o valor pela altura em que você pressiona ou arrastando; os botões ↑ e ↓ aumentam ou diminuem de 1 em 1. O tamanho é memorizado para cada ferramenta, e o limite varia conforme a ferramenta.
