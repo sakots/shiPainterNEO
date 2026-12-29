@@ -114,6 +114,12 @@ Select "Clear All" with the same button as "Eraser", click the canvas, and accep
 - **RGBA sliders:** Press a position or drag to set the value, and use the buttons at both ends to increase or decrease it by 1. R, G, and B are the current color, and A is the opacity. A is remembered for each tool. Right-click any of the sliders to switch the top three to H, S, and B (hue, saturation, and brightness, 0–255); right-click again to return to R, G, and B.
 - **Color window:** Opens with the "Color" button on the toolbar. Choose the hue in the band on the right, and the saturation (more vivid toward the left) and brightness (brighter toward the bottom) in the square on the left. The box at the bottom shows the selected color on the left and the color just before the selection on the right.
 
+Long-press or right-click **Color** to choose Color, Texture, Font, or Stored Pens.
+
+- **Texture:** Choose a pattern or tone to apply it to lines and fills. The pattern stays aligned to the canvas. Choose None to turn it off. The patterns are original to ShiPainterNEO.
+- **Font:** Choose the typeface, bold, italic, or vertical layout for ABC. Glyphs depend on the fonts available on your device.
+- **Stored Pens:** Right-click a slot, or press Save and choose a slot, to store the current pen settings. Press the slot to recall it. Slots are kept while the drawing page is open.
+
 ## Size
 
 In the size row, press at a height or drag to set the value, and use the ↑ and ↓ buttons to increase or decrease it by 1. The size is remembered for each tool, and the maximum differs by tool.

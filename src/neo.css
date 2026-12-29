@@ -606,6 +606,87 @@
   z-index: 1;
 }
 
+#neo-container .neo-color-menu {
+  left: auto;
+  right: 0;
+  width: max-content;
+  min-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--neo-text);
+  background-color: var(--neo-bk, #cfcfff);
+}
+
+#neo-container :is(.neo-color-menu, .neo-color-tool-content) button {
+  min-height: 24px;
+  margin: 0;
+  padding: 2px 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+#neo-container .neo-color-menu button {
+  display: block;
+  width: 100%;
+  text-align: start;
+}
+
+#neo-container .neo-color-menu button:is(:hover, :focus-visible),
+#neo-container .neo-color-tool-content button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+#neo-container .neo-color-tool-window {
+  z-index: 1;
+  top: 32px;
+  left: 8px;
+  right: auto;
+  width: max-content;
+  max-width: calc(100% - 2px);
+  background-color: var(--neo-bk, #cfcfff);
+  color: var(--neo-text, #505078);
+}
+
+.neo-color-tool-window > .neo-window-title {
+  min-height: 16px;
+  line-height: 16px;
+}
+
+.neo-color-tool-content {
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  max-height: min(270px, 60vh);
+  overflow: auto;
+  font-size: 12px;
+}
+
+#neo-texture-window .neo-color-tool-content {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.neo-texture-option,
+.neo-pen-slot,
+.neo-color-tool-content label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.neo-texture-preview,
+.neo-pen-swatch {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.neo-pen-slots {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 2px;
+}
+
 .neo-list > .neo-tool-button:hover {
   outline: 1px solid #ff0000;
   outline-offset: -2px;

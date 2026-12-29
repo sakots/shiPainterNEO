@@ -96,6 +96,29 @@ afterEach(() => {
 });
 
 describe("手順の記録", () => {
+  it("トーンを付けた線を取り消せ、保存して開き直しても同じ画素で再生する", async () => {
+    await boot();
+    document.querySelector("#neo-color")!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, button: 2 }));
+    [...document.querySelectorAll<HTMLButtonElement>(".neo-color-menu button")].find((item) => item.textContent === "テクスチャ")!.click();
+    [...document.querySelectorAll<HTMLButtonElement>("#neo-texture-window .neo-texture-option")].find((item) => item.textContent?.trim() === "50%")!.click();
+    drag([0, 0], [16, 0]);
+    const painted = last(frames).slice();
+    const line = Array.from({ length: 16 }, (_, x) => pixel(x, 0)[0]);
+    expect(line).toContain(0);
+    expect(line).toContain(255);
+    button("戻る").click();
+    expect(last(frames).every((value) => value === 255)).toBe(true);
+    button("進む").click();
+    const file = await post();
+    await boot({}, file);
+    expect(last(frames)).toEqual(painted);
+    button("戻る").click();
+    expect(last(frames).every((value) => value === 255)).toBe(true);
+    await view(file);
+    await finished();
+    expect(last(frames)).toEqual(painted);
+  });
+
   it("描いた順に記録し、取り消した線は残さず、やり直した線は残す", async () => {
     await boot();
     drag([1, 1], [9, 1]);

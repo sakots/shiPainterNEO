@@ -114,6 +114,12 @@ Elija «Vaciar» con el mismo botón que «Goma», haga clic en el lienzo y acep
 - **Controles deslizantes RGBA:** el valor se define pulsando en una posición o arrastrando, y los botones de los extremos lo aumentan o reducen de 1 en 1. R, G y B son el color actual y A es la opacidad. A se recuerda para cada herramienta. Si hace clic derecho en cualquiera de los controles deslizantes, los tres superiores cambian a H, S y B (tono, saturación y luminosidad, de 0 a 255); con otro clic derecho vuelven a R, G y B.
 - **Ventana de color:** se abre con el botón «Color» de la barra de herramientas. En la franja de la derecha se elige el tono y, en el cuadrado de la izquierda, la saturación (más viva cuanto más a la izquierda) y la luminosidad (más clara cuanto más abajo). El recuadro inferior muestra a la izquierda el color elegido y a la derecha el color inmediatamente anterior a la elección.
 
+Mantenga pulsado **Color** o haga clic con el botón derecho para elegir Color, Textura, Fuente o Pinceles guardados.
+
+- **Textura:** elija un patrón o una trama para aplicarlo a los trazos y rellenos. El patrón queda alineado con el lienzo. Elija «Ninguna» para desactivarlo. Los patrones son originales de ShiPainterNEO.
+- **Fuente:** elija el tipo de letra, negrita, cursiva o escritura vertical para ABC. Los caracteres dependen de las fuentes disponibles en el dispositivo.
+- **Pinceles guardados:** haga clic con el botón derecho en una casilla, o pulse «Guardar» y elija una casilla, para guardar el pincel actual. Pulse la casilla para recuperarlo. Las casillas se conservan mientras la página de dibujo esté abierta.
+
 ## Tamaño
 
 En la fila de tamaño, el valor se define según la altura en la que pulse o arrastrando, y los botones ↑ y ↓ lo aumentan o reducen de 1 en 1. El tamaño se recuerda para cada herramienta y el máximo varía según la herramienta.
