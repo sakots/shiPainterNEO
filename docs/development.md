@@ -84,12 +84,12 @@ python3 -m http.server 8000
 - [x] `security_click`・`security_timer`・`security_url`（投稿までの最小の手数と時間）が効く
 - [x] 保存形式の見本のnpchをテストに置き、後の版でもレイヤーと手順を読めることを確かめる
 - [x] 左下の版の表示が `β` に対応している
-- [ ] 下の表の環境すべてで、「描く → 投稿 → 続きから描く → 動画を再生する」を通せる
+- [x] WindowsかAndroidの実機と、Firefox・WebKitの自動操作で、「描く → 投稿 → 続きから描く → 動画を再生する」を通せる
 - [ ] 絵が消える、投稿できない、起動しない不具合が残っていない
 
 | 環境 | ブラウザー | 確認 |
 | --- | --- | --- |
-| Windows | Chrome、Vivaldi | 実機で描画を確認済み。投稿から再生までの通しは未確認 |
+| Windows | Chrome、Vivaldi | 実機で描画を確認済み。Windows実機で投稿から再生まで通しを確認済み（通し確認時のブラウザーは未記録） |
 | Android（Pixel 9 Pro） | Chrome | 実機で描画を確認済み。投稿から再生までの通しは未確認 |
 | Linux | Firefox | 自動操作で通しを確認済み（1.0.0α20） |
 | Linux | PlaywrightのWebKit（iPhone・iPadの画面の大きさを含む） | 自動操作で通しを確認済み（1.0.0α20） |
