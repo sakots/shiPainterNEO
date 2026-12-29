@@ -74,6 +74,10 @@
 | `neo_record_steps` | 为 `false` 时，npch 中不包含绘制过程。图层仍会包含 | `true` |
 | `neo_max_pch` | 扩展头、PNG、npch 的合计上限（MB）。超出时，会确认是去掉绘制过程，还是只投稿画作。0 以下表示无限制 | 无 |
 | `neo_confirm_unload` | 为 `true` 时，只要有未投稿的画，关闭页面前总会确认。未指定时，仅在自动保存尚未完成时确认 | `false` |
+| `neo_emulate_security_error` | 为 `true` 时，拒绝操作次数或时间不足的投稿。还需要 `security_url` | `false` |
+| `security_click` | 投稿所需的最少操作次数。撤销的操作也计算在内 | 无 |
+| `security_timer` | 从打开绘图画面到投稿所需的最少秒数 | 无 |
+| `security_url` | 拒绝投稿时转到的页面。画会自动保存，返回绘图画面后可以继续画 | 无 |
 | `url_save` | 投稿的发送地址。以页面的 URL 为基准 | 无 |
 | `url_exit` | 投稿成功后转到的页面 | `finish.cgi` |
 | `send_header` | 投稿时发送的扩展头 | 无 |
@@ -179,4 +183,6 @@ npch 中还包含隐藏的图层、被其他画遮住而看不见的部分，以
 
 ## 尚未支持的功能
 
-不发送缩略图和 JPEG。尚未支持 `send_header_count`・`send_header_timer` 以及与安全相关的参数。
+不发送缩略图和 JPEG。尚未支持 `send_header_count`・`send_header_timer`・`security_post`。
+
+操作次数和时间只在浏览器中检查。恶意发送请在接收端另行防范。

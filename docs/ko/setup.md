@@ -74,6 +74,10 @@
 | `neo_record_steps` | `false`이면 npch에 그린 과정을 넣지 않습니다. 레이어는 넣습니다 | `true` |
 | `neo_max_pch` | 확장 헤더·PNG·npch 합계의 상한(MB). 넘을 때는 과정을 뺄지, 그림만 올릴지 확인합니다. 0 이하이면 무제한 | 없음 |
 | `neo_confirm_unload` | `true`이면 올리지 않은 그림이 있을 때 페이지를 닫기 전에 항상 확인합니다. 지정하지 않으면 자동 저장이 끝나지 않았을 때만 확인합니다 | `false` |
+| `neo_emulate_security_error` | `true`이면 조작 횟수나 시간이 부족한 그림은 올리지 못하게 합니다. `security_url`도 필요합니다 | `false` |
+| `security_click` | 올리는 데 필요한 최소 조작 횟수. 되돌린 조작도 셉니다 | 없음 |
+| `security_timer` | 그리기 화면을 연 뒤 올리기까지 필요한 최소 초 | 없음 |
+| `security_url` | 올리지 못하게 했을 때 이동할 페이지. 그림은 자동 저장되며, 그리기 화면으로 돌아오면 이어서 그릴 수 있습니다 | 없음 |
 | `url_save` | 그림을 보낼 곳. 페이지의 URL을 기준으로 합니다 | 없음 |
 | `url_exit` | 올린 뒤에 이동할 페이지 | `finish.cgi` |
 | `send_header` | 올릴 때 보낼 확장 헤더 | 없음 |
@@ -179,4 +183,6 @@ npch에는 숨긴 레이어나 다른 그림에 가려 보이지 않는 부분, 
 
 ## 아직 지원하지 않는 것
 
-섬네일·JPEG는 보내지 않습니다. `send_header_count`·`send_header_timer`와 보안 관련 매개변수는 아직 지원하지 않습니다.
+섬네일·JPEG는 보내지 않습니다. `send_header_count`·`send_header_timer`·`security_post`는 아직 지원하지 않습니다.
+
+조작 횟수와 시간은 브라우저 안에서만 확인합니다. 악의적인 전송은 받는 쪽에서도 막아 주세요.

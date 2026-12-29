@@ -74,6 +74,10 @@ Todos os valores são tratados como strings. Cores formadas por `#` e 5 dígitos
 | `neo_record_steps` | Se for `false`, as etapas do desenho não são incluídas no npch. As camadas são incluídas | `true` |
 | `neo_max_pch` | Limite do total de cabeçalho estendido, PNG e npch (MB). Se for ultrapassado, o programa pergunta se deve retirar as etapas ou enviar só o desenho. Com 0 ou menos, não há limite | Nenhum |
 | `neo_confirm_unload` | Se for `true`, sempre pede confirmação antes de fechar a página quando há um desenho não enviado. Se não for especificado, só pede quando o salvamento automático não terminou | `false` |
+| `neo_emulate_security_error` | Se for `true`, recusa envios com poucas operações ou pouco tempo. Também é necessário `security_url` | `false` |
+| `security_click` | Número mínimo de operações de desenho necessárias para enviar. As desfeitas também contam | Nenhum |
+| `security_timer` | Mínimo de segundos necessários entre abrir a tela de desenho e enviar | Nenhum |
+| `security_url` | Página para a qual se vai quando o envio é recusado. O desenho é salvo automaticamente e pode ser continuado ao voltar à tela de desenho | Nenhum |
 | `url_save` | Destino do envio. Tem a URL da página como base | Nenhum |
 | `url_exit` | Página para a qual ir depois do envio concluído | `finish.cgi` |
 | `send_header` | Cabeçalho estendido transmitido no envio | Nenhum |
@@ -179,4 +183,6 @@ O cabeçalho do npch permite saber se há etapas. Os bytes 5 a 8 são o comprime
 
 ## O que ainda não é compatível
 
-Miniaturas e JPEG não são enviados. `send_header_count`, `send_header_timer` e os parâmetros relacionados à segurança ainda não são compatíveis.
+Miniaturas e JPEG não são enviados. `send_header_count`, `send_header_timer` e `security_post` ainda não são compatíveis.
+
+O número de operações e o tempo são verificados apenas no navegador. Envios mal-intencionados também precisam ser bloqueados no lado que os recebe.

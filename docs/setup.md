@@ -74,6 +74,10 @@
 | `neo_record_steps` | `false` なら、npchに描いた手順を入れません。レイヤーは入れます | `true` |
 | `neo_max_pch` | 拡張ヘッダ・PNG・npchの合計の上限（MB）。超えるときは、手順を除くか、絵だけを投稿するかを確認します。0以下なら無制限 | なし |
 | `neo_confirm_unload` | `true` なら、投稿していない絵があるとき、ページを閉じる前にいつも確認します。指定しなければ、自動保存が済んでいないときだけ確認します | `false` |
+| `neo_emulate_security_error` | `true` なら、手数か時間の足りない投稿を断ります。`security_url` も必要です | `false` |
+| `security_click` | 投稿に必要な最小の手数。取り消した操作も数えます | なし |
+| `security_timer` | 描画画面を開いてから投稿までに必要な最小の秒数 | なし |
+| `security_url` | 断ったときに移るページ。絵は自動保存され、描画画面に戻ると続きから描けます | なし |
 | `url_save` | 投稿の送り先。ページのURLを基準にします | なし |
 | `url_exit` | 投稿できた後に移るページ | `finish.cgi` |
 | `send_header` | 投稿のときに送る拡張ヘッダ | なし |
@@ -179,4 +183,6 @@ npchには、非表示のレイヤーや、ほかの絵に隠れて見えない�
 
 ## まだ対応していないこと
 
-サムネイル・JPEGは送りません。`send_header_count`・`send_header_timer` とセキュリティ関連のパラメータにはまだ対応していません。
+サムネイル・JPEGは送りません。`send_header_count`・`send_header_timer`・`security_post` にはまだ対応していません。
+
+手数と時間の確認はブラウザーの中だけで行います。悪意のある送信は、受け取る側でも防いでください。

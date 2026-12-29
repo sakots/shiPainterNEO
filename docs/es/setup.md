@@ -74,6 +74,10 @@ Todos los valores se tratan como cadenas de texto. A los colores formados por `#
 | `neo_record_steps` | Si es `false`, no se incluyen los pasos del dibujo en el npch. Las capas sí se incluyen | `true` |
 | `neo_max_pch` | Límite de la suma del encabezado extendido, el PNG y el npch (MB). Si se supera, se pregunta si se quieren excluir los pasos o enviar solo el dibujo. Con 0 o menos no hay límite | Ninguno |
 | `neo_confirm_unload` | Si es `true`, siempre se pide confirmación antes de cerrar la página cuando hay un dibujo sin enviar. Si no se indica, solo se pide cuando el guardado automático no ha terminado | `false` |
+| `neo_emulate_security_error` | Si es `true`, se rechazan los envíos con muy pocas operaciones o muy poco tiempo. También hace falta `security_url` | `false` |
+| `security_click` | Número mínimo de operaciones de dibujo necesarias para enviar. También cuentan las deshechas | Ninguno |
+| `security_timer` | Segundos mínimos necesarios desde que se abre la pantalla de dibujo hasta el envío | Ninguno |
+| `security_url` | Página a la que se pasa cuando se rechaza el envío. El dibujo se guarda automáticamente y se puede continuar al volver a la pantalla de dibujo | Ninguno |
 | `url_save` | Destino del envío. Toma como base la URL de la página | Ninguno |
 | `url_exit` | Página a la que se pasa después de enviar correctamente | `finish.cgi` |
 | `send_header` | Encabezado extendido que se manda al enviar | Ninguno |
@@ -179,4 +183,6 @@ Para saber si el npch incluye los pasos, consulte su cabecera. Los bytes 5 a 8 s
 
 ## Lo que aún no se admite
 
-No se envían miniaturas ni JPEG. Todavía no se admiten `send_header_count`, `send_header_timer` ni los parámetros relacionados con la seguridad.
+No se envían miniaturas ni JPEG. Todavía no se admiten `send_header_count`, `send_header_timer` ni `security_post`.
+
+El número de operaciones y el tiempo solo se comprueban en el navegador. Los envíos malintencionados deben bloquearse también en el lado que los recibe.

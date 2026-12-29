@@ -74,6 +74,10 @@ All values are treated as strings. Colors written as `#` and 5 hexadecimal digit
 | `neo_record_steps` | If `false`, the drawing steps are not included in the npch. The layers are included | `true` |
 | `neo_max_pch` | Limit on the total size of the extended header, PNG, and npch (MB). If it is exceeded, the user is asked whether to leave out the steps or submit only the picture. 0 or less means no limit | None |
 | `neo_confirm_unload` | If `true`, the user is always asked before closing the page while there is a picture that has not been submitted. If not specified, the user is asked only when the automatic save has not finished | `false` |
+| `neo_emulate_security_error` | If `true`, submissions with too few operations or too little time are refused. `security_url` is also required | `false` |
+| `security_click` | Minimum number of drawing operations needed to submit. Undone operations are counted too | None |
+| `security_timer` | Minimum number of seconds needed between opening the drawing screen and submitting | None |
+| `security_url` | Page to move to when a submission is refused. The picture is saved automatically, and drawing can be continued after returning to the drawing screen | None |
 | `url_save` | Where submissions are sent. Based on the page URL | None |
 | `url_exit` | Page to move to after a successful submission | `finish.cgi` |
 | `send_header` | Extended header sent with a submission | None |
@@ -179,4 +183,6 @@ You can tell from the npch header whether it contains the steps. Bytes 5 to 8 ar
 
 ## Not supported yet
 
-Thumbnails and JPEGs are not sent. `send_header_count`, `send_header_timer`, and security-related parameters are not supported yet.
+Thumbnails and JPEGs are not sent. `send_header_count`, `send_header_timer`, and `security_post` are not supported yet.
+
+The number of operations and the time are checked only in the browser. Malicious submissions must also be blocked on the receiving side.

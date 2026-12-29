@@ -38,7 +38,7 @@ ShiPainterNEOの内部構成です。機能ごとの詳しい要件と受け入�
 | `src/viewer.ts` | 再生画面。手順を順に描き直す |
 | `src/autosave.ts` | 描きかけの絵のブラウザーへの保存と、閉じる前の確認 |
 | `src/upload.ts` | 投稿。表示中の絵をPNGにして送り、応答に従ってページを移る |
-| `src/history.ts` | 取り消し・やり直しの記録 |
+| `src/history.ts` | 取り消し・やり直しの記録と、手数 |
 
 ## 描画
 
@@ -74,7 +74,7 @@ ABCは `src/text.ts` で一行の入力を受け、確定した文字の字形�
 
 ## 描きかけの自動保存
 
-`src/autosave.ts` が、絵が変わってから3秒後と、ページが隠れたときに、`createPainter` の返す `snapshot()` の結果をIndexedDBに入れます。圧縮すると描く手が止まるので、npchにはせずそのまま入れます。保存は、ページのパス・大きさ・`pch_file`・`image_canvas` の組ごとに1つです。保存する値の形を変えるときは、データベースの名前の番号を上げてください。
+`src/autosave.ts` が、絵が変わってから3秒後と、ページが隠れたときに、`createPainter` の返す `snapshot()` の結果をIndexedDBに入れます。圧縮すると描く手が止まるので、npchにはせずそのまま入れます。保存は、ページのパス・大きさ・`pch_file`・`image_canvas` の組ごとに1つです。`security_click`・`security_timer` の確認に使う手数と時間も、一緒に保存します。保存する値の形を変えるときは、データベースの名前の番号を上げてください。
 
 ## Java版に合わせる方法
 
