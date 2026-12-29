@@ -95,6 +95,8 @@ Assim como no PaintBBS NEO, também é possível mudar as cores no CSS do BBS. S
 
 Os nomes das classes são iguais aos parâmetros `color_bk`, `color_bk2` e `color_bar` da tabela acima e aos que começam com `tool_color_` e `window_color_`. Em todas as classes, a cor é especificada com `color`. Se a mesma cor também for especificada nos parâmetros de inicialização, o parâmetro de inicialização é usado. O CSS precisa estar carregado antes da inicialização.
 
+A classe `tool_color_button2` não é usada; em seu lugar, usa-se a cor de `tool_color_button`. Nos temas para PaintBBS NEO ela costuma ser escura, e os botões de método de desenho e de máscara parecem já selecionados. Para usar uma cor diferente, especifique-a no parâmetro de inicialização.
+
 As cores que começam com `window_color_` não existem no PaintBBS NEO. Por isso, se não forem especificadas em lugar nenhum, são preenchidas com a cor das seguintes classes.
 
 | Cor | Classe usada para preencher |

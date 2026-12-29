@@ -95,6 +95,8 @@ As with PaintBBS NEO, you can also change colors with the board's CSS. If you ha
 
 The class names are the same as `color_bk`, `color_bk2`, `color_bar`, and the parameters starting with `tool_color_` and `window_color_` in the table above. Every class is set with `color`. If the same color is also set with a startup parameter, the startup parameter is used. The CSS must be loaded before startup.
 
+The `tool_color_button2` class is not used; the color of `tool_color_button` is used instead. Themes for PaintBBS NEO often set it to a dark color, which makes the draw method and mask buttons look already selected. To use a different color, set the startup parameter.
+
 PaintBBS NEO does not have the colors starting with `window_color_`, so if they are not set anywhere, the colors of the following classes are used instead.
 
 | Color | Class used instead |
