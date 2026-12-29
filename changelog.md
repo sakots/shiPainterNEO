@@ -2,6 +2,10 @@
 
 ## 更新履歴
 
+### [2026/12/29] v1.0.0β1
+
+- 狭い画面で動画再生の進み具合や速度の選択欄が見切れるのを修正
+
 ### [2026/12/29] v1.0.0α20
 
 - 手数や時間が足りない投稿を断る機能を追加（`neo_emulate_security_error`・`security_click`・`security_timer`・`security_url`）
