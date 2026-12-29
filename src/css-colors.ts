@@ -1,18 +1,19 @@
-/** CSS のクラスで指定できる色と、指定が無いときに使う PaintBBS NEO のクラス */
-const CLASSES: Record<string, string | undefined> = {
-  color_bk: undefined,
-  color_bk2: undefined,
-  color_bar: undefined,
-  tool_color_button: undefined,
-  tool_color_button2: undefined,
-  tool_color_text: undefined,
-  tool_color_bar: undefined,
-  tool_color_frame: undefined,
-  window_color_bk: "color_icon",
-  window_color_text: "color_text",
-  window_color_bar: "color_bar",
-  window_color_bar_text: "color_text",
-  window_color_frame: "tool_color_frame",
+/** CSS で指定できる色と、その色を読むクラス（優先順）。`window_color_` は PaintBBS NEO のクラスで補う。 */
+const CLASSES: Record<string, readonly string[]> = {
+  color_bk: ["color_bk"],
+  color_bk2: ["color_bk2"],
+  color_bar: ["color_bar"],
+  tool_color_button: ["tool_color_button"],
+  // PaintBBS NEO 用のテーマの tool_color_button2 は暗く、選択済みに見える
+  tool_color_button2: ["tool_color_button"],
+  tool_color_text: ["tool_color_text"],
+  tool_color_bar: ["tool_color_bar"],
+  tool_color_frame: ["tool_color_frame"],
+  window_color_bk: ["window_color_bk", "color_icon"],
+  window_color_text: ["window_color_text", "color_text"],
+  window_color_bar: ["window_color_bar", "color_bar"],
+  window_color_bar_text: ["window_color_bar_text", "color_text"],
+  window_color_frame: ["window_color_frame", "tool_color_frame"],
 };
 /** どのクラスにも指定が無いことを見分ける色 */
 const UNSET = "rgb(1, 2, 3)";
@@ -36,15 +37,19 @@ export function applyCssColors(config: Record<string, string>): void {
   parent.append(probe);
   document.body.append(parent);
   const unset = getComputedStyle(parent).color;
-  const read = (className: string | undefined): string | undefined => {
-    if (!className) return undefined;
+  const read = (className: string): string | undefined => {
     probe.className = className;
     const { color } = getComputedStyle(probe);
     return color === unset ? undefined : toHex(color);
   };
-  for (const [name, fallback] of Object.entries(CLASSES)) {
-    const color = config[name] ?? read(name) ?? read(fallback);
-    if (color) config[name] = color;
+  for (const [name, classes] of Object.entries(CLASSES)) {
+    if (config[name] !== undefined) continue;
+    for (const className of classes) {
+      const color = read(className);
+      if (!color) continue;
+      config[name] = color;
+      break;
+    }
   }
   parent.remove();
 }
