@@ -144,6 +144,8 @@ PaintBBS NEOと同じように、掲示板のCSSでも色を変えられます�
 
 `neo_send_with_formdata` が `true` なら、代わりにFormDataで送ります。npchは `pch` に入ります。
 
+たとえば `send_header_timer` と `send_header_count` を両方 `true` にすると、拡張ヘッダは `timer=3391&count=2&…` のようになります。FormDataでも同じ文字列が `header` に入り、HTTPヘッダには入りません。`timer` はミリ秒で、投稿を断る `security_timer` は秒です。ブラウザー内の下書きから復元した場合は保存時までの手数と時間を加えますが、閉じていた時間や、投稿済みの絵を開いて続きを描く場合の前回分は加えません。
+
 応答は次のように扱います。
 
 - どこかの行が `error` だけで、次の行に続く: その後ろの文を表示し、描画画面に残ります。

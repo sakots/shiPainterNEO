@@ -144,6 +144,8 @@ Quando "Enviar" é pressionado, o desenho exibido (a imagem das camadas visívei
 
 Se `neo_send_with_formdata` for `true`, o envio é feito como FormData. O npch vai em `pch`.
 
+Por exemplo, ao ativar `send_header_timer` e `send_header_count`, o cabeçalho estendido fica como `timer=3391&count=2&…`. Com FormData, a mesma sequência vai no campo `header`, não em um cabeçalho HTTP. `timer` é medido em milissegundos, enquanto o limite de envio `security_timer` é medido em segundos. Ao restaurar um rascunho do navegador, somam-se as operações e o tempo até o último salvamento. Não entram nessa conta o tempo com a página fechada nem a sessão anterior ao continuar um desenho já publicado.
+
 A resposta é tratada da seguinte forma.
 
 - Alguma linha contém só `error` e é seguida por outra linha: o texto que vem depois é exibido e você permanece na tela do programa.

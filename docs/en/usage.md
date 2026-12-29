@@ -151,12 +151,12 @@ When you continue a picture whose drawing steps were saved, you can also undo op
 
 ## Recovering an unfinished picture
 
-The picture you are drawing is saved automatically inside your browser every few seconds. If you close the page before submitting, open the same screen again on the same device and in the same browser, and you will be asked whether to continue. If you accept, the layers are restored as well. If you decline, the saved picture is kept until you start drawing.
+Changes to the picture or layers are saved in your browser after about 3 seconds. The page also saves when it becomes hidden, for example when you switch tabs. A stroke is saved only after you finish it. If a draft is available, opening the same drawing screen on the same device and in the same browser prompts you to resume it. If you accept, the layers are restored too. If you decline, the draft remains until new changes overwrite it.
 
-- For a new picture, open the screen again with the same canvas size.
-- The saved picture is deleted when you submit it. Even if you do not submit it, it is deleted the next time you open the screen after 7 days.
-- If you draw the same picture in two tabs, only the one drawn later is kept.
-- Pictures are not kept in private windows or if your browser is set to clear site data.
+- Reopen the canvas at the same size. If you were continuing a posted picture, select the same original picture.
+- A successful submission deletes the draft. A draft last saved 7 days ago or more is deleted the next time you open a drawing screen.
+- If you draw the same picture in two tabs, only the last saved draft is kept.
+- Drafts are lost when you close all private windows or clear the site's data.
 - On a shared device, the next person may also be asked whether to continue your picture.
 
 ## Submitting

@@ -144,6 +144,8 @@ PaintBBS NEO와 마찬가지로 게시판의 CSS로도 색을 바꿀 수 있습�
 
 `neo_send_with_formdata`가 `true`이면 대신 FormData로 보냅니다. npch는 `pch`에 들어갑니다.
 
+예를 들어 `send_header_timer`와 `send_header_count`를 모두 `true`로 설정하면 확장 헤더는 `timer=3391&count=2&…`와 같은 형식이 됩니다. FormData에서도 같은 문자열이 HTTP 헤더가 아닌 `header` 필드에 들어갑니다. `timer`의 단위는 밀리초이고, 게시 제한에 쓰이는 `security_timer`의 단위는 초입니다. 브라우저의 임시 저장본을 복원하면 마지막 저장까지의 작업 횟수와 시간을 더합니다. 페이지를 닫아 둔 시간이나, 이미 올린 그림을 이어서 그릴 때 이전 작업의 횟수와 시간은 더하지 않습니다.
+
 응답은 다음과 같이 처리합니다.
 
 - 어느 한 행이 `error`만으로 되어 있고 다음 행으로 이어짐: 그 뒤의 글을 표시하고 그리기 화면에 남습니다.
