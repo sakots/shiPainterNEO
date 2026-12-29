@@ -57,6 +57,7 @@ As cores exibidas com as camadas sobrepostas e os níveis de opacidade das camad
 Pequenas diferenças de tela e de operação:
 
 - **Controles deslizantes RGBA e linha de tamanho:** como a largura da base é diferente da versão Java, a mudança do valor ao mover 1 pixel segue apenas a relação proporcional. A moldura vermelha durante a operação não aparece.
+- **Método de desenho de Copiar e Texto:** na versão Java, o botão do método de desenho fica em branco com Copiar. Aqui ele mostra "Quadro", para indicar como a área é delimitada. Na versão Java, ao escolher outro método com Copiar ou Texto, a ferramenta passa a desenhar linhas e formas comuns; isso não é reproduzido.
 - **Listas de métodos de desenho e de máscaras:** além da operação da versão Java, de manter pressionado, escolher e soltar, a lista continua aberta quando você pressiona o botão, e é possível escolher pressionando um item. Os botões que abrem uma lista têm "▼".
 - **Desfazer:** o número de vezes que se pode desfazer é determinado pela mesma fórmula da versão Java, mas a economia de memória em que a versão Java salva registros antigos em conjunto (`undo_in_mg`) não é reproduzida.
 - **Janela de cor:** os níveis do gradiente do quadrado e a cor do círculo na posição selecionada não são totalmente iguais aos da versão Java. As cores escolhidas são iguais às da versão Java. O nome do botão é "Cor".
