@@ -9,15 +9,24 @@ const LIFETIME = 7 * 24 * 60 * 60 * 1000;
 const DATABASE = "shi-painter-neo-1";
 const STORE = "drafts";
 
+/** 描いた手数と、描画画面を開いていた時間（ミリ秒） */
+export interface Work {
+  count: number;
+  time: number;
+}
+
 /** 保存した描きかけの絵 */
 export interface Draft {
   savedAt: number;
   content: SavedLayers;
+  work?: Work;
 }
 
 export interface Autosave {
   /** 絵かレイヤーが変わったことを伝える */
   touch(): void;
+  /** ページを移る前に、投稿していない絵を保存する */
+  flush(): Promise<void>;
   /** 投稿できた絵の保存を消す */
   discard(): Promise<void>;
 }
@@ -74,10 +83,16 @@ async function settle(content: SavedLayers): Promise<SavedLayers> {
 }
 
 /**
- * 変わってから少し後と、ページが隠れたときに `snapshot` の絵を `key` に保存する。
+ * 変わってから少し後と、ページが隠れたときに `snapshot` の絵と `work` を `key` に保存する。
  * 保存できていないか、`confirmAlways` で投稿していない絵があれば、ページを離れる前に確認する。
  */
-export function createAutosave(key: string, snapshot: () => SavedLayers, isDrawing: () => boolean, confirmAlways: boolean): Autosave {
+export function createAutosave(
+  key: string,
+  snapshot: () => SavedLayers,
+  work: () => Work,
+  isDrawing: () => boolean,
+  confirmAlways: boolean,
+): Autosave {
   /** 投稿していない変更がある */
   let changed = false;
   /** 保存していない変更がある */
@@ -92,9 +107,9 @@ export function createAutosave(key: string, snapshot: () => SavedLayers, isDrawi
     clearTimeout(timer);
     timer = undefined;
     dirty = false;
-    const savedAt = Date.now();
+    const draft = { savedAt: Date.now(), work: work() };
     saving = settle(snapshot())
-      .then((content) => access("readwrite", (store) => store.put({ savedAt, content } satisfies Draft, key)))
+      .then((content) => access("readwrite", (store) => store.put({ ...draft, content } satisfies Draft, key)))
       .then(() => {}, () => { dirty = true; })
       .finally(() => { saving = undefined; });
   };
@@ -116,6 +131,12 @@ export function createAutosave(key: string, snapshot: () => SavedLayers, isDrawi
     touch() {
       changed = dirty = true;
       schedule();
+    },
+    async flush() {
+      await saving;
+      dirty = changed;
+      save();
+      await saving;
     },
     async discard() {
       clearTimeout(timer);

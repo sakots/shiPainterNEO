@@ -10,6 +10,10 @@ export const canvasSize = (config: Record<string, string>) => ({
   height: toInt(config["image_height"], 300),
 });
 
+/** `1.0.0-alpha.2` を `1.0.0α2` のようにする */
+export const versionLabel = (value: string): string =>
+  value.replace(/-alpha\.?/, "α").replace(/-beta\.?/, "β");
+
 /** 起動対象を、キャンバスの入った描画画面に置き換える。描画画面を返す。 */
 export function createContainer(applet: HTMLElement, config: Record<string, string>): HTMLElement {
   const container = document.createElement("div");
@@ -27,12 +31,12 @@ export function createContainer(applet: HTMLElement, config: Record<string, stri
   neo.id = "NEO";
   neo.className = "NEO";
   neo.lang = language();
-  const versionLabel = document.createElement("div");
-  versionLabel.id = "neo-version";
-  versionLabel.textContent = `ShiPainterNEO ${version.replace(/-alpha\.?/, "α")}`;
-  versionLabel.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
-  versionLabel.style.color = config["window_color_text"] ?? "#505078";
-  container.append(canvas, versionLabel);
+  const label = document.createElement("div");
+  label.id = "neo-version";
+  label.textContent = `ShiPainterNEO ${versionLabel(version)}`;
+  label.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
+  label.style.color = config["window_color_text"] ?? "#505078";
+  container.append(canvas, label);
   neo.append(container);
   applet.replaceWith(neo);
   return container;

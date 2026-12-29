@@ -1,4 +1,4 @@
-import { createAutosave, draftKey, loadDraft, type Autosave } from "./autosave";
+import { createAutosave, draftKey, loadDraft, type Autosave, type Draft, type Work } from "./autosave";
 import { createView } from "./view";
 import { createWindowView } from "./window-view";
 import { version } from "../package.json";
@@ -53,6 +53,8 @@ interface Initial {
   content?: SavedLayers | ImageData;
   /** 前回までの、取り消せる操作 */
   operations?: RestoredOperation[];
+  /** 描きかけの絵の、保存したときまでの手数と時間 */
+  work?: Work | undefined;
   errors: string[];
 }
 
@@ -77,11 +79,11 @@ async function loadImage(path: string, width: number, height: number): Promise<I
 }
 
 /** 描きかけの保存があり、続きから描くと答えたら、それを返す */
-async function loadUnfinished(key: string): Promise<SavedLayers | undefined> {
+async function loadUnfinished(key: string): Promise<Draft | undefined> {
   const draft = await loadDraft(key).catch(() => undefined);
   if (!draft) return undefined;
   const date = new Date(draft.savedAt).toLocaleString(language(), { dateStyle: "medium", timeStyle: "short" });
-  return window.confirm(messages().confirmDraft(date)) ? draft.content : undefined;
+  return window.confirm(messages().confirmDraft(date)) ? draft : undefined;
 }
 
 /** 描きかけの保存、レイヤーのファイル、静止画の順に、使えるものを読む */
@@ -91,7 +93,10 @@ async function loadInitial(config: Record<string, string>, key: string, layerFil
   /** 描き直せない手順なら、取り消しの記録だけを省く */
   const operationsOf = (content: SavedLayers) => restoreOperations(content, width, height, historyLimit(config)).catch(() => []);
   const unfinished = await loadUnfinished(key);
-  if (unfinished) return { content: unfinished, operations: await operationsOf(unfinished), errors };
+  if (unfinished) {
+    const { content, work } = unfinished;
+    return { content, operations: await operationsOf(content), work, errors };
+  }
   if (layerFile) {
     try {
       const content = await loadLayers(layerFile, width, height);
@@ -145,19 +150,23 @@ export const Neo: NeoApi = {
       return;
     }
     const key = draftKey(config);
-    const startDrawing = ({ content, operations, errors }: Initial) => {
+    const startDrawing = ({ content, operations, work: previous = { count: 0, time: 0 }, errors }: Initial) => {
+      const startedAt = Date.now() - previous.time;
       const container = createContainer(applet, config);
       const history = createHistory(config);
       const canvas = container.querySelector("canvas")!;
       const toggleWindow = createWindowView(container, createView(container, canvas, config));
-      const upload = createUploader(canvas, config, () => painter.snapshot(), () => Neo.handleExit, () => autosave.discard());
+      const work = (): Work => ({ count: history.count, time: Date.now() - startedAt });
+      const upload = createUploader(canvas, config, () => painter.snapshot(), work, () => Neo.handleExit, () => autosave);
       // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
       createTopbar(container, config, history, upload, toggleWindow, () => toolbar.startFill());
       const toolbar = createToolbar(container, config, history);
       createRightButton(container, config);
       deliverTaps(container);
       const painter = createPainter(canvas, config, toolbar, history, content, operations);
-      const autosave: Autosave = createAutosave(key, painter.snapshot, painter.isDrawing, config["neo_confirm_unload"] === "true");
+      // 前回までの操作も履歴に積まれるので、数え直す
+      history.count = previous.count;
+      const autosave: Autosave = createAutosave(key, painter.snapshot, work, painter.isDrawing, config["neo_confirm_unload"] === "true");
       history.onChange = autosave.touch;
       const showLayers = toolbar.layers.onChange;
       toolbar.layers.onChange = () => {

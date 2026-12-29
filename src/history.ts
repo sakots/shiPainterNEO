@@ -10,6 +10,8 @@ export interface History {
   undo(): void;
   redo(): void;
   clear(): void;
+  /** 記録した操作の回数。取り消しても減らない。 */
+  count: number;
   /** 記録・取り消し・やり直しの後に呼ぶ */
   onChange: () => void;
 }
@@ -34,6 +36,7 @@ export function createHistory(config: Record<string, string>): History {
       operations.splice(position, operations.length - position, operation);
       if (operations.length > limit) operations.shift();
       position = operations.length;
+      history.count++;
       history.onChange();
     },
     undo() {
@@ -50,6 +53,7 @@ export function createHistory(config: Record<string, string>): History {
       operations.length = 0;
       position = 0;
     },
+    count: 0,
     onChange() {},
   };
   return history;

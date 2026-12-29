@@ -1,3 +1,4 @@
+import type { Autosave, Work } from "./autosave";
 import { messages } from "./i18n";
 import { encodeNpch, type SavedLayers } from "./npch";
 
@@ -7,7 +8,6 @@ export const navigation = {
     window.location.href = url;
   },
 };
-
 
 /** 長さを 10 進 8 桁の 0 埋めにする */
 const length8 = (size: number): string => String(size).padStart(8, "0");
@@ -41,16 +41,24 @@ function sendBody(config: Record<string, string>, header: string, png: Blob, npc
   );
 }
 
+/** 掲示板が決めた手数か時間に足りなければ、代わりに移るページ */
+function refusalUrl(config: Record<string, string>, { count, time }: Work): string | undefined {
+  if (config["neo_emulate_security_error"] !== "true") return undefined;
+  const short = count < Number(config["security_click"]) || time < Number(config["security_timer"]) * 1000;
+  return short ? config["security_url"] : undefined;
+}
+
 /**
  * 「投稿」が押されたときの処理を返す。確認してから表示中の絵を PNG に（指定があればレイヤーも npch に）して `url_save` に送り、
- * `onSent` を待ってから応答に従ってページを移るか、エラーを表示して `button` を押せるように戻す。
+ * 自動保存を消してから応答に従ってページを移るか、エラーを表示して `button` を押せるように戻す。
  */
 export function createUploader(
   canvas: HTMLCanvasElement,
   config: Record<string, string>,
   snapshot: () => SavedLayers,
+  work: () => Work,
   handleExit: () => (() => void) | undefined,
-  onSent: () => Promise<void>,
+  autosave: () => Autosave,
 ): (button: HTMLButtonElement) => Promise<void> {
   return async (button) => {
     const check = window.paintBBSCallback?.("check");
@@ -59,6 +67,12 @@ export function createUploader(
     if (!skipConfirm && !window.confirm(messages().confirmSubmit)) return;
 
     button.disabled = true;
+    const refusal = refusalUrl(config, work());
+    if (refusal) {
+      await autosave().flush();
+      button.disabled = false;
+      return navigation.go(new URL(refusal, location.href).href);
+    }
     const fail = (message: string) => {
       button.disabled = false;
       window.alert(message);
@@ -102,7 +116,7 @@ export function createUploader(
       if (error) return fail(text.slice(error.index + error[0].length));
       if (config["neo_validate_exact_ok_text_in_response"] === "true" && text !== "ok") return fail(messages().submitFailed);
 
-      await onSent();
+      await autosave().discard();
       const exit = handleExit();
       if (typeof exit === "function") return exit();
       const next = text.startsWith("URL:") ? text.slice(4) : config["url_exit"] || "finish.cgi";
