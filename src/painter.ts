@@ -572,6 +572,11 @@ export function createPainter(
     recordStroke(layer, target, rect, style, vertices.flatMap(([x, y]) => [x, y]), Boolean(tone));
   };
 
+  const commitTransform = (id: number, rect: Rect) => {
+    if (id === ROTATE) commitRotate(rect);
+    else commitFlip(rect, id === FLIP_VERTICAL);
+  };
+
   canvas.addEventListener("contextmenu", (event) => {
     event.preventDefault();
   });
@@ -618,16 +623,19 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
+    const transforms = tool.id === FLIP_HORIZONTAL || tool.id === FLIP_VERTICAL || tool.id === ROTATE;
     if (tool.draw === FILL) {
       if (event.button !== 0) return;
-      if (FLOOD_TOOLS.has(tool.id)) commitFloodFill(...position(event));
+      // 反転と傾けは、押した所によらずレイヤー全体にかける
+      if (transforms) commitTransform(tool.id, { left: 0, top: 0, right: width, bottom: height });
+      else if (FLOOD_TOOLS.has(tool.id)) commitFloodFill(...position(event));
       else if (ERASE_TOOLS.has(tool.id)) commitFloodErase(...position(event));
       return;
     }
     const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL || tool.draw === OVAL_OUTLINE)
       && (FILL_TOOLS.has(tool.id) || ERASE_TOOLS.has(tool.id) || SHAPE_EFFECT_TOOLS.has(tool.id));
-    if (fillsShape || tool.id === MERGE || tool.id === FLIP_HORIZONTAL || tool.id === FLIP_VERTICAL || tool.id === ROTATE) {
-      if (fillsShape || tool.draw === RECT || tool.draw === RECT_OUTLINE) {
+    if (fillsShape || transforms || tool.id === MERGE) {
+      if (fillsShape || transforms || tool.draw === RECT || tool.draw === RECT_OUTLINE) {
         selection ??= createRectangleSelection(canvas, position, (rect) => {
           const { id, draw, alpha, size } = toolbar.tool();
           // 楕円は範囲に収まる楕円（線楕円はサイズ分内側までの輪郭）、線四は外周から内側へサイズ + 1 ドットの枠
@@ -641,8 +649,7 @@ export function createPainter(
           else if (SHAPE_EFFECT_TOOLS.has(id)) commitShapeEffect(rect, id, alpha, spans);
           else if (ERASE_TOOLS.has(id)) commitErase(rect, alpha, spans);
           else if (id === MERGE) commitMerge(rect);
-          else if (id === ROTATE) commitRotate(rect);
-          else commitFlip(rect, id === FLIP_VERTICAL);
+          else commitTransform(id, rect);
         });
         selection.start(event);
       }
