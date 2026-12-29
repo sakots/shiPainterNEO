@@ -48,6 +48,11 @@ export const OVAL = 6;
 export const OVAL_OUTLINE = 7;
 export const FILL = 8;
 
+/** 図形の線幅の上限。筆の先は、ツールごとの上限までしか無い */
+const SHAPE_MAX_SIZE = 254;
+/** 初めから図形を使うツールの、筆の先の上限 */
+const BRUSH_MAX_SIZE = 22;
+
 const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   [
     { id: PENCIL, draw: FREEHAND, alpha: 255, size: 0, maxSize: 22 },
@@ -345,12 +350,14 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
 
   drawButton.addEventListener("pointerdown", (event) => {
     const tool = currentTool();
+    const { maxSize } = TOOL_GROUPS[selected]![shown[selected]!]!;
     if (tool.draw === null) return;
     openList(event, drawButton, messages().draws, DRAW_ICONS, (index) => {
       tool.draw = index;
-      if (tool.id === RECT_ERASER) {
-        // 図形の線幅は 254 まで、筆の先は 22 までしか無い
-        tool.maxSize = index >= RECT && index <= OVAL_OUTLINE ? 254 : 22;
+      // ABC のサイズは文字の大きさで、描画方法によらない
+      if (tool.id !== TEXT) {
+        const shape = index >= RECT && index <= OVAL_OUTLINE;
+        tool.maxSize = shape ? SHAPE_MAX_SIZE : maxSize === SHAPE_MAX_SIZE ? BRUSH_MAX_SIZE : maxSize;
         tool.size = Math.min(tool.size, tool.maxSize);
       }
       filling = false;
