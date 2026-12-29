@@ -151,12 +151,12 @@ Ao continuar um desenho cujas etapas foram salvas, também é possível desfazer
 
 ## Recuperar um desenho inacabado
 
-O desenho é salvo automaticamente no navegador a cada poucos segundos. Se você fechar a página antes de enviar, abra a mesma tela de novo no mesmo aparelho e navegador, e aparecerá a pergunta se quer continuar. Se aceitar, as camadas também são restauradas. Se recusar, o desenho salvo é mantido até você começar a desenhar.
+As alterações no desenho ou nas camadas são salvas no navegador após cerca de 3 segundos. Elas também são salvas quando a página fica oculta, por exemplo, ao trocar de aba. Um traço só é salvo depois de concluído. Se houver um rascunho, ao reabrir a mesma tela no mesmo aparelho e navegador, você poderá retomá-lo. Se aceitar, as camadas também são restauradas. Se recusar, o rascunho permanece até ser substituído por novas alterações.
 
-- Se for um desenho novo, abra a tela de novo com o mesmo tamanho de tela de pintura.
-- O desenho salvo é apagado quando você o envia. Mesmo sem enviar, depois de 7 dias ele é apagado na próxima vez que você abrir a tela.
-- Se você fizer o mesmo desenho em duas abas, só fica o da última em que desenhou.
-- Ele não é mantido em janelas anônimas nem se o navegador estiver configurado para apagar os dados dos sites.
+- Reabra a tela de pintura com o mesmo tamanho. Se estiver continuando um desenho publicado, selecione o mesmo desenho original.
+- O rascunho é apagado após um envio bem-sucedido. Se o último salvamento tiver ocorrido há 7 dias ou mais, ele será apagado na próxima vez que você abrir uma tela de desenho.
+- Se fizer o mesmo desenho em duas abas, só fica o último rascunho salvo.
+- Os rascunhos são perdidos ao fechar todas as janelas anônimas ou ao limpar os dados do site.
 - Em um aparelho compartilhado, a pergunta também pode aparecer para a próxima pessoa.
 
 ## Enviar

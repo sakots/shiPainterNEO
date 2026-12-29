@@ -144,6 +144,8 @@ When "Upload" is pressed, the visible picture (an image of the visible layers ov
 
 If `neo_send_with_formdata` is `true`, the data is sent as FormData instead. The npch goes in `pch`.
 
+For example, enabling both `send_header_timer` and `send_header_count` produces an extended header such as `timer=3391&count=2&…`. With FormData, the same string goes in the `header` field, not in an HTTP header. `timer` is in milliseconds, whereas the `security_timer` submission limit is in seconds. Restoring a browser draft includes the count and time up to the last save, but not the time the page was closed or the earlier session when continuing an already posted picture.
+
 The response is handled as follows.
 
 - One of the lines is just `error` and is followed by another line: the text after it is displayed, and the user stays on the drawing screen.

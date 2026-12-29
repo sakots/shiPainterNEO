@@ -144,6 +144,8 @@
 
 如果 `neo_send_with_formdata` 为 `true`，则改用 FormData 发送。npch 放在 `pch` 中。
 
+例如，同时将 `send_header_timer` 和 `send_header_count` 设为 `true` 后，扩展头的形式是 `timer=3391&count=2&…`。使用 FormData 时，同一字符串放在 `header` 字段中，而不是 HTTP 请求头。`timer` 的单位是毫秒，而限制投稿的 `security_timer` 的单位是秒。从浏览器草稿恢复时，会累计到上次保存为止的操作次数和时间，但不包括关闭页面期间的时间，也不包括继续绘制已投稿画作时的上一轮数据。
+
 响应按以下方式处理。
 
 - 某一行只有 `error`，且后面还有下一行：显示其后的文字，并停留在绘图界面。

@@ -151,12 +151,12 @@ Cuando continúa un dibujo que tiene guardados los pasos con los que se dibujó,
 
 ## Recuperar un dibujo sin terminar
 
-El dibujo se guarda automáticamente en el navegador cada pocos segundos. Si cierra la página antes de enviarlo, vuelva a abrir la misma pantalla en el mismo dispositivo y navegador, y se le preguntará si quiere continuar. Si acepta, también se recuperan las capas. Si no acepta, el dibujo guardado se conserva hasta que empiece a dibujar.
+Los cambios en el dibujo o en las capas se guardan en el navegador al cabo de unos 3 segundos. También se guardan cuando la página queda oculta, por ejemplo, al cambiar de pestaña. Un trazo no se guarda hasta que se termina. Si hay un borrador, al volver a abrir la misma pantalla de dibujo en el mismo dispositivo y navegador se le pregunta si quiere continuar. Si acepta, también se recuperan las capas. Si no acepta, el borrador se conserva hasta que otros cambios lo sobrescriban.
 
-- Si es un dibujo nuevo, vuelva a abrir la pantalla con el mismo tamaño de lienzo.
-- El dibujo guardado se borra al enviarlo. Aunque no lo envíe, pasados 7 días se borra la próxima vez que abra la pantalla.
-- Si dibuja lo mismo en dos pestañas, solo se conserva la última en la que haya dibujado.
-- No se conserva en ventanas privadas ni si el navegador está configurado para borrar los datos de los sitios.
+- Vuelva a abrir el lienzo con el mismo tamaño. Si estaba continuando un dibujo publicado, elija el mismo dibujo original.
+- El borrador se borra cuando se completa el envío. Si han pasado 7 días o más desde el último guardado, se borra la próxima vez que abra una pantalla de dibujo.
+- Si dibuja lo mismo en dos pestañas, solo se conserva el último borrador guardado.
+- Los borradores se pierden al cerrar todas las ventanas privadas o al borrar los datos del sitio.
 - En un dispositivo compartido, es posible que también se pregunte a la siguiente persona.
 
 ## Enviar
