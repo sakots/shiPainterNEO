@@ -81,7 +81,9 @@ All values are treated as strings. Colors written as `#` and 5 hexadecimal digit
 | `url_save` | Where submissions are sent. Based on the page URL | None |
 | `url_exit` | Page to move to after a successful submission | `finish.cgi` |
 | `send_header` | Extended header sent with a submission | None |
-| `send_header_image_type` | If `true`, `image_type=png&` is added to the start of the extended header | `false` |
+| `send_header_image_type` | If `true`, adds `image_type=png&` | `false` |
+| `send_header_count` | If `true`, adds the operation count as `count=<count>&` to the extended header on submission. Undone operations also count | `false` |
+| `send_header_timer` | If `true`, adds the elapsed time at submission as `timer=<milliseconds>&` to the extended header | `false` |
 | `header_magic` | Identification character at the start of the sent data | `S` |
 | `neo_show_right_button` | If `true`, the "Right" button, which stands in for a right click, is shown at the right edge of the screen even on devices without touch | `false` |
 | `neo_send_with_formdata` | If `true`, data is sent as FormData with `header` (the extended header) and `picture` (the PNG) | `false` |
@@ -183,6 +185,6 @@ You can tell from the npch header whether it contains the steps. Bytes 5 to 8 ar
 
 ## Not supported yet
 
-Thumbnails and JPEGs are not sent. `send_header_count`, `send_header_timer`, and `security_post` are not supported yet.
+Thumbnails and JPEGs are not sent. `security_post` is not supported yet.
 
 The number of operations and the time are checked only in the browser. Malicious submissions must also be blocked on the receiving side.

@@ -81,7 +81,9 @@
 | `url_save` | 投稿的傳送目的地。以頁面的 URL 為基準 | 無 |
 | `url_exit` | 投稿成功後移至的頁面 | `finish.cgi` |
 | `send_header` | 投稿時傳送的擴充標頭 | 無 |
-| `send_header_image_type` | 設為 `true` 時，在擴充標頭的開頭加上 `image_type=png&` | `false` |
+| `send_header_image_type` | 設為 `true` 時，加上 `image_type=png&` | `false` |
+| `send_header_count` | 設為 `true` 時，將投稿時的操作次數以 `count=<次數>&` 加入擴充標頭。已復原的操作也會計入 | `false` |
+| `send_header_timer` | 設為 `true` 時，將投稿時經過的時間以 `timer=<毫秒>&` 加入擴充標頭 | `false` |
 | `header_magic` | 傳送資料開頭的識別字元 | `S` |
 | `neo_show_right_button` | 設為 `true` 時，即使在無法觸控的裝置上，也會在畫面右緣顯示代替按右鍵的「右鍵」按鈕 | `false` |
 | `neo_send_with_formdata` | 設為 `true` 時，以含有 `header`（擴充標頭）與 `picture`（PNG）的 FormData 傳送 | `false` |
@@ -183,6 +185,6 @@ npch 中也包含隱藏的圖層、被其他畫遮住而看不見的部分，以
 
 ## 尚未支援的項目
 
-不會傳送縮圖與 JPEG。尚未支援 `send_header_count`、`send_header_timer`、`security_post`。
+不會傳送縮圖與 JPEG。尚未支援 `security_post`。
 
 操作次數和時間只在瀏覽器中檢查。惡意傳送請在接收端另行防範。

@@ -12,11 +12,14 @@ export const navigation = {
 /** 長さを 10 進 8 桁の 0 埋めにする */
 const length8 = (size: number): string => String(size).padStart(8, "0");
 
-/** 拡張ヘッダ。コールバックの文字列、無ければ `send_header`。必要なら画像の種類を前に付ける。 */
-function sendHeader(config: Record<string, string>): string {
+/** 拡張ヘッダ。コールバックの文字列、無ければ `send_header` に、指定された項目を前置する。 */
+function sendHeader(config: Record<string, string>, { count, time }: Work): string {
   const fromCallback = window.paintBBSCallback?.("header");
   const header = typeof fromCallback === "string" && fromCallback ? fromCallback : config["send_header"] ?? "";
-  return config["send_header_image_type"] === "true" ? `image_type=png&${header}` : header;
+  const timerField = config["send_header_timer"] === "true" ? `timer=${time}&` : "";
+  const countField = config["send_header_count"] === "true" ? `count=${count}&` : "";
+  const imageField = config["send_header_image_type"] === "true" ? "image_type=png&" : "";
+  return timerField + countField + imageField + header;
 }
 
 /** npch を足した合計が `neo_max_pch`（MB）に収まるか。無いか 0 以下なら無制限。 */
@@ -67,7 +70,8 @@ export function createUploader(
     if (!skipConfirm && !window.confirm(messages().confirmSubmit)) return;
 
     button.disabled = true;
-    const refusal = refusalUrl(config, work());
+    const submittedWork = work();
+    const refusal = refusalUrl(config, submittedWork);
     if (refusal) {
       await autosave().flush();
       button.disabled = false;
@@ -83,7 +87,7 @@ export function createUploader(
       // 対象は ES2020 なので Promise.withResolvers は使えない
       const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!png) return fail(messages().submitFailed);
-      const header = sendHeader(config);
+      const header = sendHeader(config, submittedWork);
       let npch: Blob | null = null;
       if (layers) {
         /** 送れる大きさの npch。作れないか大きすぎれば null。 */

@@ -28,11 +28,21 @@ Java 版しぃペインターの「Upload」と neo と同じ送信の API・起
 - **THEN** FormData の `header` に拡張ヘッダ、`picture` に PNG が入る
 
 ### Requirement: 拡張ヘッダ
-システムは、拡張ヘッダを、`paintBBSCallback("header")` が空でない文字列を返せばその文字列、そうでなければ `send_header`（無ければ空）としなければならない（SHALL）。`send_header_image_type` が `true` なら先頭に `image_type=png&` を付けなければならない（SHALL）。
+システムは、拡張ヘッダを、`paintBBSCallback("header")` が空でない文字列を返せばその文字列、そうでなければ `send_header`（無ければ空）としなければならない（SHALL）。`send_header_image_type` が `true` なら、その前に `image_type=png&` を付けなければならない（SHALL）。
+
+`send_header_count` と `send_header_timer` がそれぞれ `true` の場合に限り、システムは投稿の確認を通過した時点の手数を `count=<手数>&`、経過時間を `timer=<ミリ秒>&` として、拡張ヘッダの先頭に `timer`、`count`、`image_type` の順で付けなければならない（SHALL）。手数と時間は投稿制限と同じ数え方とし、既定の投稿形式と FormData の両方で同じ拡張ヘッダを使わなければならない（SHALL）。
 
 #### Scenario: 画像の種類
 - **WHEN** `send_header_image_type` が `true`、`send_header` が `a=1` で投稿する
 - **THEN** 拡張ヘッダは `image_type=png&a=1` になる
+
+#### Scenario: 手数と時間を付ける
+- **WHEN** 両方のフラグと画像の種類のフラグが `true` で、確認を通過した時点で手数が 2 回、経過時間が 3391 ミリ秒、コールバックが `a=1` を返す
+- **THEN** 拡張ヘッダは `timer=3391&count=2&image_type=png&a=1` になる
+
+#### Scenario: 手数だけを付ける
+- **WHEN** `send_header_count` だけが `true` で、投稿時の手数が 0 回で、拡張ヘッダに追加する文字列が他にない
+- **THEN** 拡張ヘッダは `count=0&` になり、`timer` は含まれない
 
 ### Requirement: 応答の扱い
 システムは、応答のどこかの行頭が `error` とその改行なら、その後ろの文字を表示し、描画画面に残って「投稿」を押せるように戻さなければならない（SHALL）。`neo_validate_exact_ok_text_in_response` が `true` で応答が `ok` でないとき、HTTP のエラー、通信の失敗のときは、「投稿に失敗しました」と表示して同じく戻さなければならない（SHALL）。それ以外は、`Neo.handleExit` が関数ならそれを呼び、そうでなければ応答が `URL:` で始まればその後ろ、始まらなければ `url_exit`（無ければ `finish.cgi`）へ、ページの URL を基準に移らなければならない（SHALL）。

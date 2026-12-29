@@ -81,7 +81,9 @@
 | `url_save` | 投稿の送り先。ページのURLを基準にします | なし |
 | `url_exit` | 投稿できた後に移るページ | `finish.cgi` |
 | `send_header` | 投稿のときに送る拡張ヘッダ | なし |
-| `send_header_image_type` | `true` なら拡張ヘッダの先頭に `image_type=png&` を付けます | `false` |
+| `send_header_image_type` | `true` なら `image_type=png&` を付けます | `false` |
+| `send_header_count` | `true` なら投稿時の手数を `count=<手数>&` として拡張ヘッダに付けます。取り消した操作も数えます | `false` |
+| `send_header_timer` | `true` なら投稿時までの経過時間を `timer=<ミリ秒>&` として拡張ヘッダに付けます | `false` |
 | `header_magic` | 送るデータの先頭の識別文字 | `S` |
 | `neo_show_right_button` | `true` なら、タッチできない端末でも、右クリックの代わりをする「右」ボタンを画面の右端に出します | `false` |
 | `neo_send_with_formdata` | `true` なら、`header`（拡張ヘッダ）と `picture`（PNG）を持つFormDataで送ります | `false` |
@@ -183,6 +185,6 @@ npchには、非表示のレイヤーや、ほかの絵に隠れて見えない�
 
 ## まだ対応していないこと
 
-サムネイル・JPEGは送りません。`send_header_count`・`send_header_timer`・`security_post` にはまだ対応していません。
+サムネイル・JPEGは送りません。`security_post` にはまだ対応していません。
 
 手数と時間の確認はブラウザーの中だけで行います。悪意のある送信は、受け取る側でも防いでください。

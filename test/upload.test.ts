@@ -102,6 +102,21 @@ describe("送信の形式", () => {
     expect(await sentBody()).toEqual(new Uint8Array([...bytes("S00000003b=200000004\r\n"), ...PNG]));
   });
 
+  it.each([
+    [{ send_header_count: "true", send_header_timer: "false" }, "count=0&"],
+    [{ send_header_count: "false", send_header_timer: "true" }, "timer=3391&"],
+  ])("拡張ヘッダに有効にした項目だけを付ける (%j)", async (flags, header) => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1e12);
+    boot(flags);
+    vi.mocked(window.confirm).mockImplementation(() => {
+      now.mockReturnValue(1e12 + 3391);
+      return true;
+    });
+    await submit();
+    const size = String(bytes(header).length).padStart(8, "0");
+    expect(await sentBody()).toEqual(new Uint8Array([...bytes(`S${size}${header}00000004\r\n`), ...PNG]));
+  });
+
   it("neo_send_with_formdata なら FormData で送る", async () => {
     boot({ send_header: "a=1", neo_send_with_formdata: "true" });
     await submit();

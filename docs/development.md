@@ -108,7 +108,7 @@ iPhone・iPadの実機は手元に無いので、β1の条件に含めません�
 - [ ] β1から1か月以上、掲示板で実際に使われている
 - [ ] iPhoneかiPadのSafariの実機で、投稿から再生まで通せたという報告がある
 - [ ] 直近の2週間、絵が消える・投稿できない・起動しない不具合の報告がない
-- [ ] `send_header_count`・`send_header_timer` に対応している
+- [x] `send_header_count`・`send_header_timer` に対応している
 - [ ] 7言語の資料が、今の動作と合っている
 
 Java版との細かな差（[Java版との違い](java-differences.md)）は、残っていても正式版を出せます。サムネイル・JPEGの送信と筆圧は、正式版の条件に含めません。

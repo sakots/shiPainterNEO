@@ -81,7 +81,9 @@
 | `url_save` | 그림을 보낼 곳. 페이지의 URL을 기준으로 합니다 | 없음 |
 | `url_exit` | 올린 뒤에 이동할 페이지 | `finish.cgi` |
 | `send_header` | 올릴 때 보낼 확장 헤더 | 없음 |
-| `send_header_image_type` | `true`이면 확장 헤더 앞에 `image_type=png&`를 붙입니다 | `false` |
+| `send_header_image_type` | `true`이면 `image_type=png&`를 붙입니다 | `false` |
+| `send_header_count` | `true`이면 올릴 때까지의 작업 횟수를 `count=<횟수>&`로 확장 헤더에 붙입니다. 실행 취소한 작업도 셉니다 | `false` |
+| `send_header_timer` | `true`이면 올릴 때까지의 경과 시간을 `timer=<밀리초>&`로 확장 헤더에 붙입니다 | `false` |
 | `header_magic` | 보내는 데이터 맨 앞의 식별 문자 | `S` |
 | `neo_show_right_button` | `true`이면 터치할 수 없는 기기에서도 오른쪽 클릭을 대신하는 "우클릭" 버튼을 화면 오른쪽 끝에 표시합니다 | `false` |
 | `neo_send_with_formdata` | `true`이면 `header`(확장 헤더)와 `picture`(PNG)를 가진 FormData로 보냅니다 | `false` |
@@ -183,6 +185,6 @@ npch에는 숨긴 레이어나 다른 그림에 가려 보이지 않는 부분, 
 
 ## 아직 지원하지 않는 것
 
-섬네일·JPEG는 보내지 않습니다. `send_header_count`·`send_header_timer`·`security_post`는 아직 지원하지 않습니다.
+섬네일·JPEG는 보내지 않습니다. `security_post`는 아직 지원하지 않습니다.
 
 조작 횟수와 시간은 브라우저 안에서만 확인합니다. 악의적인 전송은 받는 쪽에서도 막아 주세요.

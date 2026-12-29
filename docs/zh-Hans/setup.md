@@ -81,7 +81,9 @@
 | `url_save` | 投稿的发送地址。以页面的 URL 为基准 | 无 |
 | `url_exit` | 投稿成功后转到的页面 | `finish.cgi` |
 | `send_header` | 投稿时发送的扩展头 | 无 |
-| `send_header_image_type` | 为 `true` 时，在扩展头开头加上 `image_type=png&` | `false` |
+| `send_header_image_type` | 为 `true` 时，加上 `image_type=png&` | `false` |
+| `send_header_count` | 为 `true` 时，将投稿时的操作次数以 `count=<次数>&` 加入扩展头。已撤销的操作也计入 | `false` |
+| `send_header_timer` | 为 `true` 时，将投稿时经过的时间以 `timer=<毫秒>&` 加入扩展头 | `false` |
 | `header_magic` | 发送数据开头的标识字符 | `S` |
 | `neo_show_right_button` | 为 `true` 时，即使在不支持触摸的设备上，也会在画面右端显示代替右键单击的“右键”按钮 | `false` |
 | `neo_send_with_formdata` | 为 `true` 时，以包含 `header`（扩展头）和 `picture`（PNG）的 FormData 发送 | `false` |
@@ -183,6 +185,6 @@ npch 中还包含隐藏的图层、被其他画遮住而看不见的部分，以
 
 ## 尚未支持的功能
 
-不发送缩略图和 JPEG。尚未支持 `send_header_count`・`send_header_timer`・`security_post`。
+不发送缩略图和 JPEG。尚未支持 `security_post`。
 
 操作次数和时间只在浏览器中检查。恶意发送请在接收端另行防范。
