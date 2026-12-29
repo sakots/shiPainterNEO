@@ -57,15 +57,15 @@ Todos los valores se tratan como cadenas de texto. A los colores formados por `#
 | `color_bk` | Color de fondo de la pantalla de dibujo | `#ccccff` |
 | `color_bk2` | Color de la cuadrícula del fondo de la pantalla de dibujo | `#bbbbff` |
 | `tool_color_button` | Color de fondo de los botones de herramientas | `#e8dfae` |
-| `tool_color_button2` | Color de fondo de los botones de método de dibujo y de máscara | `#f8daaa` |
+| `tool_color_button2` | Color de fondo de los botones de método de dibujo y de máscara, de los botones de los extremos de los controles deslizantes y de la fila de tamaño | `#f8daaa` |
 | `tool_color_text` | Color del texto de la barra de herramientas, de los dibujos de línea de los botones y de las flechas de tamaño | `#773333` |
 | `tool_color_frame` | Color del marco de la barra de herramientas | `#000000` |
 | `tool_color_bar` | Color de base de los controles deslizantes y de la fila de capas | `#ddddff` |
-| `window_color_bar` | Color de fondo de la zona del título de las ventanas | `#6666ff` |
-| `window_color_bar_text` | Color del texto del título de las ventanas | `#ffffff` |
+| `window_color_bar` | Color de fondo de la zona del título de las ventanas y del lienzo | `#6666ff` |
+| `window_color_bar_text` | Color del texto del título de las ventanas y del lienzo | `#ffffff` |
 | `window_color_bk` | Color de fondo de las ventanas y de la barra superior | `#cfcfff` |
 | `window_color_text` | Color del texto de las ventanas y de la barra superior | `#505078` |
-| `window_color_frame` | Color del marco de las ventanas | `#000000` |
+| `window_color_frame` | Color del marco de las ventanas y del lienzo | `#000000` |
 | `color_bar` | Color del tirador de las barras de desplazamiento del marco del lienzo | `#6f6fae` |
 | `neo_language` | Idioma de la interfaz. `ja`, `en`, `zh-Hans`, `zh-Hant`, `ko`, `es` o `pt` ([Idioma de la interfaz](#idioma-de-la-interfaz)) | Atributo `lang` del tablón |
 | `image_canvas` | URL de la imagen fija que se coloca a tamaño original en la capa inferior al iniciar. Las URL relativas toman como base la página. Las imágenes de otro origen requieren CORS | Ninguno |

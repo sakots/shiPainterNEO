@@ -2,7 +2,7 @@
 
 [日本語](../usage.md) · [English](../en/usage.md) · [简体中文](../zh-Hans/usage.md) · [繁體中文](../zh-Hant/usage.md) · [한국어](../ko/usage.md) · Español · [Português](../pt/usage.md)
 
-Esta guía está dirigida a quienes dibujan en la pantalla de dibujo. ShiPainterNEO está en desarrollo y, de todo lo que ofrece la versión Java de Shi-Painter, solo se pueden usar las operaciones descritas aquí.
+Esta guía está dirigida a quienes dibujan en la pantalla de dibujo. ShiPainterNEO está en fase beta y, de todo lo que ofrece la versión Java de Shi-Painter, solo se pueden usar las operaciones descritas aquí.
 
 ## Composición de la pantalla
 
@@ -118,9 +118,9 @@ Elija «Vaciar» con el mismo botón que «Goma», haga clic en el lienzo y acep
 
 Mantenga pulsado **Color** o haga clic con el botón derecho para elegir Color, Textura, Fuente o Pinceles guardados.
 
-- **Textura:** elija una trama, diagonales, cuadrícula, puntos o rayas verticales u horizontales para aplicarlas a los trazos y rellenos. El patrón queda alineado con el lienzo. Elija «Ninguna» para desactivarlo. Los patrones son originales de ShiPainterNEO.
-- **Fuente:** elija el tipo de letra, negrita, cursiva o escritura vertical para ABC. Los caracteres dependen de las fuentes disponibles en el dispositivo.
-- **Pinceles guardados:** haga clic con el botón derecho en una casilla, o pulse «Guardar» y elija una casilla, para guardar el pincel actual. Pulse la casilla para recuperarlo. Las casillas se conservan mientras la página de dibujo esté abierta.
+- **Textura:** elija una trama, diagonales, cuadrícula, puntos o rayas verticales u horizontales para aplicarlas a los trazos y rellenos. El patrón queda alineado con el lienzo. También se aplica al borrar y a efectos como Mosaico, pero no al copiar, combinar, voltear, girar ni vaciar. Elija «Ninguna» para desactivarlo. Los patrones son originales de ShiPainterNEO.
+- **Fuente:** elija el tipo de letra, negrita, cursiva o escritura vertical para la herramienta «Texto». También puede escribir el nombre de una fuente instalada en el dispositivo. Los caracteres dependen de las fuentes disponibles en el dispositivo.
+- **Pinceles guardados:** hay 8 casillas. Haga clic con el botón derecho en una casilla, o pulse «Guardar» y elija una casilla, para guardar la herramienta, el método de dibujo, el color, A, el tamaño, la máscara, la textura y la fuente actuales. Pulse la casilla para recuperarlo. Las casillas se conservan mientras la página de dibujo esté abierta.
 
 ## Tamaño
 
@@ -153,7 +153,7 @@ Elija «Combinar capas visibles» desde «Menú» en la ventana de capas y acept
 | Deshacer | Deshacer | Ctrl+Z, Ctrl+U |
 | Rehacer | Rehacer | Ctrl+Y, Ctrl+Alt+Z |
 
-Se pueden deshacer las líneas, figuras y rellenos hechos en el lienzo, el texto confirmado con Texto, la combinación y el pegado de áreas, y los cambios de opacidad y visibilidad de las capas. Al añadir o eliminar una capa, se pierde el historial de deshacer y rehacer acumulado hasta entonces. El número de veces que se puede deshacer depende de la configuración del tablón (89 de forma predeterminada).
+Se pueden deshacer las operaciones que cambian el dibujo (líneas, figuras, rellenos, texto, borrado, pegado, combinación, volteo, giro y vaciado) y los cambios de opacidad, visibilidad y orden de las capas. Los cambios de nombre y de modo de fusión de una capa no se pueden deshacer. Al añadir o eliminar una capa, se pierde el historial de deshacer y rehacer acumulado hasta entonces. El número de veces que se puede deshacer depende de la configuración del tablón (89 de forma predeterminada).
 
 Cuando continúa un dibujo que tiene guardados los pasos con los que se dibujó, también puede deshacer las operaciones de las sesiones anteriores. Los cambios seguidos de opacidad, visibilidad y orden de las capas se deshacen juntos de una vez. Si deshace una operación y envía el dibujo, esa operación también desaparece de los pasos.
 

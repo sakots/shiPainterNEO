@@ -2,7 +2,7 @@
 
 [日本語](../usage.md) · English · [简体中文](../zh-Hans/usage.md) · [繁體中文](../zh-Hant/usage.md) · [한국어](../ko/usage.md) · [Español](../es/usage.md) · [Português](../pt/usage.md)
 
-This guide is for people who draw pictures on the drawing screen. ShiPainterNEO is under development, and of the features in the Java version of Shi-Painter, only the operations described here are available.
+This guide is for people who draw pictures on the drawing screen. ShiPainterNEO is in beta, and of the features in the Java version of Shi-Painter, only the operations described here are available.
 
 ## Screen layout
 
@@ -118,9 +118,9 @@ Select "Clear All" with the same button as "Eraser", click the canvas, and accep
 
 Long-press or right-click **Color** to choose Color, Texture, Font, or Stored Pens.
 
-- **Texture:** Choose a tone, diagonal lines, a crosshatch, dots, or vertical or horizontal stripes to apply it to lines and fills. The pattern stays aligned to the canvas. Choose None to turn it off. The patterns are original to ShiPainterNEO.
-- **Font:** Choose the typeface, bold, italic, or vertical layout for ABC. Glyphs depend on the fonts available on your device.
-- **Stored Pens:** Right-click a slot, or press Save and choose a slot, to store the current pen settings. Press the slot to recall it. Slots are kept while the drawing page is open.
+- **Texture:** Choose a tone, diagonal lines, a crosshatch, dots, or vertical or horizontal stripes to apply it to lines and fills. The pattern stays aligned to the canvas. It also applies when erasing and to effects such as Mosaic, but not to copying, merging, flipping, rotating, or Clear All. Choose None to turn it off. The patterns are original to ShiPainterNEO.
+- **Font:** Choose the typeface, bold, italic, or vertical layout for the Text tool. You can also enter the name of a font installed on your device. Glyphs depend on the fonts available on your device.
+- **Stored Pens:** There are 8 slots. Right-click a slot, or press Save and choose a slot, to store the current tool, draw method, color, A, size, mask, texture, and font. Press the slot to recall it. Slots are kept while the drawing page is open.
 
 ## Size
 
@@ -153,7 +153,7 @@ Select "Merge visible layers" from "Menu" in the layer window and accept the con
 | Undo | Undo | Ctrl+Z, Ctrl+U |
 | Redo | Redo | Ctrl+Y, Ctrl+Alt+Z |
 
-You can undo lines, shapes, and fills on the canvas, text confirmed with Text, merging and pasting of areas, and changes to layer opacity and visibility. Adding or deleting a layer clears the undo and redo history up to that point. The number of times you can undo depends on the board's settings (89 by default).
+You can undo operations that change the picture (lines, shapes, fills, text, erasing, pasting, merging, flipping, rotating, and Clear All) and changes to layer opacity, visibility, and order. Changes to a layer's name or blend mode cannot be undone. Adding or deleting a layer clears the undo and redo history up to that point. The number of times you can undo depends on the board's settings (89 by default).
 
 When you continue a picture whose drawing steps were saved, you can also undo operations from previous sessions. Consecutive changes to layer opacity, visibility, and order are undone together in one step. If you undo an operation and then submit, it is also removed from the steps.
 

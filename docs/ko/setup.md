@@ -57,15 +57,15 @@
 | `color_bk` | 그리기 화면의 배경색 | `#ccccff` |
 | `color_bk2` | 그리기 화면 배경의 격자 색 | `#bbbbff` |
 | `tool_color_button` | 도구 버튼의 배경색 | `#e8dfae` |
-| `tool_color_button2` | 그리기 방식·마스크 버튼의 배경색 | `#f8daaa` |
+| `tool_color_button2` | 그리기 방식·마스크 버튼, 슬라이더 양 끝의 버튼, 크기 행의 배경색 | `#f8daaa` |
 | `tool_color_text` | 도구 모음의 글자, 버튼의 선 그림, 크기 화살표의 색 | `#773333` |
 | `tool_color_frame` | 도구 모음의 테두리 색 | `#000000` |
 | `tool_color_bar` | 슬라이더·레이어 행의 바탕색 | `#ddddff` |
-| `window_color_bar` | 창 제목 부분의 배경색 | `#6666ff` |
-| `window_color_bar_text` | 창 제목의 글자색 | `#ffffff` |
+| `window_color_bar` | 창과 캔버스의 제목 부분의 배경색 | `#6666ff` |
+| `window_color_bar_text` | 창과 캔버스 제목의 글자색 | `#ffffff` |
 | `window_color_bk` | 창과 위쪽 막대의 배경색 | `#cfcfff` |
 | `window_color_text` | 창과 위쪽 막대의 글자색 | `#505078` |
-| `window_color_frame` | 창의 테두리 색 | `#000000` |
+| `window_color_frame` | 창과 캔버스의 테두리 색 | `#000000` |
 | `color_bar` | 캔버스 틀의 스크롤 막대 손잡이 색 | `#6f6fae` |
 | `neo_language` | 표시 언어. `ja`·`en`·`zh-Hans`·`zh-Hant`·`ko`·`es`·`pt`([표시 언어](#표시-언어)) | 게시판의 `lang` 속성 |
 | `image_canvas` | 시작할 때 맨 아래 레이어에 원래 크기로 놓을 정지 이미지의 URL. 상대 URL은 페이지 기준. 다른 출처의 이미지는 CORS가 필요 | 없음 |
