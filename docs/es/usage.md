@@ -124,7 +124,7 @@ Mantenga pulsado **Color** o haga clic con el botón derecho para elegir Color, 
 
 ## Tamaño
 
-En la fila de tamaño, el valor se define según la altura en la que pulse o arrastrando, y los botones ↑ y ↓ lo aumentan o reducen de 1 en 1. El tamaño se recuerda para cada herramienta y el máximo varía según la herramienta.
+En la fila de tamaño, el valor se define según la altura en la que pulse o arrastrando, y los botones ↑ y ↓ lo aumentan o reducen de 1 en 1. El tamaño se recuerda para cada herramienta y el máximo varía según la herramienta. Si elige el método de dibujo «Cuadro», «Marco», «Óvalo» o «Aro», el máximo sube a 254. Al cambiar a otro método, el tamaño baja hasta el máximo habitual de la herramienta.
 
 ## Capas
 

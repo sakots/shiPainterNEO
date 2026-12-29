@@ -124,7 +124,7 @@ Mantenha **Cor** pressionado ou clique com o botão direito para escolher Cor, T
 
 ## Tamanho
 
-Na linha de tamanho, defina o valor pela altura em que você pressiona ou arrastando; os botões ↑ e ↓ aumentam ou diminuem de 1 em 1. O tamanho é memorizado para cada ferramenta, e o limite varia conforme a ferramenta.
+Na linha de tamanho, defina o valor pela altura em que você pressiona ou arrastando; os botões ↑ e ↓ aumentam ou diminuem de 1 em 1. O tamanho é memorizado para cada ferramenta, e o limite varia conforme a ferramenta. Ao escolher o método de desenho "Quadro", "Moldura", "Oval" ou "Aro", o limite sobe para 254. Ao mudar para outro método, o tamanho desce até o limite normal da ferramenta.
 
 ## Camadas
 

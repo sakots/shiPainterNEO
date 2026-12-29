@@ -124,7 +124,7 @@ Long-press or right-click **Color** to choose Color, Texture, Font, or Stored Pe
 
 ## Size
 
-In the size row, press at a height or drag to set the value, and use the ↑ and ↓ buttons to increase or decrease it by 1. The size is remembered for each tool, and the maximum differs by tool.
+In the size row, press at a height or drag to set the value, and use the ↑ and ↓ buttons to increase or decrease it by 1. The size is remembered for each tool, and the maximum differs by tool. Choosing "Rect", "Rect Line", "Oval", or "Oval Line" as the draw method raises the maximum to 254. Changing to another draw method lowers the size to the tool's usual maximum.
 
 ## Layers
 
