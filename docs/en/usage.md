@@ -116,7 +116,7 @@ Select "Clear All" with the same button as "Eraser", click the canvas, and accep
 
 Long-press or right-click **Color** to choose Color, Texture, Font, or Stored Pens.
 
-- **Texture:** Choose a pattern or tone to apply it to lines and fills. The pattern stays aligned to the canvas. Choose None to turn it off. The patterns are original to ShiPainterNEO.
+- **Texture:** Choose a tone, diagonal lines, a crosshatch, dots, or vertical or horizontal stripes to apply it to lines and fills. The pattern stays aligned to the canvas. Choose None to turn it off. The patterns are original to ShiPainterNEO.
 - **Font:** Choose the typeface, bold, italic, or vertical layout for ABC. Glyphs depend on the fonts available on your device.
 - **Stored Pens:** Right-click a slot, or press Save and choose a slot, to store the current pen settings. Press the slot to recall it. Slots are kept while the drawing page is open.
 
