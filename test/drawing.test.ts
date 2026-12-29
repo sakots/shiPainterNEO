@@ -943,6 +943,13 @@ describe("傾け", () => {
   });
 });
 
+it("鉛筆の線四角で、筆の上限より太い枠を描ける", () => {
+  chooseDraw("線四角");
+  for (let i = 0; i < 29; i++) document.querySelector<HTMLElement>(".neo-size-down")!.click();
+  stroke([20, 20], [120, 120]);
+  expect([20, 49, 50, 89, 90, 119].map((x) => pixel(x, 70)[0])).toEqual([0, 0, 255, 255, 0, 0]);
+});
+
 describe("コピー", () => {
   const copy = () => document.getElementById("neo-tool2")!.click();
   const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 2})`)!.click();
