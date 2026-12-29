@@ -87,12 +87,14 @@ python3 -m http.server 8000
 - [ ] 下の表の環境すべてで、「描く → 投稿 → 続きから描く → 動画を再生する」を通せる
 - [ ] 絵が消える、投稿できない、起動しない不具合が残っていない
 
-| 環境 | ブラウザー | 入力 |
+| 環境 | ブラウザー | 確認 |
 | --- | --- | --- |
-| Windows | Chrome、Firefox | マウス、ペンタブレット |
-| Android | Chrome | 指 |
-| iPhone | Safari | 指 |
-| iPad | Safari | 指、Apple Pencil |
+| Windows | Chrome、Vivaldi | 実機で描画を確認済み。投稿から再生までの通しは未確認 |
+| Android（Pixel 9 Pro） | Chrome | 実機で描画を確認済み。投稿から再生までの通しは未確認 |
+| Linux | Firefox | 自動操作で通しを確認済み（1.0.0α20） |
+| Linux | PlaywrightのWebKit（iPhone・iPadの画面の大きさを含む） | 自動操作で通しを確認済み（1.0.0α20） |
+
+iPhone・iPadの実機は手元に無いので、β1の条件に含めません。Safariは「実機では未確認」とリリースノートに書き、βの間に報告を受けて直します。
 
 ### βからの約束
 
@@ -104,6 +106,7 @@ python3 -m http.server 8000
 ### 正式版を出す条件
 
 - [ ] β1から1か月以上、掲示板で実際に使われている
+- [ ] iPhoneかiPadのSafariの実機で、投稿から再生まで通せたという報告がある
 - [ ] 直近の2週間、絵が消える・投稿できない・起動しない不具合の報告がない
 - [ ] `send_header_count`・`send_header_timer` に対応している
 - [ ] 7言語の資料が、今の動作と合っている
