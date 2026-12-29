@@ -18,6 +18,8 @@ pnpm test       # テスト（vitest、happy-dom）
 pnpm typecheck  # 型検査
 ```
 
+GitHubに送ると、同じ型検査・テスト・ビルドが自動で走ります（`.github/workflows/check.yml`）。Node.jsの版を変えるときは、`mise.toml` とこのファイルの両方を直してください。
+
 ブラウザーで確かめるときは、`pnpm build` のあとでリポジトリのルートをHTTPで配信し、`test/index.html` を開きます。
 
 ```bash
