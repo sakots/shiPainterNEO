@@ -235,13 +235,19 @@ describe("手数と時間の確認", () => {
   });
 
   it("取り消した操作は数え、続きから描く絵の前回までの操作は数えない", async () => {
-    await boot(limits);
+    const now = vi.spyOn(Date, "now").mockReturnValue(1e12);
+    await boot({ ...limits, send_header_count: "true", send_header_timer: "true", send_header_image_type: "true" });
     line(5);
     line(12);
     button("戻る").click();
+    const callback = window.paintBBSCallback;
+    window.paintBBSCallback = (mode) => mode === "header" ? "a=1" : callback?.(mode);
+    now.mockReturnValue(1e12 + 3391);
     await submit(new Response("ok"));
     expect(movedTo()).toEqual(["done.html"]);
-    const file = (fetchMock.mock.calls[0]![1].body as FormData).get("pch") as Blob;
+    const form = fetchMock.mock.calls[0]![1].body as FormData;
+    expect(form.get("header")).toBe("timer=3391&count=2&image_type=png&a=1");
+    const file = form.get("pch") as Blob;
 
     vi.mocked(navigation.go).mockClear();
     fetchMock.mockResolvedValueOnce(new Response(await file.arrayBuffer()));
