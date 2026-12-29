@@ -1,5 +1,18 @@
+/// <reference lib="es2022.intl" />
+
 import { blendOver, type Rect } from "./brush";
 import { messages } from "./i18n";
+
+export interface FontStyle {
+  family: string;
+  bold: boolean;
+  italic: boolean;
+  vertical: boolean;
+}
+
+export const DEFAULT_FONT: Readonly<FontStyle> = {
+  family: "Arial, sans-serif", bold: false, italic: false, vertical: false,
+};
 
 export interface TextInput {
   open(x: number, y: number): void;
@@ -57,20 +70,55 @@ export function createTextInput(canvas: HTMLCanvasElement, commit: (text: string
   };
 }
 
-/** 文字をベースライン (x, y) に置き、キャンバス内の字形だけを切り出す。 */
+let segmenter: Intl.Segmenter | undefined;
+
+/** 横書き全体または縦書きの一文字について、画面内に見える字形の範囲を足す。 */
+function includeInk(rect: Rect, metrics: TextMetrics, x: number, y: number, width: number, height: number): boolean {
+  const { actualBoundingBoxLeft: l, actualBoundingBoxRight: r, actualBoundingBoxAscent: a, actualBoundingBoxDescent: d } = metrics;
+  if (l + r <= 0 || a + d <= 0) return false;
+  const left = Math.max(0, Math.floor(x - l));
+  const top = Math.max(0, Math.floor(y - a));
+  const right = Math.min(width, Math.ceil(x + r));
+  const bottom = Math.min(height, Math.ceil(y + d));
+  if (left >= right || top >= bottom) return false;
+  rect.left = Math.min(rect.left, left);
+  rect.top = Math.min(rect.top, top);
+  rect.right = Math.max(rect.right, right);
+  rect.bottom = Math.max(rect.bottom, bottom);
+  return true;
+}
+
+/** 最初の文字をベースライン (x, y) に置き、キャンバス内の字形だけを切り出す。 */
 export function rasterizeText(
   ctx: CanvasRenderingContext2D, text: string, size: number, x: number, y: number, width: number, height: number,
+  style: FontStyle = DEFAULT_FONT,
 ) {
-  const font = `${Math.round((size * 55) / 28 + 7)}px Arial, sans-serif`;
+  const fontSize = Math.round((size * 55) / 28 + 7);
+  const family = style.family.trim() || DEFAULT_FONT.family;
+  const cssFamily = family === DEFAULT_FONT.family || /^(sans-serif|serif|monospace)$/i.test(family)
+    ? family
+    : `"${family.replace(/["\\\n\r\f]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `)}", sans-serif`;
+  const font = `${style.italic ? "italic " : ""}${style.bold ? "bold " : ""}${fontSize}px ${cssFamily}`;
   ctx.font = font;
   ctx.textAlign = "left";
-  const metrics = ctx.measureText(text);
-  const rect: Rect = {
-    left: Math.max(0, Math.floor(x - metrics.actualBoundingBoxLeft)),
-    top: Math.max(0, Math.floor(y - metrics.actualBoundingBoxAscent)),
-    right: Math.min(width, Math.ceil(x + metrics.actualBoundingBoxRight)),
-    bottom: Math.min(height, Math.ceil(y + metrics.actualBoundingBoxDescent)),
-  };
+  ctx.textBaseline = "alphabetic";
+
+  const rect: Rect = { left: width, top: height, right: 0, bottom: 0 };
+  let glyphs: { text: string; y: number }[] | undefined;
+  if (style.vertical) {
+    glyphs = [];
+    if (typeof Intl.Segmenter === "function") segmenter ??= new Intl.Segmenter();
+    let baseline = y;
+    for (const part of segmenter?.segment(text) ?? text) {
+      const glyph = typeof part === "string" ? part : part.segment;
+      const metrics = ctx.measureText(glyph);
+      if (includeInk(rect, metrics, x, baseline, width, height)) glyphs.push({ text: glyph, y: baseline });
+      baseline += Math.max(fontSize, metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent || 0);
+    }
+  } else {
+    includeInk(rect, ctx.measureText(text), x, y, width, height);
+  }
+
   const w = rect.right - rect.left;
   const h = rect.bottom - rect.top;
   if (w <= 0 || h <= 0) return null;
@@ -82,8 +130,13 @@ export function rasterizeText(
     canvas.height = h;
     ctx.font = font;
     ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
   }
-  ctx.fillText(text, x - rect.left, y - rect.top);
+  if (glyphs) {
+    for (const glyph of glyphs) ctx.fillText(glyph.text, x - rect.left, glyph.y - rect.top);
+  } else {
+    ctx.fillText(text, x - rect.left, y - rect.top);
+  }
   return { rect, mask: ctx.getImageData(0, 0, w, h) };
 }
 

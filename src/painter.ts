@@ -24,6 +24,7 @@ import {
 } from "./tools";
 import { createSurface, rgb } from "./surface";
 import { createTextInput, paintText, rasterizeText, type TextInput } from "./text";
+import { createTextureStencil } from "./texture";
 import { BEZIER, CURVE, FILL, FREEHAND, LINE, OVAL, OVAL_OUTLINE, RECT, RECT_OUTLINE, type Toolbar } from "./toolbar";
 
 /** まとめて届いた途中の位置のうち、前後の位置からこれ以上離れたものだけを線に使う（縦横のドット数） */
@@ -46,6 +47,8 @@ export function createPainter(
   restored: readonly RestoredOperation[] = [],
 ): Painter {
   const { width, height } = canvas;
+  const stencil = createTextureStencil(width, height);
+  const texture = () => stencil(toolbar.texture());
   const surface = createSurface(canvas, config["image_bkcolor"] ?? "#ffffff", () => toolbar.layers.list);
   const { display, pixelsOf, show, showAll } = surface;
   const savedLayers = initial && "layers" in initial ? initial : undefined;
@@ -214,9 +217,11 @@ export function createPainter(
     const { spans, rect } = findFloodRegion(words, width, height, x, y);
     const before = cut(data, rect);
     const color = rgb(toolbar.color());
+    const locked = texture();
     let changed = false;
     for (let i = 0; i < spans.length; i += 2) {
       for (let position = spans[i]!; position < spans[i + 1]!; position++) {
+        if (locked?.[position]) continue;
         const old = words[position];
         pencilBlend(data, data, position * 4, color, alpha);
         changed ||= words[position] !== old;
@@ -235,9 +240,11 @@ export function createPainter(
     const before = cut(data, rect);
     const [red, green, blue] = rgb(toolbar.color());
     const { alpha } = toolbar.tool();
+    const locked = texture();
     let changed = false;
     for (let i = 0; i < spans.length; i += 2) {
       for (let index = spans[i]! * 4; index < spans[i + 1]! * 4; index += 4) {
+        if (locked?.[index / 4]) continue;
         changed ||= data[index] !== red || data[index + 1] !== green || data[index + 2] !== blue || data[index + 3] !== alpha;
         data[index] = red!;
         data[index + 1] = green!;
@@ -272,9 +279,11 @@ export function createPainter(
     if (x < 0 || y < 0 || x >= width || y >= height) return;
     const words = new Uint32Array(pixelsOf(toolbar.layers.current()).buffer);
     const { spans, rect } = findFloodRegion(words, width, height, x, y);
-    commitErase(rect, toolbar.tool().alpha, (visit) => {
+    const area: SpanVisitor = (visit) => {
       for (let i = 0; i < spans.length; i += 2) visit(spans[i]!, spans[i + 1]!);
-    });
+    };
+    const locked = texture();
+    commitErase(rect, toolbar.tool().alpha, locked ? unlockedSpans(area, locked) : area);
   };
 
   const commitMerge = (rect: Rect) => {
@@ -474,13 +483,13 @@ export function createPainter(
     if (alpha === 0) return;
     textContext ??= document.createElement("canvas").getContext("2d");
     if (!textContext) return;
-    const glyph = rasterizeText(textContext, text, size, x, y, width, height);
+    const glyph = rasterizeText(textContext, text, size, x, y, width, height, toolbar.font());
     if (!glyph) return;
     const { rect, mask } = glyph;
     const layer = toolbar.layers.current();
     const data = pixelsOf(layer);
     const before = cut(data, rect);
-    if (!paintText(data, width, rgb(toolbar.color()), alpha, rect, mask, lockedPixels(data, toolbar.mask()))) return;
+    if (!paintText(data, width, rgb(toolbar.color()), alpha, rect, mask, lockedPixels(data, toolbar.mask(), texture()))) return;
     show(rect);
     record(rect, [{ data, before }]);
   };
@@ -532,12 +541,12 @@ export function createPainter(
     return { tool: id, draw, color: toolbar.color(), alpha, size, mask: toolbar.mask() };
   };
 
-  /** 1 本の線を履歴に積む。マスクで何も変わらなかったら積まない。 */
-  const recordStroke = (layer: Layer, { data, base, locked }: StrokeTarget, rect: Rect, style: StrokeStyle, points: number[]) => {
+  /** 1 本の線を履歴に積む。テクスチャ付きの線は旧版でも再生できるよう画素で記録する。 */
+  const recordStroke = (layer: Layer, { data, base, locked }: StrokeTarget, rect: Rect, style: StrokeStyle, points: number[], textured: boolean) => {
     if (rect.left >= rect.right || rect.top >= rect.bottom) return;
     const before = cut(base, rect);
     if (locked && cut(data, rect).every((value, index) => value === before[index])) return;
-    record(rect, [{ data, before }], (to) => to.stroke(layer, style, points));
+    record(rect, [{ data, before }], textured ? undefined : (to) => to.stroke(layer, style, points));
   };
 
   let bezierTool: BezierTool | undefined;
@@ -546,7 +555,8 @@ export function createPainter(
     const style = strokeStyle(FREEHAND);
     if (!BRUSHES[style.tool]) return;
     const layer = toolbar.layers.current();
-    const { target, brush } = beginStroke(style, pixelsOf(layer), width);
+    const tone = texture();
+    const { target, brush } = beginStroke(style, pixelsOf(layer), width, tone);
     const rect = emptyRect();
     paintInto(rect, (area) => {
       let [x0, y0] = vertices[0]!;
@@ -559,7 +569,7 @@ export function createPainter(
       }
       brush.up(area);
     });
-    recordStroke(layer, target, rect, style, vertices.flatMap(([x, y]) => [x, y]));
+    recordStroke(layer, target, rect, style, vertices.flatMap(([x, y]) => [x, y]), Boolean(tone));
   };
 
   canvas.addEventListener("contextmenu", (event) => {
@@ -621,7 +631,7 @@ export function createPainter(
           const shape: SpanVisitor = draw === OVAL || draw === OVAL_OUTLINE
             ? (visit) => forEachEllipseSpan(rect, width, visit, draw === OVAL_OUTLINE ? size : undefined)
             : (visit) => forEachRectangleSpan(rect, width, border, visit);
-          const locked = lockedPixels(pixelsOf(toolbar.layers.current()), toolbar.mask());
+          const locked = lockedPixels(pixelsOf(toolbar.layers.current()), toolbar.mask(), fillsShape ? texture() : undefined);
           const spans = locked ? unlockedSpans(shape, locked) : shape;
           if (FILL_TOOLS.has(id)) commitFill(rect, spans);
           else if (SHAPE_EFFECT_TOOLS.has(id)) commitShapeEffect(rect, id, alpha, spans);
@@ -637,7 +647,8 @@ export function createPainter(
     if (event.button !== 0 || !BRUSHES[tool.id] || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;
     const layer = toolbar.layers.current();
     const style = strokeStyle(tool.draw);
-    const { target, brush } = beginStroke(style, pixelsOf(layer), width);
+    const tone = texture();
+    const { target, brush } = beginStroke(style, pixelsOf(layer), width, tone);
     const [x, y] = position(event);
     const rect = emptyRect();
     const points = [x, y];
@@ -651,7 +662,7 @@ export function createPainter(
       linePreview?.hide();
       draw((area) => brush.up(area));
       // 直線は両端だけで決まる
-      recordStroke(layer, target, rect, style, style.draw === LINE ? [x, y, ...points.slice(-2)] : points);
+      recordStroke(layer, target, rect, style, style.draw === LINE ? [x, y, ...points.slice(-2)] : points, Boolean(tone));
       stroke = null;
     });
   });

@@ -1,5 +1,7 @@
 import { COLOR_ICON, createIcon, DRAW_ICONS, TOOL_ICONS } from "./icons";
+import { attachColorMenu } from "./color-menu";
 import { createColorWindow } from "./color-window";
+import { createFontWindow } from "./font-window";
 import { hsbToRgb, rgbToHsb } from "./hsb";
 import type { History } from "./history";
 import { messages } from "./i18n";
@@ -7,7 +9,10 @@ import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
+import { createStoredPenWindow } from "./stored-pen";
 import { MAX_MOVE } from "./tap";
+import type { FontStyle } from "./text";
+import { createTextureWindow } from "./texture-window";
 import {
   AIRBRUSH, BLUR, BURN, CLEAR, COPY, DODGE, EIN, ERASER, FLIP_HORIZONTAL, FLIP_VERTICAL, MERGE, MOSAIC, PEN, PENCIL,
   RECT_ERASER, ROTATE, SOFT_ERASER, TEXT, WATER,
@@ -78,6 +83,8 @@ export interface Toolbar {
   tool(): Readonly<Tool>;
   /** 現在の色（`#rrggbb`） */
   color(): string;
+  texture(): number;
+  font(): FontStyle;
   /** パレットは変えずに、現在の色を (r, g, b) にする */
   pickColor(r: number, g: number, b: number): void;
   layers: Layers;
@@ -121,6 +128,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   );
   const colorButton = createButton(config["tool_color_button"] ?? "#e8dfae", "neo-color");
   setContent(colorButton, messages().color, COLOR_ICON);
+  colorButton.classList.add("neo-has-list");
   const drawButton = createButton(button2Color, "neo-draw");
   const maskButton = createButton(button2Color, "neo-mask");
   maskButton.classList.add("neo-has-list");
@@ -166,7 +174,8 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       palette.setCurrent(toHex());
     },
   );
-  colorButton.addEventListener("click", () => colorWindow.open());
+  const textureWindow = createTextureWindow(container, config, messages().texture);
+  const fontWindow = createFontWindow(container, config, messages().font);
   /** スライダーの右クリックで、上の 3 本を R・G・B と H・S・B で切り替える */
   const toggleHsb = (event: MouseEvent) => {
     event.preventDefault();
@@ -217,6 +226,8 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const controls: Toolbar = {
     tool: currentTool,
     color: toHex,
+    texture: textureWindow.value,
+    font: fontWindow.value,
     pickColor(r, g, b) {
       setColor(r, g, b);
       palette.pickCurrent(toHex());
@@ -229,6 +240,36 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     filling: () => filling,
     mask: () => (mask === 0 ? null : { color: maskColor, reverse: mask === 2 }),
   };
+  const storedPenWindow = createStoredPenWindow(
+    container,
+    config,
+    messages().storedPen,
+    () => ({
+      group: selected, index: shown[selected]!, tool: { ...currentTool() },
+      color: toHex(), rgb: [rgb[0]!, rgb[1]!, rgb[2]!] as const,
+      label: messages().tools[currentTool().id]!,
+      mask, maskColor, filling, texture: textureWindow.value(), font: { ...fontWindow.value() },
+    }),
+    (pen) => {
+      selected = pen.group;
+      shown[selected] = pen.index;
+      Object.assign(currentTool(), pen.tool);
+      controls.pickColor(...pen.rgb);
+      mask = pen.mask;
+      maskColor = pen.maskColor;
+      filling = pen.filling;
+      textureWindow.set(pen.texture);
+      fontWindow.set(pen.font);
+      render();
+      controls.onToolChange?.();
+    },
+  );
+  attachColorMenu(colorButton, [
+    { label: messages().color, open: colorWindow.open },
+    { label: messages().texture.title, open: textureWindow.open },
+    { label: messages().font.title, open: fontWindow.open },
+    { label: messages().storedPen.title, open: storedPenWindow.open },
+  ]);
   toolButtons.forEach((button, group) => {
     button.addEventListener("click", () => {
       if (group === selected) shown[group] = (shown[group]! + 1) % groups[group]!.length;
