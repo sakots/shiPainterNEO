@@ -22,6 +22,8 @@ interface Messages {
   rightHint: string;
   zoomIn: string;
   zoomOut: string;
+  /** キャンバスの枠のタイトル */
+  canvas: string;
   textInput: string;
   /** レイヤーのウインドウのタイトルと、番号を付けたレイヤー名 */
   layer: string;
@@ -80,6 +82,7 @@ const ja: Messages = {
   rightHint: "次に押した所を右クリックとして扱う",
   zoomIn: "拡大",
   zoomOut: "縮小",
+  canvas: "キャンバス",
   textInput: "キャンバスに書き込む文字",
   layer: "レイヤー",
   menu: "メニュー",
@@ -136,6 +139,7 @@ const en: Messages = {
   rightHint: "Treat the next press as a right click",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
+  canvas: "Canvas",
   textInput: "Text to draw on the canvas",
   layer: "Layer",
   menu: "Menu",
@@ -192,6 +196,7 @@ const zhHans: Messages = {
   rightHint: "将下一次点按视为右键单击",
   zoomIn: "放大",
   zoomOut: "缩小",
+  canvas: "画布",
   textInput: "要写到画布上的文字",
   layer: "图层",
   menu: "菜单",
@@ -248,6 +253,7 @@ const zhHant: Messages = {
   rightHint: "將下一次點按視為按右鍵",
   zoomIn: "放大",
   zoomOut: "縮小",
+  canvas: "畫布",
   textInput: "要寫到畫布上的文字",
   layer: "圖層",
   menu: "選單",
@@ -304,6 +310,7 @@ const ko: Messages = {
   rightHint: "다음에 누르는 곳을 오른쪽 클릭으로 처리",
   zoomIn: "확대",
   zoomOut: "축소",
+  canvas: "캔버스",
   textInput: "캔버스에 쓸 글자",
   layer: "레이어",
   menu: "메뉴",
@@ -360,6 +367,7 @@ const es: Messages = {
   rightHint: "Tratar la próxima pulsación como clic derecho",
   zoomIn: "Acercar",
   zoomOut: "Alejar",
+  canvas: "Lienzo",
   textInput: "Texto para escribir en el lienzo",
   layer: "Capa",
   menu: "Menú",
@@ -416,6 +424,7 @@ const pt: Messages = {
   rightHint: "Tratar o próximo toque como clique direito",
   zoomIn: "Ampliar",
   zoomOut: "Reduzir",
+  canvas: "Tela",
   textInput: "Texto para escrever na tela",
   layer: "Camada",
   menu: "Menu",

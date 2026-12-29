@@ -91,6 +91,8 @@ Al pulsar «Ventana» en la barra superior, la pantalla de dibujo ocupa toda la 
 
 Se acerca con el «＋» de la esquina inferior izquierda del marco del lienzo y se aleja con el «−» de la inferior derecha. La escala va de 1/2 a 12 aumentos. Si el dibujo no cabe en el marco, arrastre los tiradores de las barras de desplazamiento derecha e inferior para mover la zona visible. El tamaño del dibujo que se envía no cambia.
 
+Arrastre el título «Lienzo», situado encima del lienzo, para moverlo junto con el marco, igual que la barra de herramientas. No sale de la pantalla de dibujo ni se superpone a la barra superior. Si queda debajo de la barra de herramientas, mueva esta última.
+
 En un dispositivo táctil, toque el lienzo con dos dedos a la vez: sepárelos para acercar o júntelos para alejar. Muévalos a la vez para cambiar la parte visible. El aumento cambia en los mismos pasos que con los botones. Si ya ha empezado a dibujar con un dedo, otro dedo que toque después no cambia el aumento.
 
 ## Elegir un color y protegerlo (máscara)

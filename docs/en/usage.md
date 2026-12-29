@@ -91,6 +91,8 @@ Press "Window" on the top bar to expand the drawing screen to fill the whole bro
 
 Zoom in with "＋" at the bottom left of the canvas frame, and zoom out with "−" at the bottom right. The zoom range is from 1/2 to 12 times. When the picture does not fit in the frame, drag the scroll bar handles on the right and at the bottom to move the visible area. The size of the submitted picture does not change.
 
+Drag the "Canvas" title above the canvas to move it together with its frame, just like the toolbar. It stays inside the drawing screen and below the top bar. If it ends up under the toolbar, move the toolbar out of the way.
+
 On a touch device, press the canvas with two fingers at the same time. Spread them to zoom in, or pinch them to zoom out. Move them together to change which part you see. The zoom changes in the same steps as the buttons. A finger that touches after you have started drawing with another finger does not zoom.
 
 ## Protecting a chosen color (masks)

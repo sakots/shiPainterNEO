@@ -8,6 +8,8 @@ const SCALES = [1 / 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const PINCH_MARGIN = 1.05;
 /** スクロールバーとボタンの太さ */
 const BAR = 18;
+/** 枠の上に付ける、つまんで動かすタイトルの高さ */
+const TITLE = 16;
 /** 枠の線の太さ */
 const FRAME = 1;
 /** 上端のバーの高さ */
@@ -18,7 +20,7 @@ const TOOLBAR = 72;
 const MIN_VISIBLE = 50;
 
 /**
- * キャンバスを枠に入れ、拡大・縮小のボタンとスクロールバーを付ける。
+ * キャンバスを枠に入れ、枠を動かすタイトルと、拡大・縮小のボタン、スクロールバーを付ける。
  * キャンバスと、その隣に置く重ね表示をまとめて CSS で拡大するので、中ではキャンバスの座標のまま置ける。
  * 描画画面の大きさが変わったときに、枠を置き直す関数を返す。
  */
@@ -50,6 +52,17 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
   let y = 0;
   let visibleWidth = 0;
   let visibleHeight = 0;
+  // 枠を置く位置と、動かしていないときの位置、そこから動かした量
+  let left = 0;
+  let top = 0;
+  let homeLeft = 0;
+  let homeTop = 0;
+  let movedX = 0;
+  let movedY = 0;
+  // 動かして、右端のツールバーのための場所に入れたか
+  let underToolbar = false;
+  // ツールバーに重ならずに見せられる幅
+  let maxWidth = 0;
 
   const createButton = (id: string, label: string, title: string, step: number) => {
     const button = create(id, view);
@@ -84,12 +97,32 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
   createButton("neo-zoom-out", "−", messages().zoomOut, -1);
   const thumbX = createBar("neo-scroll-x", "clientX", () => x, (to) => { x = to; });
   const thumbY = createBar("neo-scroll-y", "clientY", () => y, (to) => { y = to; });
+  const title = create("neo-view-title", view);
+  title.className = "neo-window-title";
+  title.textContent = messages().canvas;
+  title.style.backgroundColor = config["window_color_bar"] ?? "#6666ff";
+  title.style.color = config["window_color_bar_text"] ?? "#ffffff";
+  title.addEventListener("pointerdown", (down) => {
+    if (down.button !== 0) return;
+    const offsetX = down.clientX - left;
+    const offsetY = down.clientY - top;
+    trackPointer(title, down, (event) => {
+      movedX = event.clientX - offsetX - homeLeft;
+      movedY = event.clientY - offsetY - homeTop;
+      underToolbar = true;
+      render();
+      // 端で止まった所を、動かした位置とする
+      movedX = left - homeLeft;
+      movedY = top - homeTop;
+      underToolbar = left + visibleWidth > maxWidth;
+    });
+  });
 
   const render = () => {
     const areaWidth = container.clientWidth || parseFloat(container.style.width);
     const areaHeight = container.clientHeight || parseFloat(container.style.height);
-    const maxWidth = Math.max(MIN_VISIBLE, areaWidth - TOOLBAR - BAR - FRAME * 2);
-    const maxHeight = Math.max(MIN_VISIBLE, areaHeight - TOPBAR - BAR - FRAME * 2);
+    maxWidth = Math.max(MIN_VISIBLE, areaWidth - TOOLBAR - BAR - FRAME * 2);
+    const maxHeight = Math.max(MIN_VISIBLE, areaHeight - TOPBAR - TITLE - BAR - FRAME * 2);
     const scale = SCALES[level]!;
     const fullWidth = Math.ceil(width * scale);
     const fullHeight = Math.ceil(height * scale);
@@ -99,10 +132,14 @@ export function createView(container: HTMLElement, canvas: HTMLCanvasElement, co
     y = Math.max(0, Math.min(y, height - visibleHeight / scale));
 
     // 見えている範囲を描画画面の中央に置き、上端のバーとツールバーに重なるならずらす
-    const left = Math.min((areaWidth - visibleWidth) / 2 - FRAME, maxWidth - visibleWidth);
-    const top = Math.min((areaHeight - visibleHeight) / 2 - FRAME, TOPBAR + maxHeight - visibleHeight);
-    view.style.left = `${Math.max(0, Math.floor(left))}px`;
-    view.style.top = `${Math.max(TOPBAR, Math.floor(top))}px`;
+    homeLeft = Math.max(0, Math.floor(Math.min((areaWidth - visibleWidth) / 2 - FRAME, maxWidth - visibleWidth)));
+    homeTop = Math.max(TOPBAR, Math.floor(Math.min((areaHeight - visibleHeight) / 2 - FRAME - TITLE, TOPBAR + maxHeight - visibleHeight)));
+    // 拡大で広がった枠は、自分で動かして入れたのでなければツールバーの下に入れない
+    const limit = underToolbar ? areaWidth - BAR - FRAME * 2 : maxWidth;
+    left = Math.max(0, Math.min(homeLeft + movedX, limit - visibleWidth));
+    top = Math.max(TOPBAR, Math.min(homeTop + movedY, areaHeight - visibleHeight - TITLE - BAR - FRAME * 2));
+    view.style.left = `${left}px`;
+    view.style.top = `${top}px`;
     viewport.style.width = `${visibleWidth}px`;
     viewport.style.height = `${visibleHeight}px`;
     stage.style.transform = `translate(${-Math.round(x * scale)}px, ${-Math.round(y * scale)}px) scale(${scale})`;

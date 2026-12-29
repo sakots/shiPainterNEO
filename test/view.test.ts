@@ -53,7 +53,7 @@ describe("枠の置き方", () => {
   it("収まるキャンバスは中央に置き、ツールバーに重なる分だけ左へずらす", () => {
     const left = () => px(byId("neo-view"), "left") + 1;
     expect(left()).toBe(110);
-    expect(px(byId("neo-view"), "top") + 1).toBe(80);
+    expect(px(byId("neo-view"), "top") + 1 + 16).toBe(80);
     boot(400, 551, 572);
     expect(left()).toBeLessThan(75);
     expect(left() + 400 + 18 + 1).toBeLessThanOrEqual(551 - 72);
@@ -66,7 +66,56 @@ describe("枠の置き方", () => {
     expect(px(view, "top")).toBeGreaterThanOrEqual(28);
     const viewport = byId("neo-viewport");
     expect(px(view, "left") + px(viewport, "width") + 20).toBeLessThanOrEqual(520 - 72);
-    expect(px(view, "top") + px(viewport, "height") + 20).toBeLessThanOrEqual(460);
+    expect(px(view, "top") + px(viewport, "height") + 36).toBeLessThanOrEqual(460);
+  });
+});
+
+describe("枠の移動", () => {
+  const position = () => [px(byId("neo-view"), "left"), px(byId("neo-view"), "top")];
+  const move = (dx: number, dy: number) => {
+    pointer(byId("neo-view-title"), "pointerdown", 0, 0);
+    pointer(byId("neo-view-title"), "pointermove", dx, dy);
+    pointer(byId("neo-view-title"), "pointerup", dx, dy);
+  };
+
+  it("ドラッグした分だけ動き、見えている範囲は変わらない", () => {
+    const [left, top] = position();
+    const before = stage();
+    move(40, 20);
+    expect(position()).toEqual([left! + 40, top! + 20]);
+    move(-15, 5);
+    expect(position()).toEqual([left! + 25, top! + 25]);
+    expect(stage()).toBe(before);
+  });
+
+  it("描画画面の端と上端のバーで止まり、行き過ぎた分は残らない", () => {
+    move(-9999, -9999);
+    expect(position()).toEqual([0, 28]);
+    move(10, 10);
+    expect(position()).toEqual([10, 38]);
+    move(9999, 9999);
+    expect(position()).toEqual([520 - 320, 460 - 336]);
+  });
+
+  it("拡大中も描画画面に収まり、等倍に戻すと動かした位置に戻る", () => {
+    move(9999, 9999);
+    const moved = position();
+    press("neo-zoom-in", 3);
+    const [left, top] = position();
+    const viewport = byId("neo-viewport");
+    expect(left! + px(viewport, "width") + 20).toBeLessThanOrEqual(520);
+    expect(top! + px(viewport, "height") + 36).toBeLessThanOrEqual(460);
+    press("neo-zoom-out", 3);
+    expect(position()).toEqual(moved);
+  });
+
+  it("ツールバーに重ねていなければ、拡大しても重ならない", () => {
+    move(15, 0);
+    const moved = position();
+    press("neo-zoom-in", 3);
+    expect(position()[0]! + px(byId("neo-viewport"), "width") + 20).toBeLessThanOrEqual(520 - 72);
+    press("neo-zoom-out", 3);
+    expect(position()).toEqual(moved);
   });
 });
 
