@@ -131,7 +131,7 @@ Nos três espaços abaixo da linha de tamanho, você pode guardar os pincéis e 
 
 - **Recuperar:** pressione o espaço.
 - **Salvar:** clique no espaço com o botão direito. Com o dedo, mantenha-o pressionado, ou pressione "Dir." e depois o espaço.
-- **Mais espaços:** pressione "▼", na ponta direita, para abrir outros 12 espaços. Os vazios mostram "＋"; pressione um deles para salvar a configuração atual. Os preenchidos funcionam como os três primeiros. A lista fecha quando você recupera um espaço ou pressiona fora dela.
+- **Mais espaços:** pressione "▼", na ponta direita, para abrir outros 12 espaços. Os vazios mostram "＋"; pressione um deles para salvar a configuração atual. Os preenchidos funcionam como os três primeiros. A lista fecha quando você salva com "＋", recupera um espaço ou pressiona fora dela. Ao salvar com o botão direito ou mantendo pressionado, ela continua aberta.
 
 São salvos a ferramenta, o método de desenho, a cor, A, o tamanho, a máscara, a textura e a fonte. No grupo da borracha a cor não é salva, por isso recuperá-la não muda a cor atual. Os três itens iniciais não mudam a máscara, a textura nem a fonte.
 
