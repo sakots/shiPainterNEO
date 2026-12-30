@@ -367,7 +367,7 @@
 }
 
 .neo-color-tip {
-  height: 19px;
+  height: 17px;
   border: 1px solid;
   box-sizing: border-box;
   cursor: pointer;
@@ -440,6 +440,25 @@
   line-height: 12px;
   text-align: center;
   cursor: pointer;
+}
+
+#neo-stored-pens {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin: 1px;
+}
+
+.neo-pen-slot {
+  box-sizing: border-box;
+  height: 15px;
+  border: 1px solid;
+  overflow: hidden;
+  font-size: 9px;
+  line-height: 13px;
+  text-align: center;
+  cursor: pointer;
+  touch-action: none;
 }
 
 .neo-layer {
@@ -710,25 +729,17 @@
 }
 
 .neo-texture-option,
-.neo-pen-slot,
 .neo-color-tool-content label {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.neo-texture-preview,
-.neo-pen-swatch {
+.neo-texture-preview {
   display: block;
   width: 20px;
   height: 20px;
   flex: none;
-}
-
-.neo-pen-slots {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 2px;
 }
 
 .neo-list > .neo-tool-button:hover {

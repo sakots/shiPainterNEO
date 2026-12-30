@@ -3,7 +3,7 @@ import { messages } from "./i18n";
 import { MAX_MOVE } from "./tap";
 
 /** 右クリックに反応する部品 */
-const TARGETS = "#neo-canvas, .neo-color-tip, .neo-slider, #neo-mask, #neo-layer";
+const TARGETS = "#neo-canvas, .neo-color-tip, .neo-slider, #neo-mask, .neo-pen-slot, #neo-layer";
 
 /**
  * 「右」ボタンを画面の右端に浮かべる。押すと、次に押した所を 1 回だけ右クリックとして扱う。上下にドラッグすると動く。

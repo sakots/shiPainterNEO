@@ -9,7 +9,7 @@ import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
-import { createStoredPenWindow } from "./stored-pen";
+import { createStoredPens } from "./stored-pen";
 import { MAX_MOVE } from "./tap";
 import type { FontStyle } from "./text";
 import { createTextureWindow } from "./texture-window";
@@ -100,6 +100,19 @@ export interface Toolbar {
   filling(): boolean;
   /** 通常なら null。`reverse` ならマスクの色の画素だけを、そうでなければそれ以外を変えてよい。 */
   mask(): { color: string; reverse: boolean } | null;
+}
+
+/** 保管ペンに登録した設定。消しゴム系は `rgb` を、初めから入っているペンは `extras` を持たず、呼び出しても変えない。 */
+interface StoredPen {
+  group: number;
+  index: number;
+  tool: Tool;
+  /** 枠に示すサイズ・ツール名・地の色 */
+  size: number;
+  label: string;
+  color: string;
+  rgb: readonly [number, number, number] | undefined;
+  extras?: { mask: number; maskColor: string; filling: boolean; texture: number; font: FontStyle };
 }
 
 /** 描画画面にツールバーウインドウを置く。 */
@@ -246,35 +259,53 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     filling: () => filling,
     mask: () => (mask === 0 ? null : { color: maskColor, reverse: mask === 2 }),
   };
-  const storedPenWindow = createStoredPenWindow(
-    container,
+  const selectTool = (group: number, index: number) => {
+    selected = group;
+    shown[group] = index;
+    filling = false;
+    render();
+    controls.onToolChange?.();
+  };
+  const eraserGroup = groups.findIndex((tools) => tools.some(({ id }) => id === ERASER));
+  const initialPen = (group: number, size: number): StoredPen => {
+    const tool = { ...groups[group]![0]!, size };
+    const erases = group === eraserGroup;
+    return {
+      group, index: 0, tool, size, label: messages().tools[tool.id]!,
+      color: erases ? "#ffffff" : "#000000", rgb: erases ? undefined : [0, 0, 0],
+    };
+  };
+  size.element.after(createStoredPens<StoredPen>(
     config,
     messages().storedPen,
-    () => ({
-      group: selected, index: shown[selected]!, tool: { ...currentTool() },
-      color: toHex(), rgb: [rgb[0]!, rgb[1]!, rgb[2]!] as const,
-      label: messages().tools[currentTool().id]!,
-      mask, maskColor, filling, texture: textureWindow.value(), font: { ...fontWindow.value() },
-    }),
-    (pen) => {
-      selected = pen.group;
-      shown[selected] = pen.index;
-      Object.assign(currentTool(), pen.tool);
-      controls.pickColor(...pen.rgb);
-      mask = pen.mask;
-      maskColor = pen.maskColor;
-      filling = pen.filling;
-      textureWindow.set(pen.texture);
-      fontWindow.set(pen.font);
-      render();
-      controls.onToolChange?.();
+    // PaintBBS NEO の初期値と同じ太さ（1・5・10 ドット）
+    [initialPen(0, 0), initialPen(eraserGroup, 4), initialPen(eraserGroup, 9)],
+    () => {
+      const tool = { ...currentTool() };
+      const erases = selected === eraserGroup;
+      return {
+        group: selected, index: shown[selected]!, tool, size: tool.size, label: messages().tools[tool.id]!,
+        color: erases ? "#ffffff" : toHex(), rgb: erases ? undefined : [rgb[0]!, rgb[1]!, rgb[2]!],
+        extras: { mask, maskColor, filling, texture: textureWindow.value(), font: { ...fontWindow.value() } },
+      };
     },
-  );
+    ({ group, index, tool, rgb: penColor, extras }) => {
+      Object.assign(groups[group]![index]!, tool);
+      if (penColor) controls.pickColor(...penColor);
+      if (extras) {
+        ({ mask, maskColor } = extras);
+        textureWindow.set(extras.texture);
+        fontWindow.set(extras.font);
+      }
+      selectTool(group, index);
+      filling = extras?.filling ?? false;
+      render();
+    },
+  ));
   attachColorMenu(colorButton, [
     { label: messages().color, open: colorWindow.open },
     { label: messages().texture.title, open: textureWindow.open },
     { label: messages().font.title, open: fontWindow.open },
-    { label: messages().storedPen.title, open: storedPenWindow.open },
   ]);
 
   // ボタンを押すと一覧を開く。押したまま選んで離すか、ボタンの上で離してから項目を押す
@@ -341,13 +372,6 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     }, options);
   };
 
-  const selectTool = (group: number, index: number) => {
-    selected = group;
-    shown[group] = index;
-    filling = false;
-    render();
-    controls.onToolChange?.();
-  };
   toolButtons.forEach((button, group) => {
     button.classList.add("neo-has-list");
     // 未選択なら表示中のツールをすぐ選び、選択中なら一覧を開く

@@ -11,7 +11,7 @@ interface Messages {
   color: string;
   texture: { title: string; none: string; diagonal: string; crosshatch: string; dots: string; vertical: string; horizontal: string };
   font: { title: string; family: string; sans: string; serif: string; monospace: string; custom: string; bold: string; italic: string; vertical: string };
-  storedPen: { title: string; save: string; empty: string };
+  storedPen: string;
   submit: string;
   window: string;
   windowHint: string;
@@ -72,7 +72,7 @@ const ja: Messages = {
   color: "カラー",
   texture: { title: "テクスチャ", none: "なし", diagonal: "斜線", crosshatch: "格子", dots: "ドット", vertical: "縦縞", horizontal: "横縞" },
   font: { title: "フォント", family: "書体", sans: "ゴシック", serif: "明朝", monospace: "等幅", custom: "フォント名を指定", bold: "太字", italic: "斜体", vertical: "縦書き" },
-  storedPen: { title: "保管ペン", save: "登録", empty: "未登録" },
+  storedPen: "保管ペン",
   submit: "投稿",
   window: "窓",
   windowHint: "画面いっぱいに広げる・元に戻す",
@@ -130,7 +130,7 @@ const en: Messages = {
   color: "Color",
   texture: { title: "Texture", none: "None", diagonal: "Diagonal", crosshatch: "Crosshatch", dots: "Dots", vertical: "Vertical", horizontal: "Horizontal" },
   font: { title: "Font", family: "Typeface", sans: "Sans serif", serif: "Serif", monospace: "Monospace", custom: "Enter font name", bold: "Bold", italic: "Italic", vertical: "Vertical" },
-  storedPen: { title: "Stored Pens", save: "Save", empty: "Empty" },
+  storedPen: "Stored Pens",
   submit: "Upload",
   window: "Window",
   windowHint: "Fill the whole window / restore",
@@ -188,7 +188,7 @@ const zhHans: Messages = {
   color: "颜色",
   texture: { title: "纹理", none: "无", diagonal: "斜线", crosshatch: "网格", dots: "圆点", vertical: "竖条纹", horizontal: "横条纹" },
   font: { title: "字体", family: "字族", sans: "无衬线", serif: "衬线", monospace: "等宽", custom: "输入字体名称", bold: "粗体", italic: "斜体", vertical: "竖排" },
-  storedPen: { title: "画笔预设", save: "保存", empty: "空" },
+  storedPen: "画笔预设",
   submit: "投稿",
   window: "窗口",
   windowHint: "铺满整个窗口／还原",
@@ -246,7 +246,7 @@ const zhHant: Messages = {
   color: "顏色",
   texture: { title: "紋理", none: "無", diagonal: "斜線", crosshatch: "網格", dots: "圓點", vertical: "直條紋", horizontal: "橫條紋" },
   font: { title: "字型", family: "字體", sans: "無襯線", serif: "襯線", monospace: "等寬", custom: "輸入字型名稱", bold: "粗體", italic: "斜體", vertical: "直排" },
-  storedPen: { title: "筆刷預設", save: "儲存", empty: "空白" },
+  storedPen: "筆刷預設",
   submit: "投稿",
   window: "視窗",
   windowHint: "填滿整個視窗／還原",
@@ -304,7 +304,7 @@ const ko: Messages = {
   color: "색상",
   texture: { title: "텍스처", none: "없음", diagonal: "사선", crosshatch: "격자", dots: "점", vertical: "세로줄", horizontal: "가로줄" },
   font: { title: "글꼴", family: "글꼴", sans: "고딕체", serif: "명조체", monospace: "고정폭", custom: "글꼴 이름 입력", bold: "굵게", italic: "기울임꼴", vertical: "세로쓰기" },
-  storedPen: { title: "저장한 펜", save: "저장", empty: "비어 있음" },
+  storedPen: "저장한 펜",
   submit: "올리기",
   window: "창",
   windowHint: "창 전체로 넓히기/되돌리기",
@@ -362,7 +362,7 @@ const es: Messages = {
   color: "Color",
   texture: { title: "Textura", none: "Ninguna", diagonal: "Diagonal", crosshatch: "Cuadrícula", dots: "Puntos", vertical: "Vertical", horizontal: "Horizontal" },
   font: { title: "Fuente", family: "Tipo de letra", sans: "Sin remates", serif: "Con remates", monospace: "Monoespaciada", custom: "Escribir nombre de fuente", bold: "Negrita", italic: "Cursiva", vertical: "Vertical" },
-  storedPen: { title: "Pinceles guardados", save: "Guardar", empty: "Vacío" },
+  storedPen: "Pinceles guardados",
   submit: "Enviar",
   window: "Ventana",
   windowHint: "Ocupar toda la ventana / restaurar",
@@ -420,7 +420,7 @@ const pt: Messages = {
   color: "Cor",
   texture: { title: "Textura", none: "Nenhuma", diagonal: "Diagonal", crosshatch: "Grade", dots: "Pontos", vertical: "Vertical", horizontal: "Horizontal" },
   font: { title: "Fonte", family: "Tipo de letra", sans: "Sem serifa", serif: "Com serifa", monospace: "Monoespaçada", custom: "Digitar nome da fonte", bold: "Negrito", italic: "Itálico", vertical: "Vertical" },
-  storedPen: { title: "Pincéis salvos", save: "Salvar", empty: "Vazio" },
+  storedPen: "Pincéis salvos",
   submit: "Enviar",
   window: "Janela",
   windowHint: "Ocupar toda a janela / restaurar",

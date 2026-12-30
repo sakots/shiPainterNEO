@@ -1,78 +1,58 @@
-import { createWindow, keepInside } from "./window";
+import { trackPointer } from "./drag";
+import { rgb } from "./surface";
+import { MAX_MOVE } from "./tap";
 
-const SLOTS = 8;
+/** 指で押し続けて登録するまでの時間（ミリ秒） */
+const HOLD_DELAY = 500;
 
-/** 右クリックでも登録モードでも、同じ枠に現在の設定を保存する。 */
-export function createStoredPenWindow<Pen extends { color: string; label: string }>(
-  container: HTMLElement,
+/** `color` は地の色。`size` を数字で、`label` をツール名として示す。 */
+interface PenFace {
+  color: string;
+  size: number;
+  label: string;
+}
+
+/** 保管ペンの枠を並べた行を作る。押すと `restore` に渡し、右クリックで `capture` の設定に置き換える。 */
+export function createStoredPens<Pen extends PenFace>(
   config: Record<string, string>,
-  labels: { title: string; save: string; empty: string },
+  title: string,
+  initial: readonly Pen[],
   capture: () => Pen,
   restore: (pen: Pen) => void,
-): { open(): void } {
-  let win: HTMLElement | undefined;
-  let saveButton: HTMLButtonElement;
-  let saving = false;
-  const slots: (Pen | undefined)[] = [];
-  const mode = (value: boolean) => {
-    saving = value;
-    saveButton.setAttribute("aria-pressed", String(value));
-  };
-
-  const create = () => {
-    const panel = createWindow("neo-stored-pen-window", labels.title, config, () => {
-      mode(false);
-      panel.remove();
+): HTMLElement {
+  const row = document.createElement("div");
+  row.id = "neo-stored-pens";
+  for (const first of initial) {
+    let pen = first;
+    const slot = document.createElement("div");
+    slot.className = "neo-pen-slot";
+    slot.style.borderColor = config["tool_color_frame"] ?? "#000000";
+    const render = () => {
+      const [r, g, b] = rgb(pen.color);
+      slot.textContent = String(pen.size);
+      slot.title = `${title}: ${pen.label} ${pen.size}`;
+      slot.style.backgroundColor = pen.color;
+      slot.style.color = r! * 299 + g! * 587 + b! * 114 > 128000 ? "#000000" : "#ffffff";
+    };
+    slot.addEventListener("click", () => restore(pen));
+    const store = () => {
+      pen = capture();
+      render();
+    };
+    slot.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      store();
     });
-    panel.classList.add("neo-color-tool-window");
-    const content = document.createElement("div");
-    content.className = "neo-color-tool-content";
-    saveButton = document.createElement("button");
-    saveButton.id = "neo-store-pen";
-    saveButton.type = "button";
-    saveButton.textContent = labels.save;
-    mode(false);
-    saveButton.addEventListener("click", () => mode(!saving));
-    const grid = document.createElement("div");
-    grid.className = "neo-pen-slots";
-    for (let index = 0; index < SLOTS; index++) {
-      const slot = document.createElement("button");
-      slot.type = "button";
-      slot.className = "neo-pen-slot";
-      slot.textContent = String(index + 1);
-      slot.setAttribute("aria-label", `${index + 1}: ${labels.empty}`);
-      const swatch = document.createElement("span");
-      swatch.className = "neo-pen-swatch";
-      slot.prepend(swatch);
-      const save = () => {
-        const pen = capture();
-        slots[index] = pen;
-        swatch.style.backgroundColor = pen.color;
-        slot.title = pen.label;
-        slot.setAttribute("aria-label", `${index + 1}: ${pen.label}`);
-        mode(false);
-      };
-      slot.addEventListener("contextmenu", (event) => {
-        event.preventDefault();
-        save();
-      });
-      slot.addEventListener("click", () => {
-        if (saving) return save();
-        const pen = slots[index];
-        if (pen) restore(pen);
-      });
-      grid.append(slot);
-    }
-    content.append(saveButton, grid);
-    panel.append(content);
-    return panel;
-  };
-
-  return {
-    open() {
-      win ??= create();
-      container.append(win);
-      keepInside(win);
-    },
-  };
+    // 長押しで contextmenu を送らないブラウザがある。離したときの click は、登録したばかりの設定を呼ぶだけで何も変えない
+    slot.addEventListener("pointerdown", (down) => {
+      if (down.pointerType !== "touch" || down.button !== 0) return;
+      const timer = window.setTimeout(store, HOLD_DELAY);
+      trackPointer(slot, down, (event) => {
+        if (Math.max(Math.abs(event.clientX - down.clientX), Math.abs(event.clientY - down.clientY)) > MAX_MOVE) window.clearTimeout(timer);
+      }, () => window.clearTimeout(timer));
+    });
+    render();
+    row.append(slot);
+  }
+  return row;
 }
