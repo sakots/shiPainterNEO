@@ -169,6 +169,9 @@ describe("保管ペン", () => {
     pointer(more, "pointerdown");
     pointer(more, "pointerup");
     extra()[7]!.click();
+    expect(extra()).toHaveLength(0);
+    pointer(more, "pointerdown");
+    pointer(more, "pointerup");
     expect(extra()[7]!.textContent).toBe("1");
     store(extra()[8]!);
     expect(extra()[8]!.textContent).toBe("1");
@@ -206,6 +209,26 @@ describe("保管ペン", () => {
       expect(slots()[1]!.textContent).toBe("4");
       openMore();
       expect(extra(11).textContent).toBe("1");
+    });
+
+    it.each([[0, 6], [1, 5], [2, 4], [3, 4]])("系統 %i のどのツールも、登録して開き直した後に使える", (group, count) => {
+      if (group !== 0) tool(group).click();
+      const pens = [];
+      for (let index = 0; index < count; index++) {
+        if (index === 1 && draw().textContent) choose(draw(), "線楕円");
+        pens.push([tool(group).textContent, draw().textContent, size(), bar("a")]);
+        openMore();
+        extra(index).click();
+        nextTool(tool(group));
+      }
+      boot();
+      for (const [index, pen] of pens.entries()) {
+        slots()[group === 0 ? 1 : 0]!.click();
+        openMore();
+        extra(index).click();
+        expect(selectedTools()).toEqual([group]);
+        expect([tool(group).textContent, draw().textContent, size(), bar("a")]).toEqual(pen);
+      }
     });
 
     it("ほかのタブで登録した枠を消さない", () => {
@@ -254,6 +277,28 @@ describe("保管ペン", () => {
         vi.mocked(Object.getOwnPropertyDescriptor(window, "localStorage")!.get!).mockRestore();
       }
     });
+  });
+
+  it("▼を押した指が少しずれて枠の上で離れても、開いたままで登録も呼び出しもしない", () => {
+    const more = byId("neo-pen-more");
+    const last = () => document.querySelector<HTMLElement>(".neo-pen-list > .neo-pen-slot:last-child")!;
+    const touch = (target: EventTarget, type: string, clientY = 0) =>
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientY }));
+    touch(more, "pointerdown");
+    touch(last(), "pointerup", -9);
+    expect(last().textContent).toBe("＋");
+    last().click();
+    expect(list()).toBeNull();
+    touch(more, "pointerdown");
+    touch(last(), "pointerup", -9);
+    expect(last().textContent).toBe("0");
+  });
+
+  it("押したまま空の枠の上で離しても、登録しない", () => {
+    pointer(byId("neo-pen-more"), "pointerdown");
+    const first = document.querySelector<HTMLElement>(".neo-pen-list > .neo-pen-slot")!;
+    pointer(first, "pointerup", 0, -90);
+    expect(first.textContent).toBe("＋");
   });
 
   it("追加の枠は、キャンバスを押すと描かずに閉じる", () => {
