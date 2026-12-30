@@ -1,0 +1,23 @@
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# 行末の空白2つは改行を表す
+[*.md]
+trim_trailing_whitespace = false
+
+# Java版の資料（Shift_JIS を含む）はそのまま残す
+[archive/**]
+charset = unset
+end_of_line = unset
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
