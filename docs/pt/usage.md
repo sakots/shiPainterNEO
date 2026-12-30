@@ -8,7 +8,7 @@ Esta é uma explicação para quem desenha na tela do programa. O ShiPainterNEO 
 
 - **Barra superior:** contém os botões "Enviar", "Janela", "Refazer", "Desfazer" e "Preencher".
 - **Tela de desenho:** a área central onde você desenha.
-- **Canto inferior esquerdo:** mostra o nome e a versão do ShiPainterNEO.
+- **Canto inferior esquerdo:** mostra o nome e a versão do ShiPainterNEO. Ao clicar, [oekakibbs.moe](https://oekakibbs.moe) abre em uma nova aba. O desenho em andamento é mantido.
 - **Barra de ferramentas ("Ferramentas"):** contém os botões de ferramenta, de método de desenho e de máscara, além da paleta, dos controles deslizantes RGBA e das linhas de tamanho, de pincéis salvos e de camada. Arraste a parte do título para movê-la. Ela não sai da tela do programa.
 - **Janela de camadas:** controla a seleção, a opacidade e a visibilidade das camadas. Abre quando você clica pela primeira vez na linha de camada.
 

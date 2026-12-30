@@ -8,7 +8,7 @@ Esta guía está dirigida a quienes dibujan en la pantalla de dibujo. ShiPainter
 
 - **Barra superior:** contiene los botones «Enviar», «Ventana», «Rehacer», «Deshacer» y «Rellenar».
 - **Lienzo:** es la zona central, donde se dibuja.
-- **Esquina inferior izquierda:** muestra el nombre y la versión de ShiPainterNEO.
+- **Esquina inferior izquierda:** muestra el nombre y la versión de ShiPainterNEO. Al pulsarlo se abre [oekakibbs.moe](https://oekakibbs.moe) en una pestaña nueva. El dibujo en curso se conserva.
 - **Barra de herramientas («Útiles»):** contiene los botones de herramientas, de método de dibujo y de máscara, además de la paleta, los controles deslizantes RGBA, el tamaño, los pinceles guardados y la fila de capas. Se puede mover arrastrando la zona del título. No sale de la pantalla de dibujo.
 - **Ventana de capas («Capa»):** sirve para seleccionar las capas y manejar su opacidad y su visibilidad. Se abre al hacer clic por primera vez en la fila de capas.
 
