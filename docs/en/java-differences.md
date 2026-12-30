@@ -58,7 +58,7 @@ The displayed colors of overlaid layers and the layer opacity levels (256 levels
 Small differences in the screen and operation:
 
 - **Texture and Font:** As in the Java version, you choose them by long-pressing Color. The window designs and the texture patterns (16 kinds) are our own, and they have not been compared with the Java version in detail.
-- **Stored pens:** In the Java version, you choose them by long-pressing Color. Here, three slots are placed below the size row, as in PaintBBS NEO.
+- **Stored pens:** In the Java version, you choose them by long-pressing Color. Here, three slots are placed below the size row, as in PaintBBS NEO, and "▼" opens 12 more.
 - **RGBA sliders and size row:** Because the base width differs from the Java version, only the proportional relationship is matched for how much the value changes per dot of movement. There is no red frame during operation.
 - **Draw method for Copy and Text:** In the Java version, the draw method button is blank for Copy. Here it shows "Rect" so you can tell how the area is enclosed. In the Java version, choosing another draw method for Copy or Text turns it into a tool that draws ordinary lines and shapes; this is not reproduced.
 - **Switching tools:** In the Java version, each press of the selected tool button switches to the next tool in the same group. Here it opens a list to choose from, like the draw method and mask buttons.

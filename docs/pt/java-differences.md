@@ -58,7 +58,7 @@ As cores exibidas com as camadas sobrepostas e os níveis de opacidade das camad
 Pequenas diferenças de tela e de operação:
 
 - **Textura e Fonte:** como na versão Java, são escolhidas mantendo "Cor" pressionado. O desenho das janelas e os padrões de textura (16 tipos) são próprios e não foram comparados em detalhe com a versão Java.
-- **Pincéis salvos:** na versão Java, são escolhidos mantendo "Cor" pressionado. Aqui, três espaços ficam abaixo da linha de tamanho, como no PaintBBS NEO.
+- **Pincéis salvos:** na versão Java, são escolhidos mantendo "Cor" pressionado. Aqui, três espaços ficam abaixo da linha de tamanho, como no PaintBBS NEO, e "▼" abre outros 12.
 - **Controles deslizantes RGBA e linha de tamanho:** como a largura da base é diferente da versão Java, a mudança do valor ao mover 1 pixel segue apenas a relação proporcional. A moldura vermelha durante a operação não aparece.
 - **Método de desenho de Copiar e Texto:** na versão Java, o botão do método de desenho fica em branco com Copiar. Aqui ele mostra "Quadro", para indicar como a área é delimitada. Na versão Java, ao escolher outro método com Copiar ou Texto, a ferramenta passa a desenhar linhas e formas comuns; isso não é reproduzido.
 - **Troca de ferramenta:** na versão Java, cada vez que se pressiona o botão da ferramenta selecionada, ele muda para a próxima do mesmo grupo. Aqui se abre uma lista para escolher, como nos botões de método de desenho e de máscara.
