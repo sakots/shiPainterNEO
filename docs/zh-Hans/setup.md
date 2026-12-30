@@ -57,7 +57,7 @@
 | `color_bk` | 绘图界面的背景色 | `#ccccff` |
 | `color_bk2` | 绘图界面背景的网格颜色 | `#bbbbff` |
 | `tool_color_button` | 工具按钮的背景色 | `#e8dfae` |
-| `tool_color_button2` | 绘制方式和蒙版按钮、滑块两端的按钮，以及大小行的背景色 | `#f8daaa` |
+| `tool_color_button2` | 绘制方式和蒙版按钮、滑块两端的按钮，大小行，以及画笔预设的空格子和“▼”的背景色 | `#f8daaa` |
 | `tool_color_text` | 工具栏的文字、按钮的线条图案、大小箭头的颜色 | `#773333` |
 | `tool_color_frame` | 工具栏的边框颜色 | `#000000` |
 | `tool_color_bar` | 滑块、图层行的底色 | `#ddddff` |

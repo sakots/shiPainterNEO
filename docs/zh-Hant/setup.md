@@ -57,7 +57,7 @@
 | `color_bk` | 繪圖畫面的背景色 | `#ccccff` |
 | `color_bk2` | 繪圖畫面背景的格線顏色 | `#bbbbff` |
 | `tool_color_button` | 工具按鈕的背景色 | `#e8dfae` |
-| `tool_color_button2` | 繪製方式與遮罩按鈕、滑桿兩端的按鈕，以及大小列的背景色 | `#f8daaa` |
+| `tool_color_button2` | 繪製方式與遮罩按鈕、滑桿兩端的按鈕，大小列，以及筆刷預設的空格子和「▼」的背景色 | `#f8daaa` |
 | `tool_color_text` | 工具列的文字、按鈕的線條圖示、大小箭頭的顏色 | `#773333` |
 | `tool_color_frame` | 工具列的框線顏色 | `#000000` |
 | `tool_color_bar` | 滑桿、圖層列的底色 | `#ddddff` |

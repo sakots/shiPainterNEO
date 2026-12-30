@@ -14,7 +14,7 @@ Esta é uma explicação para quem desenha na tela do programa. O ShiPainterNEO 
 
 ## Substituir o clique direito com o dedo
 
-Em dispositivos com toque, o botão "Dir." flutua na borda direita da tela. Se ele atrapalhar, arraste-o para cima ou para baixo. Depois de pressionar "Dir.", o próximo ponto pressionado é tratado como clique direito, uma única vez. Isso serve para as seguintes operações: pegar uma cor da tela de desenho, registrar uma cor na paleta, definir a cor da máscara, alternar os controles deslizantes para H, S e B, e alternar a visibilidade na linha de camada. Pressione "Dir." novamente para cancelar.
+Em dispositivos com toque, o botão "Dir." flutua na borda direita da tela. Se ele atrapalhar, arraste-o para cima ou para baixo. Depois de pressionar "Dir.", o próximo ponto pressionado é tratado como clique direito, uma única vez. Isso serve para as seguintes operações: pegar uma cor da tela de desenho, registrar uma cor na paleta, definir a cor da máscara, salvar um pincel, alternar os controles deslizantes para H, S e B, e alternar a visibilidade na linha de camada. Pressione "Dir." novamente para cancelar.
 
 ## Desenhar
 
@@ -133,7 +133,9 @@ Nos três espaços abaixo da linha de tamanho, você pode guardar os pincéis e 
 - **Salvar:** clique no espaço com o botão direito. Com o dedo, mantenha-o pressionado, ou pressione "Dir." e depois o espaço.
 - **Mais espaços:** pressione "▼", na ponta direita, para abrir outros 12 espaços. Os vazios mostram "＋"; pressione um deles para salvar a configuração atual. Os preenchidos funcionam como os três primeiros. A lista fecha quando você recupera um espaço ou pressiona fora dela.
 
-São salvos a ferramenta, o método de desenho, a cor, A, o tamanho, a máscara, a textura e a fonte. No grupo da borracha a cor não é salva, por isso recuperá-la não muda a cor atual. Os três itens iniciais não mudam a máscara, a textura nem a fonte. O que foi salvo fica no navegador e continua disponível na próxima vez que você abrir a página. Os BBS de um mesmo site compartilham esses pincéis. Limpar os dados do site apaga tudo. Com Shift+clique, o espaço volta ao estado inicial.
+São salvos a ferramenta, o método de desenho, a cor, A, o tamanho, a máscara, a textura e a fonte. No grupo da borracha a cor não é salva, por isso recuperá-la não muda a cor atual. Os três itens iniciais não mudam a máscara, a textura nem a fonte.
+
+O que foi salvo fica no navegador e continua disponível na próxima vez que você abrir a página. Os BBS de um mesmo site compartilham esses pincéis. Limpar os dados do site apaga tudo. Com Shift+clique, o espaço volta ao estado inicial.
 
 ## Camadas
 

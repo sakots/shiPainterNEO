@@ -57,7 +57,7 @@ Todos os valores são tratados como strings. Cores formadas por `#` e 5 dígitos
 | `color_bk` | Cor de fundo da tela do programa | `#ccccff` |
 | `color_bk2` | Cor da grade no fundo da tela do programa | `#bbbbff` |
 | `tool_color_button` | Cor de fundo dos botões de ferramenta | `#e8dfae` |
-| `tool_color_button2` | Cor de fundo dos botões de método de desenho e de máscara, dos botões nas pontas dos controles deslizantes e da linha de tamanho | `#f8daaa` |
+| `tool_color_button2` | Cor de fundo dos botões de método de desenho e de máscara, dos botões nas pontas dos controles deslizantes, da linha de tamanho e dos espaços vazios e do "▼" dos pincéis salvos | `#f8daaa` |
 | `tool_color_text` | Cor do texto da barra de ferramentas, das figuras de linha dos botões e das setas de tamanho | `#773333` |
 | `tool_color_frame` | Cor da moldura da barra de ferramentas | `#000000` |
 | `tool_color_bar` | Cor de base dos controles deslizantes e da linha de camada | `#ddddff` |

@@ -57,7 +57,7 @@
 | `color_bk` | 描画画面の背景色 | `#ccccff` |
 | `color_bk2` | 描画画面の背景の格子の色 | `#bbbbff` |
 | `tool_color_button` | ツールボタンの背景色 | `#e8dfae` |
-| `tool_color_button2` | 描画方法・マスクのボタン、スライダーの両端のボタン、サイズの行の背景色 | `#f8daaa` |
+| `tool_color_button2` | 描画方法・マスクのボタン、スライダーの両端のボタン、サイズの行、保管ペンの空の枠と「▼」の背景色 | `#f8daaa` |
 | `tool_color_text` | ツールバーの文字、ボタンの線の絵、サイズの矢印の色 | `#773333` |
 | `tool_color_frame` | ツールバーの枠の色 | `#000000` |
 | `tool_color_bar` | スライダー・レイヤーの行の地の色 | `#ddddff` |
