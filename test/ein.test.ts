@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
@@ -53,7 +54,7 @@ const setAlpha255 = () => {
 /** Ein（黒）をサイズ size にして選ぶ */
 const ein = (size: number) => {
   const button = document.getElementById("neo-tool0")!;
-  for (let i = 0; i < 4; i++) button.click();
+  for (let i = 0; i < 4; i++) nextTool(button);
   palette(0);
   const down = document.querySelector<HTMLElement>(".neo-size-down")!;
   for (let i = 0; i < size; i++) down.click();

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
@@ -90,7 +91,7 @@ describe("鉛筆の手書きで描く", () => {
   });
 
   it("図形を描かないツールでは、手書き以外の描画方法で描かない", () => {
-    document.getElementById("neo-tool0")!.click();
+    nextTool(document.getElementById("neo-tool0")!);
     chooseDraw("四角");
     stroke([10, 20], [30, 20]);
     expect(pixel(20, 20)).toEqual(gray(255));
@@ -165,13 +166,13 @@ describe("四角で塗る", () => {
 
   it("消しゴムの四角は範囲を消し、水彩の四角は描かない", () => {
     stroke([10, 50], [200, 50]);
-    document.getElementById("neo-tool3")!.click();
+    nextTool(document.getElementById("neo-tool3")!);
     chooseDraw("四角");
     stroke([50, 40], [80, 60]);
     expect(pixel(60, 50)).toEqual(gray(255));
     expect(pixel(90, 50)).toEqual(gray(0));
-    document.getElementById("neo-tool0")!.click();
-    document.getElementById("neo-tool0")!.click();
+    nextTool(document.getElementById("neo-tool0")!);
+    nextTool(document.getElementById("neo-tool0")!);
     chooseDraw("四角");
     stroke([100, 100], [150, 150]);
     expect(pixel(120, 120)).toEqual(gray(255));
@@ -226,14 +227,14 @@ describe("楕円で塗る", () => {
   it("消しゴムの楕円は楕円の内側だけを消し、水彩の楕円は描かない", () => {
     chooseDraw("四角");
     stroke([10, 40], [80, 100]);
-    document.getElementById("neo-tool3")!.click();
+    nextTool(document.getElementById("neo-tool3")!);
     chooseDraw("楕円");
     stroke([20, 50], [61, 91]);
     expect(pixel(40, 70)).toEqual(gray(255));
     expect(pixel(20, 50)).toEqual(gray(0));
     expect(pixel(70, 70)).toEqual(gray(0));
-    document.getElementById("neo-tool0")!.click();
-    document.getElementById("neo-tool0")!.click();
+    nextTool(document.getElementById("neo-tool0")!);
+    nextTool(document.getElementById("neo-tool0")!);
     chooseDraw("楕円");
     stroke([100, 100], [150, 150]);
     expect(pixel(125, 125)).toEqual(gray(255));
@@ -286,7 +287,7 @@ describe("線楕円で輪郭を描く", () => {
     chooseDraw("四角");
     setAlpha(255);
     stroke([10, 40], [80, 100]);
-    document.getElementById("neo-tool3")!.click();
+    nextTool(document.getElementById("neo-tool3")!);
     chooseDraw("線楕円");
     stroke([20, 50], [61, 91]);
     expect(pixel(40, 50)).toEqual(gray(255));
@@ -300,7 +301,7 @@ it.each([["消しゴム", 1], ["薄消し", 2], ["四角消し", 3]])("%sの塗�
   stroke([10, 10], [30, 30]);
   document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(5)")!.click();
   stroke([30, 10], [50, 30]);
-  for (let i = 0; i < clicks; i++) document.getElementById("neo-tool3")!.click();
+  for (let i = 0; i < clicks; i++) nextTool(document.getElementById("neo-tool3")!);
   setAlpha(125);
   chooseDraw("塗潰し");
   stroke([20, 20]);
@@ -393,7 +394,7 @@ describe("塗潰しで塗る", () => {
     redo();
     // 消しゴム・水彩・ペン
     for (const [group, clicks] of [[3, 1], [0, 2], [0, 2]] as const) {
-      for (let i = 0; i < clicks; i++) document.getElementById(`neo-tool${group}`)!.click();
+      for (let i = 0; i < clicks; i++) nextTool(document.getElementById(`neo-tool${group}`)!);
       chooseDraw("塗潰し");
       document.querySelector<HTMLElement>("#neo-palette .neo-color-tip:nth-child(1)")!.click();
       stroke([150, 150]);
@@ -433,15 +434,15 @@ describe("線四角で枠を描く", () => {
 
   it("消しゴムの線四角は枠を消し、水彩の線四角は描かない", () => {
     for (let y = 40; y < 80; y++) stroke([10, y], [200, y]);
-    document.getElementById("neo-tool3")!.click();
+    nextTool(document.getElementById("neo-tool3")!);
     chooseDraw("線四角");
     // 消しの既定サイズ 13 → 14 ドットの枠
     stroke([20, 40], [70, 79]);
     expect(pixel(20, 60)).toEqual(gray(255));
     expect(pixel(33, 60)).toEqual(gray(255));
     expect(pixel(34, 60)).toEqual(gray(0));
-    document.getElementById("neo-tool0")!.click();
-    document.getElementById("neo-tool0")!.click();
+    nextTool(document.getElementById("neo-tool0")!);
+    nextTool(document.getElementById("neo-tool0")!);
     chooseDraw("線四角");
     stroke([100, 100], [150, 150]);
     expect(pixel(100, 120)).toEqual(gray(255));
@@ -510,8 +511,8 @@ describe("ベジェで描く", () => {
     chooseDraw("ベジェ");
     stroke([30, 150], [250, 150]);
     click(90, 60);
-    document.getElementById("neo-tool1")!.click();
-    document.getElementById("neo-tool0")!.click();
+    nextTool(document.getElementById("neo-tool1")!);
+    nextTool(document.getElementById("neo-tool0")!);
     click(210, 250);
     expect((document.getElementById("neo-line-preview") as HTMLCanvasElement).hidden).toBe(true);
     for (const [x, y] of onCurve) expect(pixel(x, y)).toEqual(gray(255));
@@ -564,7 +565,7 @@ describe("曲線でなぞって描く", () => {
 
 it("左右は逆向きに囲った範囲だけを反転し、取り消し・やり直しできる", () => {
   stroke([10, 20], [13, 20]);
-  for (let i = 0; i < 2; i++) document.getElementById("neo-tool2")!.click();
+  for (let i = 0; i < 2; i++) nextTool(document.getElementById("neo-tool2")!);
   stroke([16, 22], [11, 19]);
   const row = () => [10, 11, 12, 13, 14, 15, 16].map((x) => pixel(x, 20)[0]);
   expect(row()).toEqual([0, 255, 255, 255, 0, 0, 255]);
@@ -576,7 +577,7 @@ it("左右は逆向きに囲った範囲だけを反転し、取り消し・や�
 
 it("上下は枠内の行だけを入れ替え、取り消し・やり直しできる", () => {
   stroke([10, 20], [14, 20]);
-  for (let i = 0; i < 3; i++) document.getElementById("neo-tool2")!.click();
+  for (let i = 0; i < 3; i++) nextTool(document.getElementById("neo-tool2")!);
   stroke([11, 20], [16, 25]);
   const samples = () => [[10, 20], [11, 20], [11, 24], [14, 24], [11, 25]].map(([x, y]) => pixel(x!, y!)[0]);
   expect(samples()).toEqual([0, 255, 0, 255, 255]);
@@ -588,7 +589,7 @@ it("上下は枠内の行だけを入れ替え、取り消し・やり直しで�
 
 describe("描画方法を変えた反転・傾け", () => {
   const select = (times: number) => {
-    for (let i = 0; i < times; i++) document.getElementById("neo-tool2")!.click();
+    for (let i = 0; i < times; i++) nextTool(document.getElementById("neo-tool2")!);
   };
   const black = (points: number[][]) => points.map(([x, y]) => pixel(x!, y!)[0] === 0);
   const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(4)")!.click();
@@ -629,7 +630,7 @@ describe("描画方法を変えた反転・傾け", () => {
 });
 
 describe("消しゴム", () => {
-  const select = () => document.getElementById("neo-tool3")!.click();
+  const select = () => nextTool(document.getElementById("neo-tool3")!);
   const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 2})`)!.click();
 
   it("A255で下のレイヤーが見え、1本の消しゴムを取り消し・やり直しできる", () => {
@@ -683,7 +684,7 @@ describe("消しゴム", () => {
 
 describe("薄消し", () => {
   const select = () => {
-    for (let i = 0; i < 2; i++) document.getElementById("neo-tool3")!.click();
+    for (let i = 0; i < 2; i++) nextTool(document.getElementById("neo-tool3")!);
   };
   const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 2})`)!.click();
 
@@ -759,7 +760,7 @@ describe("全消し", () => {
     return confirm;
   };
   const select = () => {
-    for (let i = 0; i < 4; i++) document.getElementById("neo-tool3")!.click();
+    for (let i = 0; i < 4; i++) nextTool(document.getElementById("neo-tool3")!);
   };
   const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 2})`)!.click();
 
@@ -818,7 +819,7 @@ describe("全消し", () => {
 
 describe("四角消し", () => {
   const select = () => {
-    for (let i = 0; i < 3; i++) document.getElementById("neo-tool3")!.click();
+    for (let i = 0; i < 3; i++) nextTool(document.getElementById("neo-tool3")!);
   };
   const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 2})`)!.click();
 
@@ -940,7 +941,7 @@ describe("四角消し", () => {
 
 describe("傾け", () => {
   const select = () => {
-    for (let i = 0; i < 4; i++) document.getElementById("neo-tool2")!.click();
+    for (let i = 0; i < 4; i++) nextTool(document.getElementById("neo-tool2")!);
   };
 
   it("左上を基準に時計回りに回転し、元と回転先を一度に取り消し・やり直しできる", () => {
@@ -993,7 +994,7 @@ it("鉛筆の線四角で、筆の上限より太い枠を描ける", () => {
 });
 
 describe("コピー", () => {
-  const copy = () => document.getElementById("neo-tool2")!.click();
+  const copy = () => nextTool(document.getElementById("neo-tool2")!);
   const historyButton = (n: number) => document.querySelector<HTMLButtonElement>(`#neo-topbar button:nth-child(${n + 2})`)!.click();
 
   it("元を残し、透明部分も貼り付け先を置き換え、取り消し・やり直しできる", () => {
@@ -1065,7 +1066,7 @@ describe("コピー", () => {
       pointer(canvas(), "pointercancel", 65, 20);
     }
     if (method === "ツール切り替え") {
-      document.getElementById("neo-tool1")!.click();
+      nextTool(document.getElementById("neo-tool1")!);
       copy();
     }
     stroke([20, 20], [65, 20]);
@@ -1221,7 +1222,7 @@ describe("マスク", () => {
     pointer([...document.querySelectorAll(".neo-list > *")].find((item) => item.textContent === label)!, "pointerup", 0, 0);
   };
   const click = (id: string, times: number) => {
-    for (let i = 0; i < times; i++) document.getElementById(id)!.click();
+    for (let i = 0; i < times; i++) nextTool(document.getElementById(id)!);
   };
   /** 赤 (10〜50) と黒 (50〜90) を並べて塗り、赤をマスクの色にして `label` を選び、青に持ち替える */
   const paintPair = (label: string) => {
@@ -1283,7 +1284,7 @@ describe("マスク", () => {
     stroke([10, 10], [50, 90]);
     chooseMask("マスク");
     swatch(8);
-    document.getElementById("neo-tool0")!.click();
+    nextTool(document.getElementById("neo-tool0")!);
     stroke([20, 40], [80, 40]);
     // 赤が混ざれば、白と青 (128, 128, 255) の間より青の成分が下がる
     for (let x = 50; x < 80; x++) expect(pixel(x, 40)[2]).toBeGreaterThanOrEqual(254);

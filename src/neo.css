@@ -328,6 +328,14 @@
   pointer-events: none;
 }
 
+/* 名前が長いツールで文字に重ならないよう、空いている左上に置く */
+.neo-has-list:is([id^="neo-tool"], #neo-color)::after {
+  top: 2px;
+  right: auto;
+  bottom: auto;
+  left: 2px;
+}
+
 .neo-mask-color {
   position: absolute;
   top: 1px;

@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 let shown: ImageData;
 const canvas = () => document.querySelector<HTMLCanvasElement>("#neo-canvas")!;
@@ -50,7 +51,7 @@ beforeEach(() => {
 });
 
 const selectText = () => {
-  for (let i = 0; i < 4; i++) document.getElementById("neo-tool1")!.click();
+  for (let i = 0; i < 4; i++) nextTool(document.getElementById("neo-tool1")!);
 };
 
 it("変換中は描かず、位置を変えてから文字を確定・取り消し・やり直しできる", () => {
@@ -97,7 +98,7 @@ it.each(["空白", "Esc", "ツール切り替え", "A0", "キャンバス外"])(
   }
   point(30, reason === "キャンバス外" ? 0 : 40);
   editor().value = reason === "空白" ? "  " : "ABC";
-  if (reason === "ツール切り替え") document.getElementById("neo-tool1")!.click();
+  if (reason === "ツール切り替え") nextTool(document.getElementById("neo-tool1")!);
   else key(reason === "Esc" ? "Escape" : "Enter");
   expect(editor().hidden).toBe(true);
   expect(rgb(30, 39)).toEqual([255, 255, 255]);

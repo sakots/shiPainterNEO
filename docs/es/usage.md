@@ -18,7 +18,7 @@ En los dispositivos táctiles, el botón «Der.» flota en el borde derecho de l
 
 ## Dibujar
 
-1. Elija una herramienta con los botones de herramientas de la barra de herramientas. Cada vez que pulsa el mismo botón, se pasa a la siguiente herramienta del mismo grupo.
+1. Elija una herramienta con los botones de herramientas de la barra de herramientas. Al pulsar un botón se selecciona la herramienta que muestra. Si pulsa de nuevo el botón seleccionado, se abre una lista con las herramientas del mismo grupo para elegir otra.
 2. Pulse el botón de método de dibujo, marcado con «▼», para abrir la lista y pulse una de estas opciones: «A mano», «Curva», «Recta», «Bézier», «Cuadro», «Marco», «Óvalo», «Aro» o «Relleno». También puede mantener pulsado el botón y soltarlo sobre la opción.
 3. Mantenga pulsado sobre el lienzo y deslice para dibujar en la capa seleccionada. Aunque el puntero salga del lienzo, se sigue dibujando hasta que suelte.
 

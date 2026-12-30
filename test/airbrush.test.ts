@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
@@ -41,8 +42,8 @@ const palette = (index: number) => document.querySelectorAll<HTMLElement>("#neo-
 const undo = () => [...document.querySelectorAll<HTMLElement>("#neo-topbar button")].find((b) => b.textContent === "戻る")!.click();
 /** エアブラシ（黒）を選ぶ */
 const airbrush = () => {
-  document.getElementById("neo-tool0")!.click();
-  document.getElementById("neo-tool0")!.click();
+  nextTool(document.getElementById("neo-tool0")!);
+  nextTool(document.getElementById("neo-tool0")!);
   palette(0);
 };
 const setAlpha255 = () => {

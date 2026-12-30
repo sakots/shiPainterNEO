@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
@@ -97,11 +98,11 @@ describe("ツールごとの不透明度", () => {
     [2, [255, 255, 255, 255]],
     [3, [255, 255, 255, 255]],
   ])("系統 %i の初期値", (group, alphas) => {
-    if (group !== 0) tool(group).click();
+    if (group !== 0) nextTool(tool(group));
     const seen = [];
     for (let i = 0; i < alphas.length; i++) {
       seen.push(label("a"));
-      tool(group).click();
+      nextTool(tool(group));
     }
     expect(seen).toEqual(alphas.map((alpha) => `A${alpha}`));
   });
@@ -110,9 +111,9 @@ describe("ツールごとの不透明度", () => {
     pressBar("a", 114);
     pressBar("r", 133);
     expect(label("a")).toBe("A71");
-    tool(0).click();
+    nextTool(tool(0));
     expect([label("a"), label("r")]).toEqual(["A180", "R168"]);
-    for (let i = 0; i < 5; i++) tool(0).click();
+    for (let i = 0; i < 5; i++) nextTool(tool(0));
     expect([label("a"), label("r")]).toEqual(["A71", "R168"]);
   });
 });

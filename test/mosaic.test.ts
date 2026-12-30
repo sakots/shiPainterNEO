@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
@@ -63,7 +64,7 @@ const paintRedWithBlackLine = () => {
 /** モザイクを選び、サイズを size にする */
 const mosaic = (size: number) => {
   const button = document.getElementById("neo-tool0")!;
-  for (let i = 0; i < 5; i++) button.click();
+  for (let i = 0; i < 5; i++) nextTool(button);
   sizeDown(size);
 };
 

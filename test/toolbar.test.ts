@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 const boot = (params: Record<string, string> = {}) => {
   Neo.params = { paintbbs: params };
@@ -79,7 +80,7 @@ describe("カラーメニュー", () => {
   });
 
   it("保管ペンの登録で、別のツールから色・描画方法・A・サイズを戻せる", () => {
-    tool(0).click();
+    nextTool(tool(0));
     choose(draw(), "直線");
     document.querySelectorAll<HTMLElement>("#neo-palette .neo-color-tip")[4]!.click();
     document.querySelector<HTMLElement>(".neo-size-up")!.click();
@@ -90,7 +91,7 @@ describe("カラーメニュー", () => {
     const slot = document.querySelector<HTMLButtonElement>("#neo-stored-pen-window .neo-pen-slot")!;
     byId("neo-store-pen").click();
     slot.click();
-    tool(1).click();
+    nextTool(tool(1));
     document.querySelectorAll<HTMLElement>("#neo-palette .neo-color-tip")[0]!.click();
     slot.click();
     expect(toolLabels()[0]).toBe("水彩");
@@ -118,27 +119,34 @@ describe("ツールの系統と切り替え", () => {
     [1, ["覆い焼き", "焼き込み", "ぼかし", "ABC", "結合"]],
     [2, ["コピー", "左右反転", "上下反転", "傾け"]],
     [3, ["消しゴム", "薄消し", "四角消し", "全消し"]],
-  ])("系統 %i は順に切り替わり、最後から先頭に戻る", (group, names) => {
+  ])("系統 %i は、選択中のボタンの一覧から選ぶ", (group, names) => {
     if (group !== 0) tool(group).click();
-    const seen = [tool(group).textContent];
-    for (let i = 0; i < names.length; i++) {
-      tool(group).click();
-      seen.push(tool(group).textContent);
+    pointer(tool(group), "pointerdown");
+    expect([...list()!.children].map((item) => item.textContent)).toEqual(names);
+    pointer(document.body, "pointerup");
+    expect(tool(group).textContent).toBe(names[0]);
+    for (const name of [...names].reverse()) {
+      choose(tool(group), name);
+      expect(list()).toBeNull();
+      expect(tool(group).textContent).toBe(name);
+      expect(selectedTools()).toEqual([group]);
     }
-    expect(seen).toEqual([...names, names[0]]);
-    expect(selectedTools()).toEqual([group]);
   });
 
-  it("未選択のボタンを押すと表示はそのままで選択状態だけ移る", () => {
+  it("未選択のボタンを押すと、一覧を開かず選択状態だけ移る", () => {
+    pointer(tool(1), "pointerdown");
+    expect(list()).toBeNull();
+    pointer(tool(1), "pointerup");
     tool(1).click();
+    expect(list()).toBeNull();
     expect(tool(1).textContent).toBe("覆い焼き");
     expect(selectedTools()).toEqual([1]);
   });
 
   it("他の系統から戻ると前の表示のまま選択される", () => {
-    tool(0).click();
-    tool(1).click();
-    tool(0).click();
+    nextTool(tool(0));
+    nextTool(tool(1));
+    nextTool(tool(0));
     expect(tool(0).textContent).toBe("水彩");
     expect(selectedTools()).toEqual([0]);
   });
@@ -148,11 +156,11 @@ describe("描画方法", () => {
   it("ツールごとの初期値を表示する", () => {
     const seen: (string | null)[] = [];
     for (const group of [0, 1, 2, 3]) {
-      if (group !== 0) tool(group).click();
+      if (group !== 0) nextTool(tool(group));
       const count = [6, 5, 4, 4][group] ?? 0;
       for (let i = 0; i < count; i++) {
         seen.push(draw().textContent);
-        tool(group).click();
+        nextTool(tool(group));
       }
     }
     expect(seen).toEqual([
@@ -167,9 +175,9 @@ describe("描画方法", () => {
     choose(draw(), "直線");
     expect(list()).toBeNull();
     expect(draw().textContent).toBe("直線");
-    tool(0).click();
+    nextTool(tool(0));
     expect(draw().textContent).toBe("手書き");
-    for (let i = 0; i < 5; i++) tool(0).click();
+    for (let i = 0; i < 5; i++) nextTool(tool(0));
     expect(tool(0).textContent).toBe("鉛筆");
     expect(draw().textContent).toBe("直線");
   });
@@ -188,7 +196,7 @@ describe("描画方法", () => {
   });
 
   it("描画方法なしのツールでは一覧を開かない", () => {
-    for (let i = 0; i < 4; i++) tool(3).click();
+    for (let i = 0; i < 4; i++) nextTool(tool(3));
     pointer(draw(), "pointerdown");
     expect(list()).toBeNull();
   });
@@ -236,6 +244,30 @@ describe("タップで開く一覧", () => {
     expect(mask().textContent).toBe("通常");
   });
 
+  it("ツールは 1 回目のタップで選び、2 回目で一覧を開き、項目のタップで替える", () => {
+    tap(tool(3));
+    expect(selectedTools()).toEqual([3]);
+    expect(list()).toBeNull();
+    tap(tool(3));
+    expect(tool(3).textContent).toBe("消しゴム");
+    tap(item("四角消し"));
+    expect(list()).toBeNull();
+    expect(tool(3).textContent).toBe("四角消し");
+    tap(tool(3));
+    tap(tool(3));
+    expect(list()).toBeNull();
+    expect(tool(3).textContent).toBe("四角消し");
+  });
+
+  it("ツールの一覧を開いたまま別のツールを押すと、閉じてそのツールを選ぶ", () => {
+    tap(tool(0));
+    expect(list()).not.toBeNull();
+    tap(tool(2));
+    expect(list()).toBeNull();
+    expect(selectedTools()).toEqual([2]);
+    expect(toolLabels()).toEqual(["鉛筆", "覆い焼き", "コピー", "消しゴム"]);
+  });
+
   it("別の一覧を開くと、前の一覧を閉じる", () => {
     tap(draw());
     tap(mask());
@@ -245,9 +277,10 @@ describe("タップで開く一覧", () => {
 
   it("一覧が開くボタンにだけ印を付ける", () => {
     const marked = () => [...document.querySelectorAll(".neo-has-list")].map((element) => element.id);
-    expect(marked()).toEqual(["neo-color", "neo-draw", "neo-mask"]);
-    for (let i = 0; i < 4; i++) tool(3).click();
-    expect(marked()).toEqual(["neo-color", "neo-mask"]);
+    const tools = ["neo-tool0", "neo-tool1", "neo-tool2", "neo-tool3"];
+    expect(marked()).toEqual([...tools, "neo-color", "neo-draw", "neo-mask"]);
+    for (let i = 0; i < 4; i++) nextTool(tool(3));
+    expect(marked()).toEqual([...tools, "neo-color", "neo-mask"]);
   });
 });
 
@@ -256,7 +289,7 @@ describe("ボタンの画像", () => {
 
   it("ツールを切り替えると画像も変わる", () => {
     const pencil = icon(tool(0));
-    tool(0).click();
+    nextTool(tool(0));
     expect(pencil).not.toBeNull();
     expect(icon(tool(0))).not.toBeNull();
     expect(icon(tool(0))).not.toBe(pencil);
@@ -265,10 +298,10 @@ describe("ボタンの画像", () => {
   it("19 ツールすべてに異なる画像がある", () => {
     const icons = new Set<string | null>();
     [6, 5, 4, 4].forEach((count, group) => {
-      tool(group).click();
+      nextTool(tool(group));
       for (let i = 0; i < count; i++) {
         icons.add(icon(tool(group)));
-        tool(group).click();
+        nextTool(tool(group));
       }
     });
     icons.delete(null);
@@ -284,7 +317,7 @@ describe("ボタンの画像", () => {
   });
 
   it("描画方法なしのツールでは画像を出さない", () => {
-    for (let i = 0; i < 4; i++) tool(3).click();
+    for (let i = 0; i < 4; i++) nextTool(tool(3));
     expect(icon(draw())).toBeNull();
   });
 });
@@ -306,7 +339,7 @@ describe("マスク", () => {
     expect([...(list()?.children ?? [])].map((item) => item.textContent)).toEqual(["通常", "マスク", "逆マスク"]);
     pointer(document.body, "pointerup");
     choose(mask(), "マスク");
-    tool(1).click();
+    nextTool(tool(1));
     expect(mask().textContent).toBe("マスク");
   });
 });

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
 import { decodeNpch, encodeNpch, type SavedLayers, type Step } from "../src/npch";
 import { navigation } from "../src/upload";
+import { nextTool } from "./next-tool";
 
 const WIDTH = 40;
 const HEIGHT = 20;
@@ -240,7 +241,7 @@ describe("再開した絵の取り消し", () => {
     }
     [...document.querySelectorAll<HTMLElement>(".neo-layer-drop .neo-menu-item")].find((e) => e.textContent === "移動")!.click();
     expect(names()).toEqual(["レイヤー0", "レイヤー1"]);
-    for (let i = 0; i < 4; i++) document.querySelector<HTMLElement>("#neo-tool3")!.click();
+    for (let i = 0; i < 4; i++) nextTool(document.querySelector<HTMLElement>("#neo-tool3")!);
     pointer("pointerdown", 1, 1);
     pointer("pointerup", 1, 1);
     expect(pixel(5, 1)).toEqual([255, 255, 255]);
