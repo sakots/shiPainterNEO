@@ -16,8 +16,6 @@ export function createRightButton(container: HTMLElement, config: Record<string,
   button.id = "neo-right";
   button.textContent = messages().right;
   button.title = messages().rightHint;
-  button.style.setProperty("--neo-bk", config["window_color_bk"] ?? "#cfcfff");
-  button.style.setProperty("--neo-text", config["window_color_text"] ?? "#505078");
   let armed = false;
   const setArmed = (next: boolean) => {
     armed = next;

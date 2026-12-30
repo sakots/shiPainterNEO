@@ -31,6 +31,9 @@ export function createContainer(applet: HTMLElement, config: Record<string, stri
   neo.id = "NEO";
   neo.className = "NEO";
   neo.lang = language();
+  // ウインドウと上端のバーの色。CSS から使う
+  neo.style.setProperty("--neo-bk", config["window_color_bk"] ?? "#cfcfff");
+  neo.style.setProperty("--neo-text", config["window_color_text"] ?? "#505078");
   const label = document.createElement("div");
   label.id = "neo-version";
   label.textContent = `ShiPainterNEO ${versionLabel(version)}`;
