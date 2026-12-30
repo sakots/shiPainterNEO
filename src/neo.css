@@ -261,6 +261,17 @@
   padding: 0 4px;
 }
 
+#neo-container .neo-viewer-seek {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
 .neo-viewer-bar span {
   margin-left: auto;
   overflow-wrap: anywhere;

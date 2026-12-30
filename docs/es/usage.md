@@ -182,6 +182,7 @@ Al abrir la pantalla de reproducción, esta comienza en el orden en que se dibuj
 - **Pausar / Reproducir:** detiene la animación y la continúa desde ese punto.
 - **Reiniciar:** vuelve al lienzo en blanco y reproduce.
 - **Al final:** muestra el dibujo terminado.
+- **Barra de progreso:** arrastre el control para ir a cualquier punto. Si la animación se está reproduciendo, continúa desde donde lo suelte. Si está en pausa o ya ha terminado, se queda en ese punto hasta que pulse «Reproducir».
 - **Velocidad:** se elige entre Máxima, Rápida, Normal y Lenta.
 
 ## Lo que aún no se puede hacer

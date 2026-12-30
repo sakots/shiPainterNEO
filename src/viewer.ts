@@ -18,6 +18,27 @@ const FRAME_BUDGET = 12;
 /** 操作の行が収まる最小の幅 */
 const MIN_WIDTH = 300;
 
+/** シークバーの目盛りの数 */
+const SEEK_STEPS = 1000;
+/** シークバーで移る間に、途中の絵を見せる間隔（ミリ秒） */
+const SEEK_PREVIEW_INTERVAL = 200;
+/** シークバーで移る間に、1 フレームで続けて描く時間（ミリ秒） */
+const SEEK_BUDGET = 40;
+/** 途中の状態を覚える数と、その画素の合計（バイト）の上限 */
+const MAX_CHECKPOINTS = 20;
+const CHECKPOINT_BYTES = 1 << 26;
+
+/** 再生の途中の状態。`count` は終えた手順の数。 */
+interface Checkpoint {
+  position: number;
+  count: number;
+  order: number[];
+  layers: [number, Layer, Uint8ClampedArray | undefined][];
+}
+
+/** 手順 1 つを、線の何点分と数えるか */
+const costOf = (step: Step) => (step.type === "stroke" ? step.points.length / 2 : step.type === "layers" ? 0 : PAINT_COST);
+
 /** 起動対象を再生画面に置き換え、`file` の手順を再生する。 */
 export function createViewer(applet: HTMLElement, config: Record<string, string>, file: Promise<SavedLayers>): void {
   const { width, height } = canvasSize(config);
@@ -68,53 +89,114 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
       surface.setPixels(layer, pixels);
       return layer;
     });
+    const total = steps.reduce((sum, step) => sum + costOf(step), 0);
+    const layerCount = new Set(steps.flatMap((step) => (step.type === "layers" ? step.layers.map(([id]) => id) : []))).size;
+    const checkpointInterval = total / Math.min(MAX_CHECKPOINTS, Math.floor(CHECKPOINT_BYTES / (width * height * 4 * Math.max(1, layerCount))));
+    /** 戻るときに描き直しを始める所。前から順に並ぶ。 */
+    const checkpoints: Checkpoint[] = [];
+
     const requested = Number(config["speed"]);
     let speed = requested < 0 ? FASTEST : requested >= 10 ? SLOW : NORMAL;
     let playing = false;
-    // 最初からや最後へを押すたびに増やし、前の再生を終わらせる
+    // 描き直しを始めるたびに増やし、前の再生を終わらせる
     let run = 0;
     let finished = false;
-    /** 一時停止をやめたときに呼ぶ */
+    /** 進めた量。`costOf` の合計で、`total` まで進む。 */
+    let position = 0;
+    /** 終えた手順の数 */
+    let count = 0;
+    /** シークバーで移る先。着くまでは待たずに描き、表示もまとめる。 */
+    let target: number | undefined;
+    let dirty = emptyRect();
+    /** 移る間に、最後に絵を見せた時刻 */
+    let previewed = 0;
+    /** シークバーを動かしている間 */
+    let holding = false;
+    /** 待つ理由が変わったときに呼ぶ */
     let wake = () => {};
 
     const progress = document.createElement("span");
+    const seekBar = document.createElement("input");
+    seekBar.type = "range";
+    seekBar.className = "neo-viewer-seek";
+    seekBar.max = String(SEEK_STEPS);
+    seekBar.style.accentColor = container.style.color;
+    seekBar.title = messages().seek;
+    seekBar.setAttribute("aria-label", messages().seek);
+
     const setPlaying = (value: boolean) => {
       playing = value;
       toggle.textContent = value ? messages().stop : messages().play;
       if (value) wake();
     };
-    const showProgress = (count: number) => {
+    const showProgress = () => {
       progress.textContent = `${count}/${steps.length}`;
+      seekBar.setAttribute("aria-valuetext", progress.textContent);
+      if (!holding) seekBar.value = String(total ? (Math.max(position, target ?? 0) / total) * SEEK_STEPS : SEEK_STEPS);
     };
+    const show = (area: Rect) => {
+      if (target === undefined) return surface.show(area);
+      dirty.left = Math.min(dirty.left, area.left);
+      dirty.top = Math.min(dirty.top, area.top);
+      dirty.right = Math.max(dirty.right, area.right);
+      dirty.bottom = Math.max(dirty.bottom, area.bottom);
+    };
+    const flush = () => {
+      surface.show(dirty);
+      dirty = emptyRect();
+    };
+    const everything = { left: 0, top: 0, right: width, bottom: height };
 
     const finish = () => {
       run++;
       wake();
       finished = true;
+      target = undefined;
+      dirty = emptyRect();
       order = finalOrder;
       surface.showAll();
-      showProgress(steps.length);
+      position = total;
+      count = steps.length;
       setPlaying(false);
+      showProgress();
     };
 
-    // 今のフレームで進める点の残りと、最速のときに描くのをやめる時刻
+    // 今のフレームで進める点の残りと、続けて描くのをやめる時刻
     let credit = 0;
     let deadline = 0;
     /** `cost` 点分を進めてよくなるまで待つ。その間に再生が終わらされたら false を返す。 */
     const turn = async (cost: number, current: number) => {
-      const ready = () => playing && (speed === FASTEST ? performance.now() < deadline : credit > 0);
-      while (!ready()) {
-        if (!playing) await new Promise<void>((resolve) => (wake = resolve));
+      while (run === current) {
+        const seeking = target !== undefined && position + cost <= target;
+        if (target !== undefined && !seeking) {
+          target = undefined;
+          credit = 0;
+          flush();
+          showProgress();
+        }
+        const paused = !seeking && (!playing || holding);
+        if (!paused && (seeking || speed === FASTEST ? performance.now() < deadline : credit > 0)) {
+          if (!seeking) credit = speed === FASTEST ? 0 : credit - cost;
+          position += cost;
+          return true;
+        }
+        showProgress();
+        if (paused) {
+          await new Promise<void>((resolve) => (wake = resolve));
+          continue;
+        }
         const before = performance.now();
+        // 移るのに時間がかかるときは、途中の絵を見せる
+        if (seeking && before - previewed > SEEK_PREVIEW_INTERVAL) {
+          flush();
+          previewed = before;
+        }
         await new Promise((resolve) => requestAnimationFrame(resolve));
-        if (run !== current) return false;
         const now = performance.now();
-        deadline = now + FRAME_BUDGET;
-        if (speed !== FASTEST) credit += (SPEEDS[speed]! * Math.min(100, now - before)) / 1000;
+        deadline = now + (seeking ? SEEK_BUDGET : FRAME_BUDGET);
+        if (speed !== FASTEST && !seeking) credit += (SPEEDS[speed]! * Math.min(100, now - before)) / 1000;
       }
-      if (speed === FASTEST) credit = 0;
-      else credit -= cost;
-      return run === current;
+      return false;
     };
 
     const strokeStep = async (step: Extract<Step, { type: "stroke" }>, current: number) => {
@@ -123,7 +205,7 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
       const paint = (draw: (target: Brush, area: Rect) => void) => {
         const area = emptyRect();
         draw(brush, area);
-        surface.show(area);
+        show(area);
       };
       if (!(await turn(1, current))) return false;
       paint((target, area) => target.down(points[0]!, points[1]!, area));
@@ -141,48 +223,100 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
           return strokeStep(step, current);
         case "layers":
           order = step.layers.map(([id, alpha, mode]) => Object.assign(layerOf(id), { alpha, mode }));
-          surface.showAll();
+          show(everything);
           return true;
         case "clear":
           if (!(await turn(PAINT_COST, current))) return false;
           for (const layer of order) new Uint32Array(surface.pixelsOf(layer).buffer).fill(TRANSPARENT_PIXEL);
-          surface.showAll();
+          show(everything);
           return true;
         case "paint": {
           const pixels = await Promise.all(step.patches.map(decompressPatch));
           if (!(await turn(PAINT_COST, current))) return false;
           step.patches.forEach((patch, i) => {
             writePatch(surface.pixelsOf(layerOf(patch.layer)), width, patch, pixels[i]!);
-            surface.show(patch);
+            show(patch);
           });
           return true;
         }
       }
     };
 
-    const start = async () => {
+    /** 次の手順へ移る前に、間隔が空いていれば今の状態を覚える */
+    const saveCheckpoint = () => {
+      if (position < (checkpoints[checkpoints.length - 1]?.position ?? 0) + checkpointInterval) return;
+      const ids = new Map([...layers].map(([id, layer]) => [layer, id]));
+      checkpoints.push({
+        position,
+        count,
+        order: order.map((layer) => ids.get(layer)!),
+        layers: [...layers].map(([id, layer]) => [id, { ...layer }, surface.existing(layer)?.slice()]),
+      });
+    };
+
+    /** `from`（無ければ白紙）から描き直す。`to` があれば、そこまでは待たずに進む。 */
+    const start = async (from?: Checkpoint, to?: number) => {
       const current = ++run;
       wake();
       finished = false;
       layers = new Map();
-      order = [];
+      for (const [id, layer, pixels] of from?.layers ?? []) {
+        const restored = { ...layer };
+        layers.set(id, restored);
+        if (pixels) surface.setPixels(restored, pixels.slice());
+      }
+      order = from?.order.map(layerOf) ?? [];
+      position = from?.position ?? 0;
+      count = from?.count ?? 0;
       credit = 0;
-      surface.showAll();
-      showProgress(0);
-      setPlaying(true);
+      target = to;
+      dirty = emptyRect();
+      show(everything);
+      showProgress();
       try {
-        for (const [index, step] of steps.entries()) {
-          if (!(await apply(step, current)) || run !== current) return;
-          showProgress(index + 1);
+        while (count < steps.length) {
+          saveCheckpoint();
+          if (!(await apply(steps[count]!, current)) || run !== current) return;
+          count++;
         }
       } catch {
         // 描けない手順があれば、残りは飛ばして完成した絵を見せる
       }
       if (run === current) finish();
     };
+    const restart = () => {
+      void start();
+      setPlaying(true);
+    };
+
+    const seek = (to: number) => {
+      if (to >= total) return finish();
+      if (target === undefined) previewed = performance.now();
+      const from = checkpoints.filter((checkpoint) => checkpoint.position <= to).pop();
+      if (finished || to < position || (from && from.position > position)) {
+        void start(from, to || undefined);
+      } else {
+        target = to;
+        wake();
+      }
+    };
+    let resume = false;
+    const release = () => {
+      if (!holding) return;
+      holding = false;
+      if (!finished) setPlaying(resume);
+      wake();
+    };
+    seekBar.addEventListener("input", () => {
+      if (!holding) resume = playing;
+      holding = true;
+      seek(Math.round((Number(seekBar.value) / SEEK_STEPS) * total));
+    });
+    seekBar.addEventListener("change", release);
+    seekBar.addEventListener("pointercancel", release);
 
     const toggle = createButton(messages().stop, () => {
-      if (finished) void start();
+      if (finished) restart();
       else setPlaying(!playing);
     });
     const select = document.createElement("select");
@@ -196,8 +330,8 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
     select.addEventListener("change", () => {
       speed = select.selectedIndex;
     });
-    bar.replaceChildren(toggle, createButton(messages().toStart, () => void start()), createButton(messages().toEnd, finish), select, progress);
-    void start();
+    bar.replaceChildren(seekBar, toggle, createButton(messages().toStart, restart), createButton(messages().toEnd, finish), select, progress);
+    restart();
   };
 
   bar.textContent = messages().loading;
