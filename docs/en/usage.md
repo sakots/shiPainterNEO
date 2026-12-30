@@ -195,7 +195,7 @@ When you open the playback screen, playback starts in the order the picture was 
 - **Pause / Play:** Stops partway through and continues from there.
 - **Restart:** Returns to a blank canvas and plays from the beginning.
 - **To end:** Shows the finished picture.
-- **Seek bar:** Drag the handle to jump to any point. If the animation is playing, it continues from where you release the handle. If it is paused or has finished, it stays at that point until you press "Play".
+- **Seek bar:** This is the bar with the progress count (such as "18/38") on it. Drag the handle to jump to any point. If the animation is playing, it continues from where you release the handle. If it is paused or has finished, it stays at that point until you press "Play".
 - **Speed:** Choose from Fastest, Fast, Normal, and Slow.
 
 ## What you cannot do yet

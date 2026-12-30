@@ -195,7 +195,7 @@ Ao abrir a tela de reprodução, a reprodução começa na ordem em que o desenh
 - **Pausar / Reproduzir:** interrompe no meio e continua a partir dali.
 - **Reiniciar:** volta à tela em branco e reproduz.
 - **Ao final:** mostra o desenho concluído.
-- **Barra de progresso:** arraste o controle para ir a qualquer ponto. Se a animação estiver em reprodução, ela continua de onde você soltar. Se estiver pausada ou já tiver terminado, fica parada nesse ponto até você clicar em "Reproduzir".
+- **Barra de progresso:** é a barra que mostra o avanço em números (por exemplo, "18/38"). Arraste o controle para ir a qualquer ponto. Se a animação estiver em reprodução, ela continua de onde você soltar. Se estiver pausada ou já tiver terminado, fica parada nesse ponto até você clicar em "Reproduzir".
 - **Velocidade:** escolha entre Máxima, Rápida, Normal e Lenta.
 
 ## O que ainda não é possível
