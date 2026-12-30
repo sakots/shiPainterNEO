@@ -29,7 +29,7 @@ it("画面いっぱいに広げ、大きさの変化に合わせ、元の場所�
   toggle();
   expect(byId("NEO").parentElement).toBe(document.body);
   expect(px(byId("neo-viewport"), "width")).toBe(600);
-  expect(document.documentElement.style.overflow).toBe("hidden");
+  expect(document.documentElement.classList.contains("neo-full-page")).toBe(true);
   size = [500, 900];
   window.dispatchEvent(new Event("resize"));
   expect(px(byId("neo-viewport"), "width")).toBeLessThan(before);
@@ -40,7 +40,7 @@ it("画面いっぱいに広げ、大きさの変化に合わせ、元の場所�
   expect(document.querySelector("main")!.children).toHaveLength(2);
   expect(container().style.width).toBe("520px");
   expect(px(byId("neo-viewport"), "width")).toBe(before);
-  expect(document.documentElement.style.overflow).toBe("");
+  expect(document.documentElement.classList.contains("neo-full-page")).toBe(false);
   expect(states).toEqual([true, false]);
   document.removeEventListener("neo:fullscreenchange", listen);
 });
@@ -116,4 +116,30 @@ it("レイヤーを増やしたときと、閉じている間に戻したとき�
   toggle();
   byId("neo-layer").click();
   expect(at(win)).toEqual([340, 370]);
+});
+
+it("ページが大きさを変えて resizeCanvas() を呼ぶと、見える範囲とウインドウの位置を合わせる", () => {
+  const before = px(byId("neo-viewport"), "width");
+  const toolbar = byId("neo-toolbar");
+  layOut(toolbar, 64, () => 400);
+  let width = 1200;
+  vi.spyOn(container(), "clientWidth", "get").mockImplementation(() => width);
+  vi.spyOn(container(), "clientHeight", "get").mockReturnValue(900);
+  Neo.resizeCanvas();
+  expect(px(byId("neo-viewport"), "width")).toBe(600);
+  toolbar.style.left = "1000px";
+  width = 520;
+  Neo.resizeCanvas();
+  expect(px(byId("neo-viewport"), "width")).toBe(before);
+  expect(toolbar.offsetLeft).toBe(520 - 64);
+});
+
+it("広げている間にページがスクロールの指定を変えても、戻した後に止めたままにしない", () => {
+  const page = document.documentElement;
+  page.style.setProperty("overflow", "hidden");
+  toggle();
+  page.style.removeProperty("overflow");
+  toggle();
+  expect(page.style.overflow).toBe("");
+  expect(page.classList.contains("neo-full-page")).toBe(false);
 });
