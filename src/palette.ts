@@ -18,7 +18,14 @@ export interface Palette {
   setCurrent(color: string): void;
   /** 選択中の色は変えずに、現在の色だけを変える */
   pickCurrent(color: string): void;
+  /** 表示順の 14 色 */
+  colors(): string[];
+  /** 表示順の色と、その初期色を置き換える。正しくない色は元のまま残す。 */
+  setColors(next: readonly string[]): void;
 }
+
+/** `#rrggbb` か */
+export const isHexColor = (color: string) => /^#[0-9a-f]{6}$/i.test(color);
 
 /** ツールバーに置くパレットを作る。`onSelect` はクリックで色を選んだときに呼ぶ。 */
 export function createPalette(config: Record<string, string>, onSelect: (color: string) => void): Palette {
@@ -72,6 +79,17 @@ export function createPalette(config: Record<string, string>, onSelect: (color: 
     },
     pickCurrent(color) {
       current = color;
+    },
+    colors: () => tips.map((_, displayIndex) => colors[toDisplayIndex(displayIndex)]!),
+    setColors(next) {
+      next.slice(0, tips.length).forEach((color, displayIndex) => {
+        if (!isHexColor(color)) return;
+        const index = toDisplayIndex(displayIndex);
+        colors[index] = initial[index] = color.toLowerCase();
+      });
+      // 現在の色は変えないので、続けてスライダーを動かしても入れ替えた色を上書きさせない
+      selected = -1;
+      render();
     },
   };
 }
