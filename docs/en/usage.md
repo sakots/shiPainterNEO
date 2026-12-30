@@ -133,7 +133,7 @@ The three slots below the size row hold the pens and erasers you use often. They
 - **Store:** Right-click the slot. With a finger, long-press it, or press "Right" and then the slot.
 - **More slots:** Press "▼" at the right end to open 12 more slots. An empty slot shows "＋"; press it to store the current settings. Filled slots work like the first three. The list closes when you recall a slot or press outside it.
 
-A slot stores the tool, draw method, color, A, size, mask, texture, and font. For tools in the Eraser group the color is not stored, so recalling them leaves the current color unchanged. The three initial entries do not change the mask, texture, or font. Slots are kept only while the drawing page is open.
+A slot stores the tool, draw method, color, A, size, mask, texture, and font. For tools in the Eraser group the color is not stored, so recalling them leaves the current color unchanged. The three initial entries do not change the mask, texture, or font. Stored pens are saved in your browser and are still there the next time you open the page. Boards on the same site share them. Clearing the site's data deletes them. Shift+click a slot to return it to its initial state.
 
 ## Layers
 

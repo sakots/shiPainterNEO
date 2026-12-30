@@ -133,7 +133,7 @@ En las tres casillas situadas bajo la fila de tamaño puede guardar los pinceles
 - **Guardar:** haga clic con el botón derecho en la casilla. Con el dedo, manténgala pulsada, o pulse «Der.» y después la casilla.
 - **Más casillas:** pulse «▼», en el extremo derecho, para abrir otras 12 casillas. Las vacías muestran «＋»; al pulsarlas se guarda el ajuste actual. Las ocupadas funcionan igual que las tres primeras. La lista se cierra al recuperar una casilla o al pulsar fuera de ella.
 
-Se guardan la herramienta, el método de dibujo, el color, A, el tamaño, la máscara, la textura y la fuente. En el grupo de la goma no se guarda el color, por lo que al recuperarla no cambia el color actual. Las tres casillas iniciales no cambian la máscara, la textura ni la fuente. Lo guardado se conserva solo mientras la página de dibujo esté abierta.
+Se guardan la herramienta, el método de dibujo, el color, A, el tamaño, la máscara, la textura y la fuente. En el grupo de la goma no se guarda el color, por lo que al recuperarla no cambia el color actual. Las tres casillas iniciales no cambian la máscara, la textura ni la fuente. Lo guardado se conserva en el navegador y sigue disponible la próxima vez que abra la página. Los tablones de un mismo sitio lo comparten. Se pierde al borrar los datos del sitio. Con Shift+clic, la casilla vuelve a su estado inicial.
 
 ## Capas
 

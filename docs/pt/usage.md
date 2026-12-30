@@ -133,7 +133,7 @@ Nos três espaços abaixo da linha de tamanho, você pode guardar os pincéis e 
 - **Salvar:** clique no espaço com o botão direito. Com o dedo, mantenha-o pressionado, ou pressione "Dir." e depois o espaço.
 - **Mais espaços:** pressione "▼", na ponta direita, para abrir outros 12 espaços. Os vazios mostram "＋"; pressione um deles para salvar a configuração atual. Os preenchidos funcionam como os três primeiros. A lista fecha quando você recupera um espaço ou pressiona fora dela.
 
-São salvos a ferramenta, o método de desenho, a cor, A, o tamanho, a máscara, a textura e a fonte. No grupo da borracha a cor não é salva, por isso recuperá-la não muda a cor atual. Os três itens iniciais não mudam a máscara, a textura nem a fonte. O que foi salvo é mantido somente enquanto a página de desenho estiver aberta.
+São salvos a ferramenta, o método de desenho, a cor, A, o tamanho, a máscara, a textura e a fonte. No grupo da borracha a cor não é salva, por isso recuperá-la não muda a cor atual. Os três itens iniciais não mudam a máscara, a textura nem a fonte. O que foi salvo fica no navegador e continua disponível na próxima vez que você abrir a página. Os BBS de um mesmo site compartilham esses pincéis. Limpar os dados do site apaga tudo. Com Shift+clique, o espaço volta ao estado inicial.
 
 ## Camadas
 
