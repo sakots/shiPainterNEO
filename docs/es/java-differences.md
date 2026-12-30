@@ -57,7 +57,8 @@ El color con el que se muestran las capas superpuestas y los niveles de opacidad
 
 Pequeñas diferencias de pantalla y de manejo:
 
-- **Textura, Fuente y Pinceles guardados:** igual que en la versión Java, se eligen manteniendo pulsado «Color». El diseño de las ventanas, los patrones de textura (16 tipos) y el número de casillas de pinceles (8) son propios, y no se han comparado en detalle con la versión Java.
+- **Textura y Fuente:** igual que en la versión Java, se eligen manteniendo pulsado «Color». El diseño de las ventanas y los patrones de textura (16 tipos) son propios, y no se han comparado en detalle con la versión Java.
+- **Pinceles guardados:** en la versión Java se eligen manteniendo pulsado «Color». Aquí hay tres casillas bajo la fila de tamaño, como en PaintBBS NEO.
 - **Controles deslizantes RGBA y fila de tamaño:** como la anchura de la base es distinta de la de la versión Java, al mover 1 píxel solo se conserva la relación proporcional en la forma en que cambia el valor. No aparece el marco rojo durante la operación.
 - **Método de dibujo de Copiar y Texto:** en la versión Java, el botón del método de dibujo queda en blanco con Copiar. Aquí muestra «Cuadro» para que se sepa cómo se delimita el área. En la versión Java, al elegir otro método con Copiar o Texto, la herramienta pasa a dibujar líneas y formas normales; esto no se reproduce.
 - **Cambio de herramienta:** en la versión Java, cada pulsación del botón de la herramienta seleccionada pasa a la siguiente del mismo grupo. Aquí se abre una lista para elegir, como en los botones de método de dibujo y de máscara.
