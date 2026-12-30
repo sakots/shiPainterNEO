@@ -4,8 +4,12 @@ import { MAX_MOVE } from "./tap";
 
 /** 指で押し続けて登録するまでの時間（ミリ秒） */
 const HOLD_DELAY = 500;
+/** 空の枠に示す文字 */
+const EMPTY = "＋";
 /** 「▼」で開く枠の数 */
 const EXTRA_SLOTS = 12;
+
+const distance = (a: PointerEvent, b: PointerEvent) => Math.max(Math.abs(a.clientX - b.clientX), Math.abs(a.clientY - b.clientY));
 
 /** 枠の見た目。`color` は地の色。`size` を数字で、`label` をツール名として示す。 */
 interface PenFace {
@@ -44,7 +48,7 @@ export function createStoredPens<Pen>(
     let held = false;
     const render = () => {
       const shown = pen && face(pen);
-      slot.textContent = shown ? String(shown.size) : "＋";
+      slot.textContent = shown ? String(shown.size) : EMPTY;
       slot.title = shown ? `${title}: ${shown.label} ${shown.size}` : title;
       slot.style.backgroundColor = shown?.color ?? buttonColor;
       const [r, g, b] = rgb(shown?.color ?? "#000000");
@@ -79,7 +83,7 @@ export function createStoredPens<Pen>(
         store();
       }, HOLD_DELAY);
       trackPointer(slot, down, (event) => {
-        if (Math.max(Math.abs(event.clientX - down.clientX), Math.abs(event.clientY - down.clientY)) > MAX_MOVE) window.clearTimeout(timer);
+        if (distance(event, down) > MAX_MOVE) window.clearTimeout(timer);
       }, () => window.clearTimeout(timer));
     });
     render();
@@ -119,8 +123,11 @@ export function createStoredPens<Pen>(
     document.addEventListener("pointerup", (event) => {
       if (!opening || event.pointerId !== down.pointerId) return;
       opening = false;
+      // 一覧はすぐ上に開くので、タップの指が少しずれても枠を選んだことにしない
+      if (event.pointerType === "touch" && distance(event, down) <= MAX_MOVE) return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.parentElement === list) target.click();
+      // 空の枠には、押したときだけ登録する
+      if (target instanceof HTMLElement && target.parentElement === list && target.textContent !== EMPTY) target.click();
     }, options);
     document.addEventListener("pointerdown", (event) => {
       const target = event.target as Element;
