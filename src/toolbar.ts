@@ -115,6 +115,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
 
   const textColor = config["tool_color_text"] ?? "#773333";
   const frameColor = config["tool_color_frame"] ?? "#000000";
+  const buttonColor = config["tool_color_button"] ?? "#e8dfae";
   const button2Color = config["tool_color_button2"] ?? "#f8daaa";
 
   const toolbar = createWindow("neo-toolbar", messages().toolbar, config);
@@ -129,9 +130,9 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     return button;
   };
   const toolButtons = groups.map((_, group) =>
-    createButton(config["tool_color_button"] ?? "#e8dfae", `neo-tool${group}`),
+    createButton(buttonColor, `neo-tool${group}`),
   );
-  const colorButton = createButton(config["tool_color_button"] ?? "#e8dfae", "neo-color");
+  const colorButton = createButton(buttonColor, "neo-color");
   setContent(colorButton, messages().color, COLOR_ICON);
   colorButton.classList.add("neo-has-list");
   const drawButton = createButton(button2Color, "neo-draw");
@@ -275,20 +276,12 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     { label: messages().font.title, open: fontWindow.open },
     { label: messages().storedPen.title, open: storedPenWindow.open },
   ]);
-  toolButtons.forEach((button, group) => {
-    button.addEventListener("click", () => {
-      if (group === selected) shown[group] = (shown[group]! + 1) % groups[group]!.length;
-      selected = group;
-      filling = false;
-      render();
-      controls.onToolChange?.();
-    });
-  });
 
   // ボタンを押すと一覧を開く。押したまま選んで離すか、ボタンの上で離してから項目を押す
   const openList = (
     down: PointerEvent,
     button: HTMLElement,
+    color: string,
     labels: readonly string[],
     icons: (string | undefined)[],
     choose: (index: number) => void,
@@ -297,7 +290,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     list.className = "neo-list";
     list.style.top = `${button.offsetTop + button.offsetHeight}px`;
     labels.forEach((label, index) => {
-      const item = createButton(button2Color);
+      const item = createButton(color);
       setContent(item, label, icons[index]);
       list.append(item);
     });
@@ -348,11 +341,32 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     }, options);
   };
 
+  const selectTool = (group: number, index: number) => {
+    selected = group;
+    shown[group] = index;
+    filling = false;
+    render();
+    controls.onToolChange?.();
+  };
+  toolButtons.forEach((button, group) => {
+    button.classList.add("neo-has-list");
+    // 未選択なら表示中のツールをすぐ選び、選択中なら一覧を開く
+    button.addEventListener("click", () => {
+      if (group !== selected) selectTool(group, shown[group]!);
+    });
+    button.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || group !== selected) return;
+      const ids = groups[group]!.map(({ id }) => id);
+      openList(event, button, buttonColor, ids.map((id) => messages().tools[id]!), ids.map((id) => TOOL_ICONS[id]), (index) => {
+        selectTool(group, index);
+      });
+    });
+  });
   drawButton.addEventListener("pointerdown", (event) => {
     const tool = currentTool();
     const { maxSize } = TOOL_GROUPS[selected]![shown[selected]!]!;
     if (tool.draw === null) return;
-    openList(event, drawButton, messages().draws, DRAW_ICONS, (index) => {
+    openList(event, drawButton, button2Color, messages().draws, DRAW_ICONS, (index) => {
       tool.draw = index;
       // ABC のサイズは文字の大きさで、描画方法によらない
       if (tool.id !== TEXT) {
@@ -370,7 +384,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   });
   maskButton.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
-    openList(event, maskButton, messages().masks, [], (index) => {
+    openList(event, maskButton, button2Color, messages().masks, [], (index) => {
       mask = index;
     });
   });
