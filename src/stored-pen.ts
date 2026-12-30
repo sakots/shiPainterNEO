@@ -7,7 +7,7 @@ const HOLD_DELAY = 500;
 /** 「▼」で開く枠の数 */
 const EXTRA_SLOTS = 12;
 
-/** `color` は地の色。`size` を数字で、`label` をツール名として示す。 */
+/** 枠の見た目。`color` は地の色。`size` を数字で、`label` をツール名として示す。 */
 interface PenFace {
   color: string;
   size: number;
@@ -16,38 +16,52 @@ interface PenFace {
 
 /**
  * 保管ペンの枠を並べた行を作る。押すと `restore` に渡し、右クリックか長押しで `capture` の設定に置き換える。
- * 右端の「▼」で、空の枠の一覧を上に開く。
+ * Shift+クリックで最初の状態に戻す。変えた枠は、番号と一緒に `save` に渡す。右端の「▼」で、追加の枠の一覧を上に開く。
  */
-export function createStoredPens<Pen extends PenFace>(
+export function createStoredPens<Pen>(
   config: Record<string, string>,
   title: string,
-  initial: readonly Pen[],
-  capture: () => Pen,
-  restore: (pen: Pen) => void,
+  { initial, saved, face, capture, restore, save }: {
+    initial: readonly Pen[];
+    /** 枠の順に並んだ、前に登録したペン */
+    saved: readonly (Pen | undefined)[];
+    face: (pen: Pen) => PenFace;
+    capture: () => Pen;
+    restore: (pen: Pen) => void;
+    save: (index: number, pen: Pen | undefined) => void;
+  },
 ): HTMLElement {
   const buttonColor = config["tool_color_button2"] ?? "#f8daaa";
   const textColor = config["tool_color_text"] ?? "#773333";
   const frameColor = config["tool_color_frame"] ?? "#000000";
 
-  const createSlot = (pen?: Pen) => {
+  const createSlot = (index: number) => {
+    let pen = saved[index] ?? initial[index];
     const slot = document.createElement("div");
     slot.className = "neo-pen-slot";
     slot.style.borderColor = frameColor;
     // 長押しで登録した指を離したときの click を捨てる
     let held = false;
     const render = () => {
-      slot.textContent = pen ? String(pen.size) : "＋";
-      slot.title = pen ? `${title}: ${pen.label} ${pen.size}` : title;
-      slot.style.backgroundColor = pen?.color ?? buttonColor;
-      const [r, g, b] = rgb(pen?.color ?? "#000000");
-      slot.style.color = !pen ? textColor : r! * 299 + g! * 587 + b! * 114 > 128000 ? "#000000" : "#ffffff";
+      const shown = pen && face(pen);
+      slot.textContent = shown ? String(shown.size) : "＋";
+      slot.title = shown ? `${title}: ${shown.label} ${shown.size}` : title;
+      slot.style.backgroundColor = shown?.color ?? buttonColor;
+      const [r, g, b] = rgb(shown?.color ?? "#000000");
+      slot.style.color = !shown ? textColor : r! * 299 + g! * 587 + b! * 114 > 128000 ? "#000000" : "#ffffff";
     };
     const store = () => {
       pen = capture();
+      save(index, pen);
       render();
     };
-    slot.addEventListener("click", () => {
+    slot.addEventListener("click", (event) => {
       if (held) return;
+      if (event.shiftKey) {
+        pen = initial[index];
+        save(index, undefined);
+        return render();
+      }
       if (!pen) return store();
       close();
       restore(pen);
@@ -84,7 +98,7 @@ export function createStoredPens<Pen extends PenFace>(
   const list = document.createElement("div");
   list.className = "neo-list neo-pen-list";
   list.style.backgroundColor = frameColor;
-  list.append(...Array.from({ length: EXTRA_SLOTS }, () => createSlot()));
+  list.append(...Array.from({ length: EXTRA_SLOTS }, (_, index) => createSlot(initial.length + index)));
 
   let listening: AbortController | undefined;
   const close = () => {
@@ -119,6 +133,6 @@ export function createStoredPens<Pen extends PenFace>(
     }, options);
   });
 
-  row.append(...initial.map(createSlot), more);
+  row.append(...initial.map((_, index) => createSlot(index)), more);
   return row;
 }

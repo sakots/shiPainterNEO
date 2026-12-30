@@ -24,6 +24,9 @@ function repeat(mask: Uint8Array, start: number, filled: number, length: number)
   }
 }
 
+/** テクスチャの番号の最大（0 はなし） */
+export const TEXTURE_COUNT = TEXTURE_TONES.length + patterns.length;
+
 /** キャンバスを原点とするテクスチャのマスク。1 は描かず、0 は描ける。 */
 export function createTextureStencil(width: number, height: number): (id: number) => Uint8Array | undefined {
   let lastId = 0;
