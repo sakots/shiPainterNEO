@@ -64,8 +64,6 @@ export function createTextureWindow(
   const create = () => {
     const element = createWindow("neo-texture-window", labels.title, config, () => element.remove());
     element.classList.add("neo-color-tool-window");
-    element.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
-    element.style.color = config["window_color_text"] ?? "#505078";
     const content = document.createElement("div");
     content.className = "neo-color-tool-content";
     const stencil = createTextureStencil(TEXTURE_PERIOD, TEXTURE_PERIOD);

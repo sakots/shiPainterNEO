@@ -687,7 +687,8 @@
   min-width: 100%;
   padding: 2px;
   border: 1px solid var(--neo-text);
-  background-color: var(--neo-bk, #cfcfff);
+  background-color: var(--neo-bk);
+  color: var(--neo-text);
 }
 
 #neo-container :is(.neo-color-menu, .neo-color-tool-content) button {
@@ -717,8 +718,8 @@
   right: auto;
   width: max-content;
   max-width: calc(100% - 2px);
-  background-color: var(--neo-bk, #cfcfff);
-  color: var(--neo-text, #505078);
+  background-color: var(--neo-bk);
+  color: var(--neo-text);
 }
 
 .neo-color-tool-window > .neo-window-title {

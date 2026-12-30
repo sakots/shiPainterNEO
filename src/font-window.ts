@@ -39,7 +39,6 @@ export function createFontWindow(container: HTMLElement, config: Record<string, 
     };
     const element = createWindow("neo-font-window", labels.title, config, close);
     element.classList.add("neo-color-tool-window");
-    element.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
     const closeButton = element.querySelector<HTMLElement>(".neo-window-close")!;
     closeButton.setAttribute("role", "button");
     closeButton.tabIndex = 0;
