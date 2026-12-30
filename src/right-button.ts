@@ -7,10 +7,10 @@ const TARGETS = "#neo-canvas, .neo-color-tip, .neo-slider, #neo-mask, .neo-pen-s
 
 /**
  * 「右」ボタンを画面の右端に浮かべる。押すと、次に押した所を 1 回だけ右クリックとして扱う。上下にドラッグすると動く。
- * neo と同じく、タッチできる端末か、`neo_show_right_button` が `true` のときだけ置く。
+ * neo と同じく、タッチできる端末か、`neo_show_right_button` が `true` のときだけ置く。描画画面の大きさに合わせて置き直す関数を返す。
  */
-export function createRightButton(container: HTMLElement, config: Record<string, string>): void {
-  if (navigator.maxTouchPoints === 0 && config["neo_show_right_button"] !== "true") return;
+export function createRightButton(container: HTMLElement, config: Record<string, string>): () => void {
+  if (navigator.maxTouchPoints === 0 && config["neo_show_right_button"] !== "true") return () => {};
   const button = document.createElement("button");
   button.type = "button";
   button.id = "neo-right";
@@ -122,4 +122,5 @@ export function createRightButton(container: HTMLElement, config: Record<string,
     skipClick = false;
     stop(event);
   }, true);
+  return place;
 }

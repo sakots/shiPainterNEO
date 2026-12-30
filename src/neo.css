@@ -3,6 +3,10 @@
 }
 
 /* 「窓」で画面いっぱいに広げている間 */
+html.neo-full-page {
+  overflow: hidden !important;
+}
+
 .NEO.neo-full {
   position: fixed;
   inset: 0;

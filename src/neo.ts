@@ -37,6 +37,8 @@ export interface NeoApi {
   setColors(colors: string): void;
   /** 現在の色を `#rrggbb` にする */
   setColor(color: string): void;
+  /** ページが描画画面の大きさを変えた後に、中を置き直す */
+  resizeCanvas(): void;
 }
 
 declare global {
@@ -123,8 +125,8 @@ async function loadInitial(config: Record<string, string>, key: string, layerFil
 }
 
 let loading = false;
-/** 開いている描画画面のツールバー */
-let openToolbar: Toolbar | undefined;
+/** 開いている描画画面のツールバーと、中を置き直す関数 */
+let opened: { toolbar: Toolbar; layout(): void } | undefined;
 /** 起動対象の名前 */
 let appletName: (typeof APPLET_NAMES)[number] = "paintbbs";
 
@@ -164,13 +166,13 @@ export const Neo: NeoApi = {
       const container = createContainer(applet, config);
       const history = createHistory(config);
       const canvas = container.querySelector("canvas")!;
-      const toggleWindow = createWindowView(container, createView(container, canvas, config));
+      const windowView = createWindowView(container, createView(container, canvas, config));
       const work = (): Work => ({ count: history.count, time: Date.now() - startedAt });
       const upload = createUploader(canvas, config, () => painter.snapshot(), work, () => Neo.handleExit, () => autosave);
       // バーはツールバーより先に置き、「塗潰し」は作った後のツールバーに伝える
-      createTopbar(container, config, history, upload, toggleWindow, () => toolbar.startFill());
+      createTopbar(container, config, history, upload, windowView.toggle, () => toolbar.startFill());
       const toolbar = createToolbar(container, config, history);
-      createRightButton(container, config);
+      const placeRightButton = createRightButton(container, config);
       deliverTaps(container);
       const painter = createPainter(canvas, config, toolbar, history, content, operations);
       // 前回までの操作も履歴に積まれるので、数え直す
@@ -183,7 +185,13 @@ export const Neo: NeoApi = {
         autosave.touch();
       };
       Neo.applet = null;
-      openToolbar = toolbar;
+      opened = {
+        toolbar,
+        layout() {
+          windowView.layout();
+          placeRightButton();
+        },
+      };
       loading = false;
       document.paintbbs = Neo;
       if (errors.length > 0) window.alert(errors.join("\n"));
@@ -197,11 +205,12 @@ export const Neo: NeoApi = {
     void loadInitial(config, key, layerFile, imageFile).then(startDrawing);
   },
 
-  getColors: () => openToolbar?.palette.colors().join("\n") ?? "",
+  getColors: () => opened?.toolbar.palette.colors().join("\n") ?? "",
   setColors(colors) {
-    openToolbar?.palette.setColors(colors.split(/\r?\n/));
+    opened?.toolbar.palette.setColors(colors.split(/\r?\n/));
   },
   setColor(color) {
-    if (isHexColor(color)) openToolbar?.setColor(color);
+    if (isHexColor(color)) opened?.toolbar.setColor(color);
   },
+  resizeCanvas: () => opened?.layout(),
 };
