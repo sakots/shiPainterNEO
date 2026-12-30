@@ -52,6 +52,8 @@ If you switch tools partway through, you have to start over.
 
 "Rect" fills the rectangle you enclose by dragging. Pencil, Airbrush, Pen, and Ein fill it uniformly with the current color and A, and Eraser and Soft Erase erase the area. Size has no effect. With Mosaic, Dodge, Burn, and Blur, the tool's effect is applied to the area. Water does not draw. The same applies to "Rect Line", "Oval", and "Oval Line".
 
+With tools that enclose an area, you can start dragging from the background outside the canvas (the grid) and also release outside it. To include the very corner of the picture, enclose it generously from outside. Anything beyond the canvas is cut off, so only the inside is affected. Besides shapes, this also works with "Rect Erase", "Copy", "Merge", "Flip H", "Flip V", and "Rotate".
+
 "Rect Line" fills or erases only the outline of the enclosed rectangle in the same way. The outline is drawn on the inside of the rectangle; it is 1 dot thick at size 0 and gets 1 dot thicker with each step up in size. The corners have the same density as the rest.
 
 "Oval" fills or erases an oval that fits in the enclosed rectangle, in the same way as "Rect". If the width or height is an even number, the oval is 1 dot narrower, and nothing is drawn if the width or height is 2 dots or less.

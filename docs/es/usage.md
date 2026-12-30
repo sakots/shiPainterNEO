@@ -52,6 +52,8 @@ Si cambia de herramienta a mitad del proceso, tendrá que empezar de nuevo.
 
 Con «Cuadro» se rellena el rectángulo delimitado al arrastrar. Lápiz, Aerógrafo, Pluma y Ein lo rellenan de manera uniforme con el color y el A actuales; Goma y Goma leve borran el área. El tamaño no influye. Con Mosaico, Aclarar, Oscurecer y Difuminar se aplica al área el efecto de la herramienta. Con Acuarela no se dibuja. Lo mismo vale para «Marco», «Óvalo» y «Aro».
 
+Con las herramientas que delimitan un área, puede empezar a arrastrar desde el fondo fuera del lienzo (la cuadrícula) y también soltar fuera. Para llegar hasta la esquina del dibujo, delimite un área más amplia desde fuera. Lo que sobresale se recorta y solo se ve afectado el interior del lienzo. Además de las formas, también funciona con «Goma rect.», «Copiar», «Combinar», «Voltear H», «Voltear V» y «Girar».
+
 Con «Marco» se puede pintar o borrar del mismo modo solo el contorno del rectángulo delimitado. El contorno se traza por dentro del rectángulo; su grosor es de 1 píxel con el tamaño 0 y aumenta 1 píxel por cada unidad de tamaño. Las esquinas tienen la misma intensidad que el resto.
 
 Con «Óvalo» se puede pintar o borrar, igual que con «Cuadro», la elipse que cabe en el rectángulo delimitado. Si la anchura o la altura es par, la elipse es 1 píxel más estrecha; si la anchura o la altura es de 2 píxeles o menos, no se dibuja.

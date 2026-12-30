@@ -52,6 +52,8 @@ Se você trocar de ferramenta no meio do processo, será preciso recomeçar.
 
 Com "Quadro", o retângulo delimitado ao arrastar é pintado. Lápis, Aerógrafo, Caneta e Ein pintam de modo uniforme com a cor atual e o A; Borracha e Borr. leve apagam a área. O tamanho não importa. Mosaico, Clarear, Escurecer e Desfocar aplicam o efeito da ferramenta à área. A Aquarela não desenha. O mesmo vale para "Moldura", "Oval" e "Aro".
 
+Com as ferramentas que delimitam uma área, você pode começar a arrastar no fundo fora da tela de desenho (a grade) e também soltar fora dela. Para alcançar o canto do desenho, delimite uma área maior a partir de fora. O que ultrapassa a tela é cortado, e só a parte interna é afetada. Além das formas, isso também vale para "Borr. ret.", "Copiar", "Mesclar", "Inverter H", "Inverter V" e "Girar".
+
 Com "Moldura", você pinta ou apaga da mesma maneira só o contorno do retângulo delimitado. O contorno é traçado do lado de dentro do retângulo, e a espessura é de 1 pixel no tamanho 0, aumentando 1 pixel a cada aumento do tamanho. Os cantos têm a mesma intensidade do restante.
 
 Com "Oval", você pinta ou apaga, da mesma maneira que com "Quadro", a elipse que cabe no retângulo delimitado. Quando a largura ou a altura é par, a elipse fica 1 pixel mais estreita; quando a largura ou a altura é de 2 pixels ou menos, nada é desenhado.
