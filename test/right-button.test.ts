@@ -88,8 +88,8 @@ describe("「右」ボタン", () => {
     expect(query("#neo-slider-a").textContent).toBe("A255");
 
     press(right()!);
-    press(query(".neo-pen-slot:last-child"));
-    expect(query(".neo-pen-slot:last-child").style.backgroundColor).toBe("#fa9696");
+    press(query(".neo-pen-slot:nth-child(3)"));
+    expect(query(".neo-pen-slot:nth-child(3)").style.backgroundColor).toBe("#fa9696");
     expect(query("#neo-tool0").classList.contains("neo-selected")).toBe(true);
 
     press(right()!);

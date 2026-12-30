@@ -155,6 +155,43 @@ describe("保管ペン", () => {
     }
   });
 
+  it("▼で追加の枠を開き、＋を押して登録し、呼び出すと閉じる", () => {
+    const more = byId("neo-pen-more");
+    const extra = () => [...document.querySelectorAll<HTMLElement>(".neo-pen-list > .neo-pen-slot")];
+    pointer(more, "pointerdown");
+    pointer(more, "pointerup");
+    expect(extra().map((slot) => slot.textContent)).toEqual(Array(12).fill("＋"));
+    choose(tool(0), "ペン");
+    // 別の一覧を開くと閉じる
+    expect(extra()).toHaveLength(0);
+    swatch(4);
+    pointer(more, "pointerdown");
+    pointer(more, "pointerup");
+    extra()[7]!.click();
+    expect(extra()[7]!.textContent).toBe("1");
+    store(extra()[8]!);
+    expect(extra()[8]!.textContent).toBe("1");
+    pointer(more, "pointerdown");
+    expect(extra()).toHaveLength(0);
+    slots()[0]!.click();
+    // 押したまま選んで離す
+    pointer(more, "pointerdown");
+    pointer(extra()[7]!, "pointerup");
+    expect(extra()).toHaveLength(0);
+    expect([tool(0).textContent, size(), bar("r")]).toEqual(["ペン", "1", "R250"]);
+  });
+
+  it("追加の枠は、キャンバスを押すと描かずに閉じる", () => {
+    const pressed = vi.fn();
+    const canvas = byId("neo-canvas");
+    canvas.addEventListener("pointerdown", pressed);
+    pointer(byId("neo-pen-more"), "pointerdown");
+    pointer(byId("neo-pen-more"), "pointerup");
+    pointer(canvas, "pointerdown");
+    expect(list()).toBeNull();
+    expect(pressed).not.toHaveBeenCalled();
+  });
+
   it("消しゴム系を登録すると白で示し、後でサイズを変えても登録した値に戻る", () => {
     tool(3).click();
     choose(tool(3), "薄消し");
