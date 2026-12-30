@@ -1379,3 +1379,79 @@ describe("右ボタンで色を拾う", () => {
     expect(pixel(30, 30)).toEqual(gray(255));
   });
 });
+
+describe("キャンバスの外から囲む", () => {
+  const container = () => document.getElementById("neo-container")!;
+  const pick = (id: string, times: number) => {
+    for (let i = 0; i < times; i++) nextTool(document.getElementById(id)!);
+  };
+  /** 背景を押して始める。その後の動きは、捕まえたキャンバスに届く */
+  const dragFromOutside = (from: [number, number], to: [number, number]) => {
+    pointer(container(), "pointerdown", ...from);
+    pointer(canvas(), "pointermove", ...to);
+    pointer(canvas(), "pointerup", ...to);
+  };
+  const undo = () => document.querySelector<HTMLButtonElement>("#neo-topbar button:nth-child(4)")!.click();
+  const corners = () => [pixel(0, 0), pixel(299, 0), pixel(0, 299), pixel(299, 299)];
+
+  it("四角で塗ると四隅まで届き、四角消しで四隅まで消え、1 回で取り消せる", () => {
+    chooseDraw("四角");
+    dragFromOutside([-20, -15], [330, 320]);
+    expect(corners()).toEqual(Array(4).fill(gray(0)));
+    pick("neo-tool3", 3);
+    dragFromOutside([330, 320], [-20, -15]);
+    expect(corners()).toEqual(Array(4).fill(gray(255)));
+    undo();
+    expect(corners()).toEqual(Array(4).fill(gray(0)));
+  });
+
+  it("左右反転は外から囲め、塗潰しでは外を押しても反転しない", () => {
+    stroke([0, 5], [10, 5]);
+    pick("neo-tool2", 2);
+    dragFromOutside([-20, -20], [320, 320]);
+    expect([pixel(0, 5), pixel(299, 5)]).toEqual([gray(255), gray(0)]);
+    chooseDraw("塗潰し");
+    dragFromOutside([-20, -20], [320, 320]);
+    expect([pixel(0, 5), pixel(299, 5)]).toEqual([gray(255), gray(0)]);
+  });
+
+  it("上端のバーの塗潰しと、線を引くツールでは、外を押しても描かない", () => {
+    dragFromOutside([-20, 50], [100, 50]);
+    chooseDraw("四角");
+    [...document.querySelectorAll<HTMLButtonElement>("#neo-topbar button")].find((button) => button.textContent === "塗潰し")!.click();
+    dragFromOutside([-20, -20], [100, 100]);
+    expect([pixel(0, 50), pixel(50, 50)]).toEqual([gray(255), gray(255)]);
+  });
+
+  it("右ボタンでは囲まない", () => {
+    chooseDraw("四角");
+    container().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: -20, clientY: -20, pointerId: 1, button: 2 }));
+    pointer(canvas(), "pointermove", 100, 100);
+    pointer(canvas(), "pointerup", 100, 100);
+    expect(pixel(50, 50)).toEqual(gray(255));
+  });
+
+  it("指で囲み始めるときだけ、ページのスクロールを止める", () => {
+    const touch = (target: HTMLElement) => {
+      const event = new Event("touchstart", { bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(touch(container())).toBe(false);
+    chooseDraw("四角");
+    expect(touch(container())).toBe(true);
+    expect(touch(document.getElementById("neo-toolbar")!)).toBe(false);
+  });
+
+  it("反転で囲んだ後でも、四角にテクスチャが付く", () => {
+    pick("neo-tool2", 2);
+    stroke([10, 10], [20, 20]);
+    document.getElementById("neo-tool0")!.click();
+    chooseDraw("四角");
+    document.getElementById("neo-color")!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, button: 2 }));
+    [...document.querySelectorAll<HTMLButtonElement>(".neo-color-menu button")].find((item) => item.textContent === "テクスチャ")!.click();
+    [...document.querySelectorAll<HTMLButtonElement>(".neo-texture-option")].find((item) => item.textContent?.trim() === "縦縞")!.click();
+    stroke([100, 100], [108, 101]);
+    expect(Array.from({ length: 8 }, (_, x) => pixel(100 + x, 100)[0])).toEqual([0, 0, 255, 255, 0, 0, 255, 255]);
+  });
+});

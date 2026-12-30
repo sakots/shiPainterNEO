@@ -572,6 +572,17 @@ export function createPainter(
     recordStroke(layer, target, rect, style, vertices.flatMap(([x, y]) => [x, y]), Boolean(tone));
   };
 
+  const TRANSFORM_TOOLS: ReadonlySet<number> = new Set([FLIP_HORIZONTAL, FLIP_VERTICAL, ROTATE]);
+  /** 今のツールと描画方法が、ドラッグで四角い範囲を決めるものか */
+  const enclosesArea = () => {
+    if (toolbar.filling()) return false;
+    const { id, draw } = toolbar.tool();
+    if (TRANSFORM_TOOLS.has(id)) return draw !== FILL;
+    const rectangle = draw === RECT || draw === RECT_OUTLINE;
+    if (id === COPY || id === MERGE) return rectangle;
+    return (rectangle || draw === OVAL || draw === OVAL_OUTLINE)
+      && (FILL_TOOLS.has(id) || ERASE_TOOLS.has(id) || SHAPE_EFFECT_TOOLS.has(id));
+  };
   const commitTransform = (id: number, rect: Rect) => {
     if (id === ROTATE) commitRotate(rect);
     else commitFlip(rect, id === FLIP_VERTICAL);
@@ -580,6 +591,17 @@ export function createPainter(
   canvas.addEventListener("contextmenu", (event) => {
     event.preventDefault();
   });
+  // 絵の隅まで囲めるよう、背景を押したときもキャンバスを押したことにする
+  const container = canvas.closest<HTMLElement>("#neo-container")!;
+  container.addEventListener("pointerdown", (event) => {
+    if (event.target !== container || event.button !== 0 || !enclosesArea()) return;
+    canvas.setPointerCapture(event.pointerId);
+    canvas.dispatchEvent(new PointerEvent(event.type, event));
+  });
+  container.addEventListener("touchstart", (event) => {
+    // 囲んでいる間に、ページをスクロールさせない
+    if (event.target === container && enclosesArea()) event.preventDefault();
+  }, { passive: false });
   canvas.addEventListener("pointerdown", (event) => {
     // 線を描いている間に触れた別の指は無視する
     if (stroke) return;
@@ -608,7 +630,7 @@ export function createPainter(
       return;
     }
     if (tool.id === COPY) {
-      if (tool.draw !== RECT && tool.draw !== RECT_OUTLINE) {
+      if (!enclosesArea()) {
         copyTool?.cancel();
         return;
       }
@@ -623,36 +645,31 @@ export function createPainter(
       textInput.open(...position(event));
       return;
     }
-    const transforms = tool.id === FLIP_HORIZONTAL || tool.id === FLIP_VERTICAL || tool.id === ROTATE;
     if (tool.draw === FILL) {
       if (event.button !== 0) return;
       // 反転と傾けは、押した所によらずレイヤー全体にかける
-      if (transforms) commitTransform(tool.id, { left: 0, top: 0, right: width, bottom: height });
+      if (TRANSFORM_TOOLS.has(tool.id)) commitTransform(tool.id, { left: 0, top: 0, right: width, bottom: height });
       else if (FLOOD_TOOLS.has(tool.id)) commitFloodFill(...position(event));
       else if (ERASE_TOOLS.has(tool.id)) commitFloodErase(...position(event));
       return;
     }
-    const fillsShape = (tool.draw === RECT || tool.draw === RECT_OUTLINE || tool.draw === OVAL || tool.draw === OVAL_OUTLINE)
-      && (FILL_TOOLS.has(tool.id) || ERASE_TOOLS.has(tool.id) || SHAPE_EFFECT_TOOLS.has(tool.id));
-    if (fillsShape || transforms || tool.id === MERGE) {
-      if (fillsShape || transforms || tool.draw === RECT || tool.draw === RECT_OUTLINE) {
-        selection ??= createRectangleSelection(canvas, position, (rect) => {
-          const { id, draw, alpha, size } = toolbar.tool();
-          // 楕円は範囲に収まる楕円（線楕円はサイズ分内側までの輪郭）、線四は外周から内側へサイズ + 1 ドットの枠
-          const border = draw === RECT_OUTLINE ? size + 1 : 0;
-          const shape: SpanVisitor = draw === OVAL || draw === OVAL_OUTLINE
-            ? (visit) => forEachEllipseSpan(rect, width, visit, draw === OVAL_OUTLINE ? size : undefined)
-            : (visit) => forEachRectangleSpan(rect, width, border, visit);
-          const locked = lockedPixels(pixelsOf(toolbar.layers.current()), toolbar.mask(), fillsShape ? texture() : undefined);
-          const spans = locked ? unlockedSpans(shape, locked) : shape;
-          if (FILL_TOOLS.has(id)) commitFill(rect, spans);
-          else if (SHAPE_EFFECT_TOOLS.has(id)) commitShapeEffect(rect, id, alpha, spans);
-          else if (ERASE_TOOLS.has(id)) commitErase(rect, alpha, spans);
-          else if (id === MERGE) commitMerge(rect);
-          else commitTransform(id, rect);
-        });
-        selection.start(event);
-      }
+    if (enclosesArea()) {
+      selection ??= createRectangleSelection(canvas, position, (rect) => {
+        const { id, draw, alpha, size } = toolbar.tool();
+        // 楕円は範囲に収まる楕円（線楕円はサイズ分内側までの輪郭）、線四は外周から内側へサイズ + 1 ドットの枠
+        const border = draw === RECT_OUTLINE ? size + 1 : 0;
+        const shape: SpanVisitor = draw === OVAL || draw === OVAL_OUTLINE
+          ? (visit) => forEachEllipseSpan(rect, width, visit, draw === OVAL_OUTLINE ? size : undefined)
+          : (visit) => forEachRectangleSpan(rect, width, border, visit);
+        const locked = lockedPixels(pixelsOf(toolbar.layers.current()), toolbar.mask(), texture());
+        const spans = locked ? unlockedSpans(shape, locked) : shape;
+        if (FILL_TOOLS.has(id)) commitFill(rect, spans);
+        else if (SHAPE_EFFECT_TOOLS.has(id)) commitShapeEffect(rect, id, alpha, spans);
+        else if (ERASE_TOOLS.has(id)) commitErase(rect, alpha, spans);
+        else if (id === MERGE) commitMerge(rect);
+        else commitTransform(id, rect);
+      });
+      selection.start(event);
       return;
     }
     if (event.button !== 0 || !BRUSHES[tool.id] || (tool.draw !== FREEHAND && tool.draw !== CURVE && tool.draw !== LINE)) return;

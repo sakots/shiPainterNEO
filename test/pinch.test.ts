@@ -146,3 +146,19 @@ it("中断されたら描かず、次の操作に影響しない", () => {
   pinch([90, 100, 130, 100], [70, 100, 150, 100]);
   expect(view().scale).toBe(2);
 });
+
+it("四角で囲むツールで、1 本目が背景に触れても、2 本なら囲まずに拡大する", () => {
+  document.getElementById("neo-draw")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 9 }));
+  [...document.querySelectorAll(".neo-list > *")].find((item) => item.textContent === "四角")!
+    .dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 9 }));
+  const press = (pointerId: number, clientX: number) => byId("neo-container").dispatchEvent(new PointerEvent("pointerdown", {
+    bubbles: true, cancelable: true, pointerId, pointerType: "touch", clientX, clientY: 100,
+  }));
+  press(1, -20);
+  press(2, 20);
+  pointer("pointermove", 1, -40, 100);
+  pointer("pointermove", 2, 40, 100);
+  release(1, 2);
+  expect(view().scale).toBe(2);
+  expect(painted()).toEqual([]);
+});
