@@ -89,8 +89,8 @@ python3 -m http.server 8000
 
 | 環境 | ブラウザー | 確認 |
 | --- | --- | --- |
-| Windows | Chrome、Vivaldi | 実機で描画を確認済み。Windows実機で投稿から再生まで通しを確認済み（通し確認時のブラウザーは未記録） |
-| Android（Pixel 9 Pro） | Chrome | 実機で描画を確認済み。投稿から再生までの通しは未確認 |
+| Windows | Chrome、Vivaldi | 実機で投稿から再生まで通しを確認済み |
+| Android（Pixel 9 Pro） | Chrome | 実機で描画、ツールバーの移動（1.0.0β7）、保管ペン（1.0.0β10）、noReitaのパレット欄（1.0.0β15）とFIT（1.0.0β16）を確認済み。投稿から再生までの通しは未確認 |
 | iPad Air（iPadOS 27.3.1） | Safari | 実機で投稿から再生まで通しを確認済み（1.0.0β7、利用者の報告） |
 | Linux | Firefox | 自動操作で通しを確認済み（1.0.0α20） |
 | Linux | PlaywrightのWebKit（iPhone・iPadの画面の大きさを含む） | 自動操作で通しを確認済み（1.0.0α20） |
