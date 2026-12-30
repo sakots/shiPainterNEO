@@ -51,6 +51,7 @@ interface Messages {
   stop: string;
   toStart: string;
   toEnd: string;
+  seek: string;
   speed: string;
   /** 速い順 */
   speeds: readonly [string, string, string, string];
@@ -109,6 +110,7 @@ const ja: Messages = {
   stop: "停止",
   toStart: "最初から",
   toEnd: "最後へ",
+  seek: "再生位置",
   speed: "速さ",
   speeds: ["最速", "早い", "普通", "遅い"],
   loading: "読み込み中…",
@@ -166,6 +168,7 @@ const en: Messages = {
   stop: "Pause",
   toStart: "Restart",
   toEnd: "To end",
+  seek: "Playback position",
   speed: "Speed",
   speeds: ["Fastest", "Fast", "Normal", "Slow"],
   loading: "Loading…",
@@ -223,6 +226,7 @@ const zhHans: Messages = {
   stop: "暂停",
   toStart: "从头播放",
   toEnd: "跳到最后",
+  seek: "播放位置",
   speed: "速度",
   speeds: ["最快", "快", "普通", "慢"],
   loading: "加载中…",
@@ -280,6 +284,7 @@ const zhHant: Messages = {
   stop: "暫停",
   toStart: "從頭播放",
   toEnd: "跳到最後",
+  seek: "播放位置",
   speed: "速度",
   speeds: ["最快", "快", "普通", "慢"],
   loading: "載入中…",
@@ -337,6 +342,7 @@ const ko: Messages = {
   stop: "정지",
   toStart: "처음부터",
   toEnd: "끝으로",
+  seek: "재생 위치",
   speed: "속도",
   speeds: ["가장 빠름", "빠름", "보통", "느림"],
   loading: "불러오는 중…",
@@ -394,6 +400,7 @@ const es: Messages = {
   stop: "Pausar",
   toStart: "Reiniciar",
   toEnd: "Al final",
+  seek: "Posición de reproducción",
   speed: "Velocidad",
   speeds: ["Máxima", "Rápida", "Normal", "Lenta"],
   loading: "Cargando…",
@@ -451,6 +458,7 @@ const pt: Messages = {
   stop: "Pausar",
   toStart: "Reiniciar",
   toEnd: "Ao final",
+  seek: "Posição da reprodução",
   speed: "Velocidade",
   speeds: ["Máxima", "Rápida", "Normal", "Lenta"],
   loading: "Carregando…",
