@@ -32,6 +32,10 @@ TypeScriptで実装し、`dist/s-neo.js` と `dist/s-neo.css` として配布し
 
 ## 更新履歴
 
+### [2026/12/30] v1.0.0β16
+
+- 掲示板のFITなどで描画画面の大きさが変わったときに、中の配置を合わせる機能（`Neo.resizeCanvas`）を追加
+
 ### [2026/12/30] v1.0.0β15
 
 - 掲示板のPaintBBS NEO用のパレット欄から色を読み書きする機能（`Neo.getColors`・`Neo.setColors`・`Neo.setColor`）を追加
