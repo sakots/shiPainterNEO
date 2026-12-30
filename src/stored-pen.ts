@@ -66,9 +66,10 @@ export function createStoredPens<Pen>(
         save(index, undefined);
         return render();
       }
-      if (!pen) return store();
+      // 空の枠なら、今のペンを登録してそのまま描けるように閉じる
       close();
-      restore(pen);
+      if (pen) restore(pen);
+      else store();
     });
     slot.addEventListener("contextmenu", (event) => {
       event.preventDefault();
