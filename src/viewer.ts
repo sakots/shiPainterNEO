@@ -120,9 +120,13 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
     seekBar.type = "range";
     seekBar.className = "neo-viewer-seek";
     seekBar.max = String(SEEK_STEPS);
-    seekBar.style.accentColor = container.style.color;
     seekBar.title = messages().seek;
     seekBar.setAttribute("aria-label", messages().seek);
+    const seekBox = document.createElement("div");
+    seekBox.className = "neo-viewer-progress";
+    seekBox.append(seekBar, progress);
+    /** 進んだ分の塗りを、つまみの位置に合わせる */
+    const fillSeekBar = () => seekBox.style.setProperty("--neo-seek", String(Number(seekBar.value) / SEEK_STEPS));
 
     const setPlaying = (value: boolean) => {
       playing = value;
@@ -133,6 +137,7 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
       progress.textContent = `${count}/${steps.length}`;
       seekBar.setAttribute("aria-valuetext", progress.textContent);
       if (!holding) seekBar.value = String(total ? (Math.max(position, target ?? 0) / total) * SEEK_STEPS : SEEK_STEPS);
+      fillSeekBar();
     };
     const show = (area: Rect) => {
       if (target === undefined) return surface.show(area);
@@ -310,6 +315,7 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
     seekBar.addEventListener("input", () => {
       if (!holding) resume = playing;
       holding = true;
+      fillSeekBar();
       seek(Math.round((Number(seekBar.value) / SEEK_STEPS) * total));
     });
     seekBar.addEventListener("change", release);
@@ -330,7 +336,7 @@ export function createViewer(applet: HTMLElement, config: Record<string, string>
     select.addEventListener("change", () => {
       speed = select.selectedIndex;
     });
-    bar.replaceChildren(seekBar, toggle, createButton(messages().toStart, restart), createButton(messages().toEnd, finish), select, progress);
+    bar.replaceChildren(toggle, createButton(messages().toStart, restart), createButton(messages().toEnd, finish), select, seekBox);
     restart();
   };
 

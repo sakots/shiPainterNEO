@@ -261,20 +261,72 @@
   padding: 0 4px;
 }
 
-#neo-container .neo-viewer-seek {
+/* 数字を重ねたシークバー。残りの幅が足りなければ次の行に移る */
+.neo-viewer-progress {
+  --neo-thumb: 14px;
+  position: relative;
   box-sizing: border-box;
-  flex: 0 0 100%;
+  flex: 1 1 88px;
+  height: 24px;
+  border: 1px solid;
+}
+
+.neo-viewer-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--neo-thumb) / 2 + (100% - var(--neo-thumb)) * var(--neo-seek, 0));
+  background-color: currentColor;
+  opacity: 0.3;
+}
+
+.neo-viewer-progress > span {
+  position: absolute;
+  inset: 0;
+  line-height: 22px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#neo-container .neo-viewer-seek {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
   width: 100%;
-  min-width: 0;
-  height: 28px;
+  height: 100%;
   margin: 0;
   padding: 0;
+  border: 0 !important;
+  background: none !important;
+  color: inherit !important;
+  -webkit-appearance: none;
+  appearance: none;
   cursor: pointer;
 }
 
-.neo-viewer-bar span {
-  margin-left: auto;
-  overflow-wrap: anywhere;
+.neo-viewer-seek::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+/* 重なった数字が読めるよう、つまみは枠だけにする */
+.neo-viewer-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: var(--neo-thumb);
+  height: 100%;
+  border: 2px solid currentColor;
+  border-radius: 0;
+  background: none;
+}
+
+.neo-viewer-seek::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--neo-thumb);
+  height: 100%;
+  border: 2px solid currentColor;
+  border-radius: 0;
+  background: none;
 }
 
 .neo-window {
