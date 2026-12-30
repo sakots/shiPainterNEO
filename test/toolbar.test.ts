@@ -10,6 +10,7 @@ const boot = (params: Record<string, string> = {}) => {
 };
 
 beforeEach(() => {
+  localStorage.clear();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   boot();
 });
@@ -179,6 +180,80 @@ describe("保管ペン", () => {
     pointer(extra()[7]!, "pointerup");
     expect(extra()).toHaveLength(0);
     expect([tool(0).textContent, size(), bar("r")]).toEqual(["ペン", "1", "R250"]);
+  });
+
+  describe("保存", () => {
+    const KEY = "shi-painter-neo-pens-1";
+    const openMore = () => pointer(byId("neo-pen-more"), "pointerdown");
+    const extra = (index: number) => document.querySelectorAll<HTMLElement>(".neo-pen-list > .neo-pen-slot")[index]!;
+
+    it("開き直しても登録が残り、Shift+クリックで最初の状態に戻る", () => {
+      choose(tool(0), "ペン");
+      choose(draw(), "線四角");
+      swatch(4);
+      store(slots()[1]!);
+      openMore();
+      extra(11).click();
+      boot();
+      expect(slots().map((slot) => slot.textContent)).toEqual(["0", "1", "9"]);
+      openMore();
+      expect(extra(10).textContent).toBe("＋");
+      extra(11).click();
+      expect([tool(0).textContent, draw().textContent, bar("r")]).toEqual(["ペン", "線四角", "R250"]);
+      slots()[1]!.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
+      expect(slots()[1]!.textContent).toBe("4");
+      boot();
+      expect(slots()[1]!.textContent).toBe("4");
+      openMore();
+      expect(extra(11).textContent).toBe("1");
+    });
+
+    it("ほかのタブで登録した枠を消さない", () => {
+      store(slots()[0]!);
+      const mine = localStorage.getItem(KEY)!;
+      const other = JSON.parse(mine)[0];
+      localStorage.setItem(KEY, JSON.stringify([null, null, { ...other, tool: { ...other.tool, size: 7 } }]));
+      store(slots()[0]!);
+      boot();
+      expect(slots()[2]!.textContent).toBe("7");
+    });
+
+    it("使えない値の枠だけを最初の状態にする", () => {
+      choose(tool(0), "水彩");
+      store(slots()[0]!);
+      const good = JSON.parse(localStorage.getItem(KEY)!)[0];
+      const bad = [
+        { ...good, tool: { ...good.tool, id: 99 } }, { ...good, tool: { ...good.tool, size: 200, maxSize: 254 } },
+        { ...good, tool: { ...good.tool, alpha: "1" } }, { ...good, rgb: [1, 2] }, { ...good, extras: { ...good.extras, maskColor: "red" } },
+        { ...good, extras: { ...good.extras, font: null } }, 3, "x", [],
+      ];
+      localStorage.setItem(KEY, JSON.stringify([good, null, null, ...bad, good]));
+      boot();
+      expect(slots()[0]!.textContent).toBe("12");
+      openMore();
+      expect(bad.map((_, index) => extra(index).textContent)).toEqual(bad.map(() => "＋"));
+      expect(extra(bad.length).textContent).toBe("12");
+      for (const broken of ["{", "null", "5"]) {
+        localStorage.setItem(KEY, broken);
+        boot();
+        expect(slots().map((slot) => slot.textContent)).toEqual(["0", "4", "9"]);
+      }
+    });
+
+    it("保存を禁じたブラウザでも起動し、開いている間は使える", () => {
+      const deny = () => {
+        throw new DOMException("denied", "SecurityError");
+      };
+      vi.spyOn(window, "localStorage", "get").mockImplementation(deny);
+      try {
+        boot();
+        choose(tool(0), "水彩");
+        store(slots()[0]!);
+        expect(slots()[0]!.textContent).toBe("12");
+      } finally {
+        vi.mocked(Object.getOwnPropertyDescriptor(window, "localStorage")!.get!).mockRestore();
+      }
+    });
   });
 
   it("追加の枠は、キャンバスを押すと描かずに閉じる", () => {
