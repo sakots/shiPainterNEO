@@ -102,3 +102,38 @@ describe("色の初期化", () => {
     expect(colors()[6]).toBe("#123456");
   });
 });
+
+describe("ページからの色の読み書き", () => {
+  const redValue = () => document.querySelector("#neo-slider-r .neo-slider-bar")!.textContent;
+  const fourteen = Array.from({ length: 14 }, (_, index) => `#0000${(index + 16).toString(16)}`);
+
+  it("表示順の 14 色を改行区切りで返す", () => {
+    expect(document.paintbbs!.getColors()).toBe(DEFAULT_COLORS.join("\n"));
+  });
+
+  it("入れ替えると選択枠を外して現在の色を保ち、Shift + クリックでも入れ替えた色に戻る", () => {
+    click(tip(2, 0));
+    Neo.setColors(fourteen.join("\r\n") + "\n");
+    expect(Neo.getColors()).toBe(fourteen.join("\n"));
+    expect(colors()).toEqual(fourteen);
+    expect(selected()).toEqual([]);
+    expect(redValue()).toBe("R250");
+    rightClick(tip(0, 0));
+    expect(colors()[0]).toBe("#fa9696");
+    click(tip(0, 0), true);
+    expect(colors()[0]).toBe(fourteen[0]);
+  });
+
+  it("足りない色と正しくない色は元のまま残す", () => {
+    Neo.setColors("#FF0000\nred");
+    expect(colors()).toEqual(["#ff0000", ...DEFAULT_COLORS.slice(1)]);
+  });
+
+  it("現在の色を替えると、選択中の色も変わる", () => {
+    click(tip(1, 0));
+    Neo.setColor("#123456");
+    Neo.setColor("blue");
+    expect(colors()[2]).toBe("#123456");
+    expect(redValue()).toBe("R18");
+  });
+});
