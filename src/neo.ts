@@ -9,9 +9,10 @@ import { createHistory, historyLimit } from "./history";
 import { language, messages, selectLanguage } from "./i18n";
 import { decodeNpch, type SavedLayers } from "./npch";
 import { createPainter } from "./painter";
+import { isHexColor } from "./palette";
 import { restoreOperations, type RestoredOperation } from "./restore-history";
 import { createRightButton } from "./right-button";
-import { createToolbar } from "./toolbar";
+import { createToolbar, type Toolbar } from "./toolbar";
 import { deliverTaps } from "./tap";
 import { createTopbar } from "./topbar";
 import { createUploader } from "./upload";
@@ -30,6 +31,12 @@ export interface NeoApi {
   handleExit?: (() => void) | undefined;
   init(): boolean;
   start(): void;
+  /** パレットの 14 色を、表示順の改行区切りで返す */
+  getColors(): string;
+  /** `getColors()` と同じ書式でパレットを入れ替える */
+  setColors(colors: string): void;
+  /** 現在の色を `#rrggbb` にする */
+  setColor(color: string): void;
 }
 
 declare global {
@@ -116,6 +123,8 @@ async function loadInitial(config: Record<string, string>, key: string, layerFil
 }
 
 let loading = false;
+/** 開いている描画画面のツールバー */
+let openToolbar: Toolbar | undefined;
 /** 起動対象の名前 */
 let appletName: (typeof APPLET_NAMES)[number] = "paintbbs";
 
@@ -174,6 +183,7 @@ export const Neo: NeoApi = {
         autosave.touch();
       };
       Neo.applet = null;
+      openToolbar = toolbar;
       loading = false;
       document.paintbbs = Neo;
       if (errors.length > 0) window.alert(errors.join("\n"));
@@ -185,5 +195,13 @@ export const Neo: NeoApi = {
     if (!layerFile && !imageFile && typeof indexedDB === "undefined") return startDrawing({ errors: [] });
     loading = true;
     void loadInitial(config, key, layerFile, imageFile).then(startDrawing);
+  },
+
+  getColors: () => openToolbar?.palette.colors().join("\n") ?? "",
+  setColors(colors) {
+    openToolbar?.palette.setColors(colors.split(/\r?\n/));
+  },
+  setColor(color) {
+    if (isHexColor(color)) openToolbar?.setColor(color);
   },
 };

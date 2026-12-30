@@ -117,6 +117,10 @@ PaintBBS NEOと同じように、掲示板のCSSでも色を変えられます�
 ## スクリプトから使えるもの
 
 - `Neo`（`window.Neo`、`document.neo`）: `version`、`config`（読み込んだ起動パラメータ）、`params`、`init()`、`start()` を持ちます。`init()` は起動対象が見つかれば `true` を返し、`start()` で描画画面に置き換えます。ページの読み込み時に自動で呼ばれるので、通常は呼ぶ必要はありません。
+- `Neo.getColors()`・`Neo.setColors(colors)`・`Neo.setColor(color)`: 掲示板のパレット欄などから、色を読み書きします。描画画面が開いてから使えます。
+  - `getColors()` は、パレットの14色を `#rrggbb` の改行区切りで返します。順番は、上の行から左・右の順です。
+  - `setColors()` は、同じ書式の文字列でパレットを入れ替えます。Shift+クリックで戻る色も替わり、現在の色は変わりません。足りない色と `#rrggbb` でない色は、元のまま残します。
+  - `setColor()` は、現在の色を替えます。パレットで選択中の色があれば、その色も替わります。
 - `paintBBSCallback`: ページにこの名前の関数があれば、描画画面の開始時に `paintBBSCallback("start")` を呼びます。開始後は `document.paintbbs` も `Neo` になります。投稿のときは次のように呼びます。
   - `paintBBSCallback("check")`: 「投稿」を押したとき。`false`・`0` を返すと送らず、`true`・`1` を返すと確認を出さずに送ります。
   - `paintBBSCallback("header")`: 送る直前。空でない文字列を返すと、`send_header` の代わりに拡張ヘッダとして送ります。

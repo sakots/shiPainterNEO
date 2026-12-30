@@ -117,6 +117,10 @@
 ## 可在脚本中使用的功能
 
 - `Neo`（`window.Neo`、`document.neo`）：具有 `version`、`config`（读取到的启动参数）、`params`、`init()`、`start()`。`init()` 找到启动目标时返回 `true`，`start()` 将其替换为绘图界面。页面加载时会自动调用，因此通常不需要自行调用。
+- `Neo.getColors()`、`Neo.setColors(colors)`、`Neo.setColor(color)`：供留言板的调色板面板等读写颜色。绘图界面打开后即可使用。
+  - `getColors()` 以换行分隔的 `#rrggbb` 返回调色板的 14 种颜色。顺序为从最上一行开始，先左后右。
+  - `setColors()` 用相同格式的字符串替换调色板。Shift+单击恢复的颜色也会改变，当前颜色不变。缺少的颜色和不是 `#rrggbb` 的值保持原样。
+  - `setColor()` 更改当前颜色。如果在调色板中选中了某个颜色，该颜色也会改变。
 - `paintBBSCallback`：如果页面中有此名称的函数，绘图界面开始时会调用 `paintBBSCallback("start")`。开始后，`document.paintbbs` 也会成为 `Neo`。投稿时按以下方式调用。
   - `paintBBSCallback("check")`：按下“投稿”时。返回 `false`・`0` 则不发送，返回 `true`・`1` 则不显示确认直接发送。
   - `paintBBSCallback("header")`：即将发送时。返回非空字符串时，会代替 `send_header` 作为扩展头发送。

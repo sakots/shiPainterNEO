@@ -6,7 +6,7 @@ import { hsbToRgb, rgbToHsb } from "./hsb";
 import type { History } from "./history";
 import { messages } from "./i18n";
 import { createLayers, type Layers } from "./layer";
-import { createPalette } from "./palette";
+import { createPalette, type Palette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
 import { loadPens, savePen, type StoredPen } from "./pen-storage";
@@ -106,6 +106,9 @@ export interface Toolbar {
   font(): FontStyle;
   /** パレットは変えずに、現在の色を (r, g, b) にする */
   pickColor(r: number, g: number, b: number): void;
+  /** 現在の色と、パレットで選択中の色を `#rrggbb` にする */
+  setColor(color: string): void;
+  palette: Pick<Palette, "colors" | "setColors">;
   layers: Layers;
   onToolChange?: () => void;
   /** 上端の「塗潰し」で、ツールを切り替えるか描画方法を選ぶまで塗りつぶす状態にする */
@@ -162,11 +165,12 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const showColor = () => {
     colorSliders.forEach((slider, index) => slider.setValue((hsbMode ? hsb : rgb)[index]!));
   };
-  const palette = createPalette(config, (color) => {
+  const setHexColor = (color: string) => {
     for (let index = 0; index < 3; index++) rgb[index] = parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
     hsb.splice(0, 3, ...rgbToHsb(rgb[0]!, rgb[1]!, rgb[2]!));
     showColor();
-  });
+  };
+  const palette = createPalette(config, setHexColor);
   const RGB_LABELS = [["R", "#fa9696"], ["G", "#82f238"], ["B", "#8080ff"]] as const;
   const HSB_LABELS = [["H", "#ff00ff"], ["S", "#00ffff"], ["B", "#ffffff"]] as const;
   const colorSliders = RGB_LABELS.map(([name, fillColor], index) =>
@@ -252,6 +256,11 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
       setColor(r, g, b);
       palette.pickCurrent(toHex());
     },
+    setColor(color) {
+      setHexColor(color);
+      palette.setCurrent(toHex());
+    },
+    palette,
     layers,
     startFill() {
       filling = true;
