@@ -393,6 +393,113 @@ describe("再生", () => {
     expect(frames.length).toBe(last);
   });
 
+  describe("シークバー", () => {
+    const bar = () => document.querySelector<HTMLInputElement>("#neo-container input[type=range]")!;
+    const move = (ratio: number) => {
+      bar().value = String(Number(bar().max) * ratio);
+      bar().dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const release = () => bar().dispatchEvent(new Event("change", { bubbles: true }));
+    const black = (x: number, y: number) => pixel(x, y)[0] === 0;
+    /** 点が 10 個ずつの横線を、y = 1, 3, 5, 7 に引く */
+    const lines = async () => {
+      await boot();
+      for (const y of [1, 3, 5, 7]) drag(...Array.from({ length: 10 }, (_, i): [number, number] => [1 + i * 4, y]));
+      return post();
+    };
+
+    it("終わった後に戻ると、その場面で止まり、続きから再生できる", async () => {
+      await view(await lines());
+      await finished();
+      expect(bar().value).toBe(bar().max);
+      const complete = last(frames);
+      move(0.5);
+      release();
+      await vi.waitFor(() => expect(black(36, 5)).toBe(false));
+      expect([black(36, 1), black(36, 3), black(1, 5)]).toEqual([true, true, false]);
+      const count = frames.length;
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      expect(frames.length).toBe(count);
+      button("再生").click();
+      await vi.waitFor(() => expect(last(frames)).toEqual(complete));
+    });
+
+    it("線の途中へも移れ、前後どちらから来ても同じ絵になる", async () => {
+      await view(await lines());
+      await finished();
+      const seen = new Map<number, Uint8ClampedArray>();
+      for (const ratio of [0.375, 0.875, 0.625, 0.125, 0.625, 0.375, 0.875, 0.125]) {
+        const count = frames.length;
+        move(ratio);
+        release();
+        await vi.waitFor(() => expect(frames.length).toBeGreaterThan(count));
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        const frame = last(frames);
+        expect(frame).toEqual(seen.get(ratio) ?? frame);
+        seen.set(ratio, frame);
+        const y = ratio * 8;
+        expect([black(5, y), black(36, y)]).toEqual([true, false]);
+      }
+    });
+
+    it("再生中は、動かしている間は止まり、放した所から続ける", async () => {
+      await view(await lines(), { speed: "10" });
+      await vi.waitFor(() => expect(button("停止")).toBeTruthy());
+      move(0.5);
+      await vi.waitFor(() => expect(black(36, 3)).toBe(true));
+      const count = frames.length;
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      expect(frames.length).toBe(count);
+      release();
+      expect(button("停止")).toBeTruthy();
+      await vi.waitFor(() => expect(black(5, 5)).toBe(true));
+      button("最後へ").click();
+    });
+
+    it("右の端で完成した絵、左の端で白紙になる", async () => {
+      await view(await lines(), { speed: "10" });
+      await vi.waitFor(() => expect(button("停止")).toBeTruthy());
+      move(1);
+      expect(black(36, 7)).toBe(true);
+      // 端に触れても、放す前に戻せば再生を続ける
+      move(0);
+      expect(last(frames).every((value) => value === 255)).toBe(true);
+      release();
+      expect(button("停止")).toBeTruthy();
+      await vi.waitFor(() => expect(black(1, 1)).toBe(true));
+      button("最後へ").click();
+    });
+
+    it("レイヤーの操作と全消しをまたいで戻っても、同じ絵になる", async () => {
+      await boot();
+      drag([1, 1], [30, 1]);
+      const row = document.querySelector<HTMLElement>("#neo-layer")!;
+      row.click();
+      row.click();
+      drag([1, 3], [30, 3]);
+      row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
+      chooseDraw("四角");
+      drag([5, 5], [25, 12]);
+      row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
+      drag([2, 14], [9, 18]);
+      await view(await post());
+      await finished();
+      const settle = async (ratio: number) => {
+        move(ratio);
+        release();
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        return last(frames);
+      };
+      const ratios = [0.01, 0.03, 0.4, 0.6, 0.99];
+      const forward = [];
+      for (const ratio of ratios) forward.push(await settle(ratio));
+      const backward = [];
+      for (const ratio of [...ratios].reverse()) backward.unshift(await settle(ratio));
+      expect(backward).toEqual(forward);
+      expect(new Set(forward.map((frame) => frame.join())).size).toBeGreaterThan(2);
+    });
+  });
+
   it("取得できない、壊れている、手順が無いファイルは、再生できないと表示する", async () => {
     await boot({ neo_record_steps: "false" });
     const layersOnly = await post();
