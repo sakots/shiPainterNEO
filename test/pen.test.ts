@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
@@ -54,7 +55,7 @@ const setAlpha = (value: number) => {
 /** ペン（手書き・黒・サイズ 1・A120）を選ぶ */
 const pen = () => {
   const button = document.getElementById("neo-tool0")!;
-  for (let i = 0; i < 3; i++) button.click();
+  for (let i = 0; i < 3; i++) nextTool(button);
   const draw = document.getElementById("neo-draw")!;
   pointer(draw, "pointerdown");
   const item = [...document.querySelector<HTMLElement>(".neo-list")!.children].find((child) => child.textContent === "手書き");

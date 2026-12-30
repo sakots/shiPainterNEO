@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
@@ -54,7 +55,7 @@ const paintBand = (paletteIndex: number, x0: number, x1: number, y0: number, y1:
   for (let y = y0; y <= y1; y += 10) stroke([x0, y], [x1, y]);
 };
 const water = () => {
-  byId("neo-tool0").click();
+  nextTool(byId("neo-tool0"));
   palette(0);
 };
 

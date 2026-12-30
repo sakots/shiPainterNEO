@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
@@ -56,7 +57,7 @@ const setAlpha255 = () => {
   pointer(bar, "pointerup", 100, 5);
 };
 /** 覆い焼き（サイズ 12・A64）を選ぶ */
-const dodge = () => document.getElementById("neo-tool1")!.click();
+const dodge = () => nextTool(document.getElementById("neo-tool1")!);
 /** (30, y) から (230, y) まで 1 ドットずつ動かして引く */
 const line = (y: number) => {
   const points: [number, number][] = [];

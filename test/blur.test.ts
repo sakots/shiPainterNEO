@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 /** キャンバスに書き込まれた最後の画像 */
 let shown: ImageData | null = null;
@@ -64,7 +65,7 @@ const paintStripes = () => {
 };
 /** ぼかし（A128）を選び、サイズ 10 から size にする */
 const blur = (size: number) => {
-  for (let i = 0; i < 3; i++) document.getElementById("neo-tool1")!.click();
+  for (let i = 0; i < 3; i++) nextTool(document.getElementById("neo-tool1")!);
   if (size < 10) sizeUp(10 - size);
   else sizeDown(size - 10);
 };

@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 type Point = [number, number];
 let shown: ImageData;
@@ -16,9 +17,9 @@ const chooseDraw = (label: string) => {
   pointer("pointerdown", [0, 0], document.getElementById("neo-draw")!);
   pointer("pointerup", [0, 0], [...document.querySelectorAll(".neo-list > *")].find((element) => element.textContent === label)!);
 };
-/** ツールボタン `group` を `times` 回押す */
+/** ツールボタン `group` を選び、同じ系統の `times - 1` 個先のツールまで進める */
 const tool = (group: number, times = 1) => {
-  for (let i = 0; i < times; i++) click(`#neo-tool${group}`);
+  for (let i = 0; i < times; i++) nextTool(document.querySelector<HTMLElement>(`#neo-tool${group}`)!);
 };
 const swatch = (n: number) => click(`#neo-palette .neo-color-tip:nth-child(${n})`);
 const undo = () => click("#neo-topbar button:nth-child(4)");

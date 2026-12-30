@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 type Point = [number, number];
 let shown: ImageData;
@@ -22,7 +23,7 @@ const alpha = (n: number, value: number) => {
   pointer("pointerup", [value, 5], bar);
 };
 const selectMerge = () => {
-  for (let i = 0; i < 5; i++) click("#neo-tool1");
+  for (let i = 0; i < 5; i++) nextTool(document.querySelector<HTMLElement>("#neo-tool1")!);
 };
 const line = (n: number, y: number, swatch = 1) => {
   select(n);

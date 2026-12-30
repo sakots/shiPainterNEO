@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
+import { nextTool } from "./next-tool";
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
@@ -79,14 +80,14 @@ describe("ツールごとのサイズ", () => {
     [2, [[0, 22], [0, 254], [0, 254], [0, 254]]],
     [3, [[13, 22], [13, 17], [0, 254], [0, 22]]],
   ])("系統 %i の初期値と最大値", (group, sizes) => {
-    if (group !== 0) tool(group).click();
+    if (group !== 0) nextTool(tool(group));
     const seen = [];
     for (let i = 0; i < sizes.length; i++) {
       const initial = Number(label());
       pointer(view(), "pointerdown", 1000);
       pointer(view(), "pointerup", 1000);
       seen.push([initial, Number(label())]);
-      tool(group).click();
+      nextTool(tool(group));
     }
     expect(seen).toEqual(sizes);
   });
@@ -101,7 +102,7 @@ describe("ツールごとのサイズ", () => {
     [2, [22, 22, 22, 22]],
     [3, [22, 17, 22]],
   ])("系統 %i は図形で 254 まで上がり、手書きでは筆の上限に下がる", (group, brushes) => {
-    if (group !== 0) tool(group).click();
+    if (group !== 0) nextTool(tool(group));
     for (const brush of brushes) {
       const seen = ["線四角", "手書き", "楕円"].map((name) => {
         chooseDraw(name);
@@ -114,12 +115,12 @@ describe("ツールごとのサイズ", () => {
       const low = brush ?? 254;
       expect(seen.map(([, max]) => max)).toEqual([254, low, 254]);
       expect(seen.slice(1).map(([kept]) => kept)).toEqual([low, low]);
-      tool(group).click();
+      nextTool(tool(group));
     }
   });
 
   it("最大値で止まり、すべて黒く塗る", () => {
-    tool(0).click();
+    nextTool(tool(0));
     for (let i = 0; i < 10; i++) down().click();
     expect(label()).toBe("17");
     expect(filled()).toBe(100);
@@ -127,9 +128,9 @@ describe("ツールごとのサイズ", () => {
 
   it("サイズはツールごとに記憶する", () => {
     for (let i = 0; i < 5; i++) down().click();
-    tool(0).click();
+    nextTool(tool(0));
     expect(label()).toBe("12");
-    for (let i = 0; i < 5; i++) tool(0).click();
+    for (let i = 0; i < 5; i++) nextTool(tool(0));
     expect(label()).toBe("5");
   });
 });
