@@ -8,7 +8,7 @@ This guide is for people who draw pictures on the drawing screen. ShiPainterNEO 
 
 - **Top bar:** Contains the "Upload", "Window", "Redo", "Undo", and "Fill" buttons.
 - **Canvas:** The area in the center where you draw.
-- **Bottom left:** Shows the ShiPainterNEO name and version.
+- **Bottom left:** Shows the ShiPainterNEO name and version. Click it to open [oekakibbs.moe](https://oekakibbs.moe) in a new tab. Your drawing stays as it is.
 - **Toolbar:** Contains the tool, draw method, and mask buttons, along with the palette, RGBA sliders, size row, stored pens, and layer row. Drag its title to move it. It does not leave the drawing screen.
 - **Layer window:** Lets you select layers and control their opacity and visibility. It opens the first time you click the layer row.
 
