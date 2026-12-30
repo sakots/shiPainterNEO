@@ -299,7 +299,8 @@
   touch-action: none;
 }
 
-/* 押している間の見た目。これが無いと、Chrome は指の位置を下のボタンに寄せる */
+/* 押している間の見た目。これが無いと、Chrome は指の位置を隣のボタンに寄せる */
+#neo-pen-more:active,
 .neo-window-title:active {
   filter: brightness(0.9);
 }
@@ -444,9 +445,31 @@
 
 #neo-stored-pens {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, 1fr) 14px;
   gap: 1px;
   margin: 1px;
+}
+
+#neo-pen-more {
+  box-sizing: border-box;
+  border: 1px solid;
+  font-size: 7px;
+  line-height: 13px;
+  text-align: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.neo-pen-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  padding: 1px;
+}
+
+.neo-pen-list > .neo-pen-slot {
+  height: 20px;
+  line-height: 18px;
 }
 
 .neo-pen-slot {
