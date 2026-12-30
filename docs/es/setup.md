@@ -117,6 +117,10 @@ Los parámetros que no aparecen aquí se leen, pero todavía no se usan.
 ## Elementos disponibles desde scripts
 
 - `Neo` (`window.Neo`, `document.neo`): contiene `version`, `config` (los parámetros de inicio leídos), `params`, `init()` y `start()`. `init()` devuelve `true` si encuentra el elemento de inicio y `start()` lo sustituye por la pantalla de dibujo. Se llaman automáticamente al cargar la página, así que normalmente no hace falta llamarlos.
+- `Neo.getColors()`, `Neo.setColors(colors)`, `Neo.setColor(color)`: leen y cambian los colores, por ejemplo desde un panel de paletas del tablón. Se pueden usar cuando la pantalla de dibujo está abierta.
+  - `getColors()` devuelve los 14 colores de la paleta como `#rrggbb`, separados por saltos de línea. El orden es izquierda y derecha, desde la fila superior.
+  - `setColors()` sustituye la paleta por una cadena con el mismo formato. También cambian los colores que se restauran con Shift+clic; el color actual no cambia. Los colores que falten y los valores que no sean `#rrggbb` se dejan como están.
+  - `setColor()` cambia el color actual. Si hay un color de la paleta seleccionado, también cambia.
 - `paintBBSCallback`: si en la página hay una función con este nombre, se llama a `paintBBSCallback("start")` al iniciarse la pantalla de dibujo. Después del inicio, `document.paintbbs` también pasa a ser `Neo`. Al enviar, se llama de la siguiente manera.
   - `paintBBSCallback("check")`: al pulsar «Enviar». Si devuelve `false` o `0`, no se envía; si devuelve `true` o `1`, se envía sin pedir confirmación.
   - `paintBBSCallback("header")`: justo antes de enviar. Si devuelve una cadena no vacía, se envía como encabezado extendido en lugar de `send_header`.

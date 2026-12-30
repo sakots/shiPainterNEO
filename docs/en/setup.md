@@ -117,6 +117,10 @@ Parameters not listed here are read but not used yet.
 ## What scripts can use
 
 - `Neo` (`window.Neo`, `document.neo`): Has `version`, `config` (the startup parameters that were read), `params`, `init()`, and `start()`. `init()` returns `true` if a launch target is found, and `start()` replaces it with the drawing screen. They are called automatically when the page loads, so you normally do not need to call them.
+- `Neo.getColors()`, `Neo.setColors(colors)`, `Neo.setColor(color)`: Read and write colors, for example from a palette panel on the board. Available once the drawing screen is open.
+  - `getColors()` returns the 14 palette colors as `#rrggbb`, separated by line breaks. The order is left then right, from the top row.
+  - `setColors()` replaces the palette with a string in the same format. The colors restored by Shift+click change too, and the current color does not. Missing colors and values that are not `#rrggbb` are left as they are.
+  - `setColor()` changes the current color. If a palette color is selected, that color changes too.
 - `paintBBSCallback`: If the page has a function with this name, `paintBBSCallback("start")` is called when the drawing screen starts. After the start, `document.paintbbs` is also `Neo`. When submitting, it is called as follows.
   - `paintBBSCallback("check")`: When "Upload" is pressed. Returning `false` or `0` stops the submission; returning `true` or `1` submits without showing the confirmation.
   - `paintBBSCallback("header")`: Just before sending. If it returns a non-empty string, that string is sent as the extended header instead of `send_header`.
