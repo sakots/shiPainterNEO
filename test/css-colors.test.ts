@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { Neo } from "../src/neo";
 
@@ -34,6 +35,21 @@ it("ウインドウの色は自分のクラスを優先し、無ければ PaintB
   expect(document.getElementById("neo-topbar")!.style.color).toBe("#505078");
   boot(".NEO .color_icon { color: #333333; } .NEO .window_color_bk { color: #abcdef; }");
   expect(background("neo-topbar")).toBe("#abcdef");
+});
+
+it("「カラー」の長押しメニューとそこから開くウインドウは、文字も背景もウインドウの色にする", () => {
+  const css = readFileSync("src/neo.css", "utf8");
+  boot(`${css} .NEO .color_icon { color: #333333; } .NEO .color_text { color: #ffffff; }`);
+  const colors = (selector: string) => {
+    const { color, backgroundColor } = getComputedStyle(document.querySelector(selector)!);
+    return [color, backgroundColor];
+  };
+  for (const [index, id] of [[1, "neo-texture-window"], [2, "neo-font-window"]] as const) {
+    document.getElementById("neo-color")!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    expect(colors("#neo-color-menu")).toEqual(["#ffffff", "#333333"]);
+    document.querySelectorAll<HTMLElement>("#neo-color-menu button")[index]!.click();
+    expect(colors(`#${id}`)).toEqual(["#ffffff", "#333333"]);
+  }
 });
 
 it("一覧が開くボタンは、CSS ではツールボタンと同じ色、起動パラメータではその色にする", () => {
