@@ -121,6 +121,7 @@
   - `getColors()` 以换行分隔的 `#rrggbb` 返回调色板的 14 种颜色。顺序为从最上一行开始，先左后右。
   - `setColors()` 用相同格式的字符串替换调色板。Shift+单击恢复的颜色也会改变，当前颜色不变。缺少的颜色和不是 `#rrggbb` 的值保持原样。
   - `setColor()` 更改当前颜色。如果在调色板中选中了某个颜色，该颜色也会改变。
+- `Neo.resizeCanvas()`：通过页面的 CSS 等更改绘图界面（`#neo-container`）的大小后调用，会按新的大小重新排列画布边框和窗口。画和倍率不变。
 - `paintBBSCallback`：如果页面中有此名称的函数，绘图界面开始时会调用 `paintBBSCallback("start")`。开始后，`document.paintbbs` 也会成为 `Neo`。投稿时按以下方式调用。
   - `paintBBSCallback("check")`：按下“投稿”时。返回 `false`・`0` 则不发送，返回 `true`・`1` 则不显示确认直接发送。
   - `paintBBSCallback("header")`：即将发送时。返回非空字符串时，会代替 `send_header` 作为扩展头发送。

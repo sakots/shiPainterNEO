@@ -121,6 +121,7 @@ PaintBBS NEO와 마찬가지로 게시판의 CSS로도 색을 바꿀 수 있습�
   - `getColors()`는 팔레트의 14색을 `#rrggbb` 형식으로 줄바꿈으로 구분해 반환합니다. 순서는 맨 윗줄부터 왼쪽, 오른쪽입니다.
   - `setColors()`는 같은 형식의 문자열로 팔레트를 바꿉니다. Shift+클릭으로 되돌아가는 색도 바뀌며, 현재 색은 바뀌지 않습니다. 빠진 색과 `#rrggbb`가 아닌 값은 그대로 둡니다.
   - `setColor()`는 현재 색을 바꿉니다. 팔레트에서 선택한 색이 있으면 그 색도 바뀝니다.
+- `Neo.resizeCanvas()`: 페이지의 CSS 등으로 그리기 화면(`#neo-container`)의 크기를 바꾼 뒤에 호출하면 캔버스 틀과 창을 새 크기에 맞춰 다시 배치합니다. 그림과 배율은 바뀌지 않습니다.
 - `paintBBSCallback`: 페이지에 이 이름의 함수가 있으면 그리기 화면을 시작할 때 `paintBBSCallback("start")`를 호출합니다. 시작한 뒤에는 `document.paintbbs`도 `Neo`가 됩니다. 올릴 때는 다음과 같이 호출합니다.
   - `paintBBSCallback("check")`: "올리기"를 눌렀을 때. `false`·`0`을 반환하면 보내지 않고, `true`·`1`을 반환하면 확인 창을 띄우지 않고 보냅니다.
   - `paintBBSCallback("header")`: 보내기 직전. 비어 있지 않은 문자열을 반환하면 `send_header` 대신 확장 헤더로 보냅니다.

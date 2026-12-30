@@ -121,6 +121,7 @@ Los parámetros que no aparecen aquí se leen, pero todavía no se usan.
   - `getColors()` devuelve los 14 colores de la paleta como `#rrggbb`, separados por saltos de línea. El orden es izquierda y derecha, desde la fila superior.
   - `setColors()` sustituye la paleta por una cadena con el mismo formato. También cambian los colores que se restauran con Shift+clic; el color actual no cambia. Los colores que falten y los valores que no sean `#rrggbb` se dejan como están.
   - `setColor()` cambia el color actual. Si hay un color de la paleta seleccionado, también cambia.
+- `Neo.resizeCanvas()`: llámelo después de cambiar el tamaño de la pantalla de dibujo (`#neo-container`), por ejemplo con el CSS de la página. El marco del lienzo y las ventanas se recolocan según el nuevo tamaño. El dibujo y el zoom no cambian.
 - `paintBBSCallback`: si en la página hay una función con este nombre, se llama a `paintBBSCallback("start")` al iniciarse la pantalla de dibujo. Después del inicio, `document.paintbbs` también pasa a ser `Neo`. Al enviar, se llama de la siguiente manera.
   - `paintBBSCallback("check")`: al pulsar «Enviar». Si devuelve `false` o `0`, no se envía; si devuelve `true` o `1`, se envía sin pedir confirmación.
   - `paintBBSCallback("header")`: justo antes de enviar. Si devuelve una cadena no vacía, se envía como encabezado extendido en lugar de `send_header`.
