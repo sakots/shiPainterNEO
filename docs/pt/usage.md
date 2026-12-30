@@ -18,7 +18,7 @@ Em dispositivos com toque, o botão "Dir." flutua na borda direita da tela. Se e
 
 ## Desenhar
 
-1. Selecione uma ferramenta com os botões de ferramenta da barra de ferramentas. Cada vez que você pressiona o mesmo botão, ele muda para a próxima ferramenta do mesmo grupo.
+1. Selecione uma ferramenta com os botões de ferramenta da barra de ferramentas. Pressionar um botão seleciona a ferramenta mostrada nele. Pressione novamente o botão selecionado para abrir uma lista com as ferramentas do mesmo grupo e escolher outra.
 2. Pressione o botão de método de desenho, marcado com "▼", para abrir a lista e pressione "À mão", "Curva", "Reta", "Bézier", "Quadro", "Moldura", "Oval", "Aro" ou "Encher". Também é possível escolher mantendo o botão pressionado e soltando sobre o item.
 3. Mantenha a tela de desenho pressionada e arraste para desenhar na camada selecionada. Mesmo que o ponteiro saia da tela de desenho, o traço continua até você soltar.
 

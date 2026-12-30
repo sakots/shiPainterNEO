@@ -18,7 +18,7 @@ On touch devices, a "Right" button floats at the right edge of the screen. If it
 
 ## Drawing
 
-1. Select a tool with the tool buttons on the toolbar. Each press of the same button switches to the next tool in the same group.
+1. Select a tool with the tool buttons on the toolbar. Pressing a button selects the tool shown on it. Press the selected button again to open a list of the tools in the same group and choose another one.
 2. Press the draw method button marked "▼" to open the list, then press one of "Freehand", "Curve", "Line", "Bezier", "Rect", "Rect Line", "Oval", "Oval Line", or "Fill". You can also hold the button down and release it over an item to select it.
 3. Press and drag on the canvas to draw on the selected layer. Even if the pointer leaves the canvas, drawing continues until you release.
 
