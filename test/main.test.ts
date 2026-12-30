@@ -16,7 +16,7 @@ it("window.Neo と document.neo を公開し、DOMContentLoaded で Neo.params �
   const canvas = document.getElementById("neo-canvas") as HTMLCanvasElement;
   expect(canvas.width).toBe(120);
   expect(canvas.height).toBe(80);
-  expect(document.querySelector("#neo-container #neo-version")?.textContent).toBe("しぃペインターNEO 1.0.0β13");
+  expect(document.querySelector("#neo-container #neo-version")?.textContent).toBe("しぃペインターNEO 1.0.0β14");
 });
 
 it("版の表示は、描いているページを残して oekakibbs.moe を開き、日本語以外では英字の名前にする", () => {
@@ -26,7 +26,7 @@ it("版の表示は、描いているページを残して oekakibbs.moe を開�
   Neo.init();
   Neo.start();
   const link = document.querySelector<HTMLAnchorElement>("#neo-version")!;
-  expect(link.textContent).toBe("ShiPainterNEO 1.0.0β13");
+  expect(link.textContent).toBe("ShiPainterNEO 1.0.0β14");
   expect(link.getAttribute("href")).toBe("https://oekakibbs.moe");
   expect(link.target).toBe("_blank");
 });
