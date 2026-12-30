@@ -34,11 +34,13 @@ export function createContainer(applet: HTMLElement, config: Record<string, stri
   // ウインドウと上端のバーの色。CSS から使う
   neo.style.setProperty("--neo-bk", config["window_color_bk"] ?? "#cfcfff");
   neo.style.setProperty("--neo-text", config["window_color_text"] ?? "#505078");
-  const label = document.createElement("div");
+  const label = document.createElement("a");
+  label.href = "https://oekakibbs.moe";
+  // 描いている絵から離れないよう、新しいタブで開く
+  label.target = "_blank";
+  label.rel = "noopener";
   label.id = "neo-version";
-  label.textContent = `ShiPainterNEO ${versionLabel(version)}`;
-  label.style.backgroundColor = config["window_color_bk"] ?? "#cfcfff";
-  label.style.color = config["window_color_text"] ?? "#505078";
+  label.textContent = `${language() === "ja" ? "しぃペインター" : "ShiPainter"}NEO ${versionLabel(version)}`;
   container.append(canvas, label);
   neo.append(container);
   applet.replaceWith(neo);
