@@ -256,6 +256,30 @@ describe("保管ペン", () => {
     });
   });
 
+  it("▼を押した指が少しずれて枠の上で離れても、開いたままで登録も呼び出しもしない", () => {
+    const more = byId("neo-pen-more");
+    const last = () => document.querySelector<HTMLElement>(".neo-pen-list > .neo-pen-slot:last-child")!;
+    const touch = (target: EventTarget, type: string, clientY = 0) =>
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientY }));
+    touch(more, "pointerdown");
+    touch(last(), "pointerup", -9);
+    expect(last().textContent).toBe("＋");
+    last().click();
+    expect(last().textContent).toBe("0");
+    touch(more, "pointerdown");
+    expect(list()).toBeNull();
+    touch(more, "pointerdown");
+    touch(last(), "pointerup", -9);
+    expect(list()).not.toBeNull();
+  });
+
+  it("押したまま空の枠の上で離しても、登録しない", () => {
+    pointer(byId("neo-pen-more"), "pointerdown");
+    const first = document.querySelector<HTMLElement>(".neo-pen-list > .neo-pen-slot")!;
+    pointer(first, "pointerup", 0, -90);
+    expect(first.textContent).toBe("＋");
+  });
+
   it("追加の枠は、キャンバスを押すと描かずに閉じる", () => {
     const pressed = vi.fn();
     const canvas = byId("neo-canvas");
