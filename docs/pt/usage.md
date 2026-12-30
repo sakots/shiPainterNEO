@@ -9,12 +9,12 @@ Esta é uma explicação para quem desenha na tela do programa. O ShiPainterNEO 
 - **Barra superior:** contém os botões "Enviar", "Janela", "Refazer", "Desfazer" e "Preencher".
 - **Tela de desenho:** a área central onde você desenha.
 - **Canto inferior esquerdo:** mostra o nome e a versão do ShiPainterNEO.
-- **Barra de ferramentas ("Ferramentas"):** contém os botões de ferramenta, de método de desenho e de máscara, além da paleta, dos controles deslizantes RGBA e das linhas de tamanho e de camada. Arraste a parte do título para movê-la. Ela não sai da tela do programa.
+- **Barra de ferramentas ("Ferramentas"):** contém os botões de ferramenta, de método de desenho e de máscara, além da paleta, dos controles deslizantes RGBA e das linhas de tamanho, de pincéis salvos e de camada. Arraste a parte do título para movê-la. Ela não sai da tela do programa.
 - **Janela de camadas:** controla a seleção, a opacidade e a visibilidade das camadas. Abre quando você clica pela primeira vez na linha de camada.
 
 ## Substituir o clique direito com o dedo
 
-Em dispositivos com toque, o botão "Dir." flutua na borda direita da tela. Se ele atrapalhar, arraste-o para cima ou para baixo. Depois de pressionar "Dir.", o próximo ponto pressionado é tratado como clique direito, uma única vez. Isso serve para as seguintes operações: pegar uma cor da tela de desenho, registrar uma cor na paleta, definir a cor da máscara, alternar os controles deslizantes para H, S e B, e alternar a visibilidade na linha de camada. Pressione "Dir." novamente para cancelar.
+Em dispositivos com toque, o botão "Dir." flutua na borda direita da tela. Se ele atrapalhar, arraste-o para cima ou para baixo. Depois de pressionar "Dir.", o próximo ponto pressionado é tratado como clique direito, uma única vez. Isso serve para as seguintes operações: pegar uma cor da tela de desenho, registrar uma cor na paleta, definir a cor da máscara, salvar um pincel, alternar os controles deslizantes para H, S e B, e alternar a visibilidade na linha de camada. Pressione "Dir." novamente para cancelar.
 
 ## Desenhar
 
@@ -116,15 +116,26 @@ Selecione "Limpar" no mesmo botão da "Borracha", clique na tela de desenho e ac
 - **Controles deslizantes RGBA:** defina o valor pressionando uma posição ou arrastando; os botões nas duas pontas aumentam ou diminuem de 1 em 1. R, G e B são a cor atual e A é a opacidade. O A é memorizado para cada ferramenta. Ao clicar com o botão direito em qualquer controle deslizante, os três de cima mudam para H, S e B (matiz, saturação e brilho, de 0 a 255); clique de novo com o botão direito para voltar a R, G e B.
 - **Janela de cor:** abre com o botão "Cor" da barra de ferramentas. Escolha o matiz na faixa da direita e, no quadrado da esquerda, a saturação (mais viva quanto mais à esquerda) e o brilho (mais claro quanto mais abaixo). O quadro de baixo mostra, à esquerda, a cor escolhida e, à direita, a cor imediatamente anterior à escolha.
 
-Mantenha **Cor** pressionado ou clique com o botão direito para escolher Cor, Textura, Fonte ou Pincéis salvos.
+Mantenha **Cor** pressionado ou clique com o botão direito para escolher Cor, Textura ou Fonte.
 
 - **Textura:** escolha uma retícula, diagonais, grade, pontos ou listras verticais ou horizontais para aplicar aos traços e preenchimentos. O padrão fica alinhado à tela. Também se aplica ao apagar e a efeitos como Mosaico, mas não ao copiar, mesclar, inverter, girar ou limpar tudo. Escolha «Nenhuma» para desativá-lo. Os padrões são originais do ShiPainterNEO.
 - **Fonte:** escolha a fonte, negrito, itálico ou escrita vertical para a ferramenta "Texto". Também é possível digitar o nome de uma fonte instalada no dispositivo. Os caracteres dependem das fontes disponíveis no dispositivo.
-- **Pincéis salvos:** há 8 espaços. Clique com o botão direito em um espaço, ou clique em «Salvar» e escolha um espaço, para guardar a ferramenta, o método de desenho, a cor, A, o tamanho, a máscara, a textura e a fonte atuais. Clique no espaço para recuperá-lo. Os espaços são mantidos enquanto a página de desenho estiver aberta.
 
 ## Tamanho
 
 Na linha de tamanho, defina o valor pela altura em que você pressiona ou arrastando; os botões ↑ e ↓ aumentam ou diminuem de 1 em 1. O tamanho é memorizado para cada ferramenta, e o limite varia conforme a ferramenta. Ao escolher o método de desenho "Quadro", "Moldura", "Oval" ou "Aro", o limite sobe para 254. Ao mudar para outro método, o tamanho desce até o limite normal da ferramenta.
+
+## Pincéis salvos
+
+Nos três espaços abaixo da linha de tamanho, você pode guardar os pincéis e borrachas que mais usa. No início, eles contêm Lápis (tamanho 0), Borracha (tamanho 4) e Borracha (tamanho 9). O número no espaço é o tamanho, e o fundo é a cor do pincel. As ferramentas do grupo da borracha aparecem em branco.
+
+- **Recuperar:** pressione o espaço.
+- **Salvar:** clique no espaço com o botão direito. Com o dedo, mantenha-o pressionado, ou pressione "Dir." e depois o espaço.
+- **Mais espaços:** pressione "▼", na ponta direita, para abrir outros 12 espaços. Os vazios mostram "＋"; pressione um deles para salvar a configuração atual. Os preenchidos funcionam como os três primeiros. A lista fecha quando você recupera um espaço ou pressiona fora dela.
+
+São salvos a ferramenta, o método de desenho, a cor, A, o tamanho, a máscara, a textura e a fonte. No grupo da borracha a cor não é salva, por isso recuperá-la não muda a cor atual. Os três itens iniciais não mudam a máscara, a textura nem a fonte.
+
+O que foi salvo fica no navegador e continua disponível na próxima vez que você abrir a página. Os BBS de um mesmo site compartilham esses pincéis. Limpar os dados do site apaga tudo. Com Shift+clique, o espaço volta ao estado inicial.
 
 ## Camadas
 

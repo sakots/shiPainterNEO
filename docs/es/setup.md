@@ -57,7 +57,7 @@ Todos los valores se tratan como cadenas de texto. A los colores formados por `#
 | `color_bk` | Color de fondo de la pantalla de dibujo | `#ccccff` |
 | `color_bk2` | Color de la cuadrícula del fondo de la pantalla de dibujo | `#bbbbff` |
 | `tool_color_button` | Color de fondo de los botones de herramientas | `#e8dfae` |
-| `tool_color_button2` | Color de fondo de los botones de método de dibujo y de máscara, de los botones de los extremos de los controles deslizantes y de la fila de tamaño | `#f8daaa` |
+| `tool_color_button2` | Color de fondo de los botones de método de dibujo y de máscara, de los botones de los extremos de los controles deslizantes, de la fila de tamaño y de las casillas vacías y el «▼» de los pinceles guardados | `#f8daaa` |
 | `tool_color_text` | Color del texto de la barra de herramientas, de los dibujos de línea de los botones y de las flechas de tamaño | `#773333` |
 | `tool_color_frame` | Color del marco de la barra de herramientas | `#000000` |
 | `tool_color_bar` | Color de base de los controles deslizantes y de la fila de capas | `#ddddff` |

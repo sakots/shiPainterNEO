@@ -57,7 +57,7 @@
 | `color_bk` | 그리기 화면의 배경색 | `#ccccff` |
 | `color_bk2` | 그리기 화면 배경의 격자 색 | `#bbbbff` |
 | `tool_color_button` | 도구 버튼의 배경색 | `#e8dfae` |
-| `tool_color_button2` | 그리기 방식·마스크 버튼, 슬라이더 양 끝의 버튼, 크기 행의 배경색 | `#f8daaa` |
+| `tool_color_button2` | 그리기 방식·마스크 버튼, 슬라이더 양 끝의 버튼, 크기 행, 저장한 펜의 빈 칸과 "▼"의 배경색 | `#f8daaa` |
 | `tool_color_text` | 도구 모음의 글자, 버튼의 선 그림, 크기 화살표의 색 | `#773333` |
 | `tool_color_frame` | 도구 모음의 테두리 색 | `#000000` |
 | `tool_color_bar` | 슬라이더·레이어 행의 바탕색 | `#ddddff` |

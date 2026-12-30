@@ -27,6 +27,7 @@ ShiPainterNEOの内部構成です。機能ごとの詳しい要件と受け入�
 | `src/texture-window.ts`・`src/texture.ts` | テクスチャの選択と、描かない画素を示す模様の表 |
 | `src/font-window.ts` | ABCのフォントの選択 |
 | `src/stored-pen.ts` | 保管ペン |
+| `src/pen-storage.ts` | 保管ペンのブラウザーへの保存（localStorage）と、読み込んだ値の確認 |
 | `src/layer.ts` | レイヤーの行、レイヤーウインドウ、レイヤーの一覧 |
 | `src/layer-property.ts` | レイヤーのプロパティのダイアログ |
 | `src/drag.ts` | 押した指だけを、離すか中断されるまで追う共通の処理 |

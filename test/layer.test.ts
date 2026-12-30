@@ -25,8 +25,8 @@ const clickRow = (count: number) =>
 const rightClick = () => !row().dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
 
 describe("レイヤーの行の表示", () => {
-  it("サイズの行の下にあり、起動直後は レイヤー0 で斜線は無い", () => {
-    expect(document.getElementById("neo-size")?.nextElementSibling).toBe(row());
+  it("保管ペンの下にあり、起動直後は レイヤー0 で斜線は無い", () => {
+    expect(document.getElementById("neo-stored-pens")?.nextElementSibling).toBe(row());
     expect(row().textContent).toBe("レイヤー0");
     expect(hidden()).toBe(false);
   });

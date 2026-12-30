@@ -9,12 +9,12 @@ Esta guía está dirigida a quienes dibujan en la pantalla de dibujo. ShiPainter
 - **Barra superior:** contiene los botones «Enviar», «Ventana», «Rehacer», «Deshacer» y «Rellenar».
 - **Lienzo:** es la zona central, donde se dibuja.
 - **Esquina inferior izquierda:** muestra el nombre y la versión de ShiPainterNEO.
-- **Barra de herramientas («Útiles»):** contiene los botones de herramientas, de método de dibujo y de máscara, además de la paleta, los controles deslizantes RGBA, el tamaño y la fila de capas. Se puede mover arrastrando la zona del título. No sale de la pantalla de dibujo.
+- **Barra de herramientas («Útiles»):** contiene los botones de herramientas, de método de dibujo y de máscara, además de la paleta, los controles deslizantes RGBA, el tamaño, los pinceles guardados y la fila de capas. Se puede mover arrastrando la zona del título. No sale de la pantalla de dibujo.
 - **Ventana de capas («Capa»):** sirve para seleccionar las capas y manejar su opacidad y su visibilidad. Se abre al hacer clic por primera vez en la fila de capas.
 
 ## Sustituir el clic derecho con el dedo
 
-En los dispositivos táctiles, el botón «Der.» flota en el borde derecho de la pantalla. Si le estorba, puede moverlo arrastrándolo hacia arriba o hacia abajo. Al pulsar «Der.», el siguiente punto que pulse se tratará como clic derecho una sola vez. Sirve para las siguientes operaciones: tomar un color del lienzo, registrar un color en la paleta, definir el color de la máscara, cambiar los controles deslizantes a H, S y B, y alternar la visibilidad en la fila de capas. Si pulsa «Der.» otra vez, se cancela.
+En los dispositivos táctiles, el botón «Der.» flota en el borde derecho de la pantalla. Si le estorba, puede moverlo arrastrándolo hacia arriba o hacia abajo. Al pulsar «Der.», el siguiente punto que pulse se tratará como clic derecho una sola vez. Sirve para las siguientes operaciones: tomar un color del lienzo, registrar un color en la paleta, definir el color de la máscara, guardar un pincel, cambiar los controles deslizantes a H, S y B, y alternar la visibilidad en la fila de capas. Si pulsa «Der.» otra vez, se cancela.
 
 ## Dibujar
 
@@ -116,15 +116,26 @@ Elija «Vaciar» con el mismo botón que «Goma», haga clic en el lienzo y acep
 - **Controles deslizantes RGBA:** el valor se define pulsando en una posición o arrastrando, y los botones de los extremos lo aumentan o reducen de 1 en 1. R, G y B son el color actual y A es la opacidad. A se recuerda para cada herramienta. Si hace clic derecho en cualquiera de los controles deslizantes, los tres superiores cambian a H, S y B (tono, saturación y luminosidad, de 0 a 255); con otro clic derecho vuelven a R, G y B.
 - **Ventana de color:** se abre con el botón «Color» de la barra de herramientas. En la franja de la derecha se elige el tono y, en el cuadrado de la izquierda, la saturación (más viva cuanto más a la izquierda) y la luminosidad (más clara cuanto más abajo). El recuadro inferior muestra a la izquierda el color elegido y a la derecha el color inmediatamente anterior a la elección.
 
-Mantenga pulsado **Color** o haga clic con el botón derecho para elegir Color, Textura, Fuente o Pinceles guardados.
+Mantenga pulsado **Color** o haga clic con el botón derecho para elegir Color, Textura o Fuente.
 
 - **Textura:** elija una trama, diagonales, cuadrícula, puntos o rayas verticales u horizontales para aplicarlas a los trazos y rellenos. El patrón queda alineado con el lienzo. También se aplica al borrar y a efectos como Mosaico, pero no al copiar, combinar, voltear, girar ni vaciar. Elija «Ninguna» para desactivarlo. Los patrones son originales de ShiPainterNEO.
 - **Fuente:** elija el tipo de letra, negrita, cursiva o escritura vertical para la herramienta «Texto». También puede escribir el nombre de una fuente instalada en el dispositivo. Los caracteres dependen de las fuentes disponibles en el dispositivo.
-- **Pinceles guardados:** hay 8 casillas. Haga clic con el botón derecho en una casilla, o pulse «Guardar» y elija una casilla, para guardar la herramienta, el método de dibujo, el color, A, el tamaño, la máscara, la textura y la fuente actuales. Pulse la casilla para recuperarlo. Las casillas se conservan mientras la página de dibujo esté abierta.
 
 ## Tamaño
 
 En la fila de tamaño, el valor se define según la altura en la que pulse o arrastrando, y los botones ↑ y ↓ lo aumentan o reducen de 1 en 1. El tamaño se recuerda para cada herramienta y el máximo varía según la herramienta. Si elige el método de dibujo «Cuadro», «Marco», «Óvalo» o «Aro», el máximo sube a 254. Al cambiar a otro método, el tamaño baja hasta el máximo habitual de la herramienta.
+
+## Pinceles guardados
+
+En las tres casillas situadas bajo la fila de tamaño puede guardar los pinceles y gomas que más use. Al principio contienen Lápiz (tamaño 0), Goma (tamaño 4) y Goma (tamaño 9). El número de la casilla es el tamaño y el fondo es el color del pincel. Las herramientas del grupo de la goma se muestran en blanco.
+
+- **Recuperar:** pulse la casilla.
+- **Guardar:** haga clic con el botón derecho en la casilla. Con el dedo, manténgala pulsada, o pulse «Der.» y después la casilla.
+- **Más casillas:** pulse «▼», en el extremo derecho, para abrir otras 12 casillas. Las vacías muestran «＋»; al pulsarlas se guarda el ajuste actual. Las ocupadas funcionan igual que las tres primeras. La lista se cierra al recuperar una casilla o al pulsar fuera de ella.
+
+Se guardan la herramienta, el método de dibujo, el color, A, el tamaño, la máscara, la textura y la fuente. En el grupo de la goma no se guarda el color, por lo que al recuperarla no cambia el color actual. Las tres casillas iniciales no cambian la máscara, la textura ni la fuente.
+
+Lo guardado se conserva en el navegador y sigue disponible la próxima vez que abra la página. Los tablones de un mismo sitio lo comparten. Se pierde al borrar los datos del sitio. Con Shift+clic, la casilla vuelve a su estado inicial.
 
 ## Capas
 

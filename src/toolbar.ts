@@ -9,7 +9,8 @@ import { createLayers, type Layers } from "./layer";
 import { createPalette } from "./palette";
 import { createSize } from "./size";
 import { createSlider } from "./slider";
-import { createStoredPenWindow } from "./stored-pen";
+import { loadPens, savePen, type StoredPen } from "./pen-storage";
+import { createStoredPens } from "./stored-pen";
 import { MAX_MOVE } from "./tap";
 import type { FontStyle } from "./text";
 import { createTextureWindow } from "./texture-window";
@@ -83,6 +84,19 @@ const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   ],
 ];
 
+/** 番号 `id` のツールの、起動時の設定 */
+export const baseTool = (id: number): Tool | undefined => TOOL_GROUPS.flat().find((tool) => tool.id === id);
+
+/** 描画方法に `draw` を選んだときのサイズの上限。`base` はツールの起動時の設定。 */
+export const maxSizeFor = ({ id, maxSize }: Tool, draw: number | null): number => {
+  // ABC のサイズは文字の大きさで、描画方法によらない
+  if (id === TEXT || draw === null) return maxSize;
+  if (draw >= RECT && draw <= OVAL_OUTLINE) return SHAPE_MAX_SIZE;
+  return maxSize === SHAPE_MAX_SIZE ? BRUSH_MAX_SIZE : maxSize;
+};
+
+const toHexColor = (rgb: readonly number[]) => `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+
 export interface Toolbar {
   /** 選択中のツール */
   tool(): Readonly<Tool>;
@@ -144,7 +158,7 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   const rgb = [0, 0, 0];
   const hsb = [0, 0, 0];
   let hsbMode = false;
-  const toHex = () => `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+  const toHex = () => toHexColor(rgb);
   const showColor = () => {
     colorSliders.forEach((slider, index) => slider.setValue((hsbMode ? hsb : rgb)[index]!));
   };
@@ -246,35 +260,52 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     filling: () => filling,
     mask: () => (mask === 0 ? null : { color: maskColor, reverse: mask === 2 }),
   };
-  const storedPenWindow = createStoredPenWindow(
-    container,
-    config,
-    messages().storedPen,
-    () => ({
-      group: selected, index: shown[selected]!, tool: { ...currentTool() },
-      color: toHex(), rgb: [rgb[0]!, rgb[1]!, rgb[2]!] as const,
-      label: messages().tools[currentTool().id]!,
-      mask, maskColor, filling, texture: textureWindow.value(), font: { ...fontWindow.value() },
+  const selectTool = (group: number, index: number) => {
+    selected = group;
+    shown[group] = index;
+    filling = false;
+    render();
+    controls.onToolChange?.();
+  };
+  const eraserGroup = groups.findIndex((tools) => tools.some(({ id }) => id === ERASER));
+  const initialPen = (group: number, size: number): StoredPen => ({
+    tool: { ...TOOL_GROUPS[group]![0]!, size },
+    ...(group === eraserGroup ? {} : { rgb: [0, 0, 0] as const }),
+  });
+  size.element.after(createStoredPens<StoredPen>(config, messages().storedPen, {
+    // PaintBBS NEO の初期値と同じ太さ（1・5・10 ドット）
+    initial: [initialPen(0, 0), initialPen(eraserGroup, 4), initialPen(eraserGroup, 9)],
+    saved: loadPens(),
+    save: savePen,
+    face: ({ tool, rgb }) => ({
+      size: tool.size,
+      label: messages().tools[tool.id]!,
+      color: rgb ? toHexColor(rgb) : "#ffffff",
     }),
-    (pen) => {
-      selected = pen.group;
-      shown[selected] = pen.index;
-      Object.assign(currentTool(), pen.tool);
-      controls.pickColor(...pen.rgb);
-      mask = pen.mask;
-      maskColor = pen.maskColor;
-      filling = pen.filling;
-      textureWindow.set(pen.texture);
-      fontWindow.set(pen.font);
+    capture: () => ({
+      tool: { ...currentTool() },
+      ...(selected === eraserGroup ? {} : { rgb: [rgb[0]!, rgb[1]!, rgb[2]!] as const }),
+      extras: { mask, maskColor, filling, texture: textureWindow.value(), font: { ...fontWindow.value() } },
+    }),
+    restore({ tool, rgb, extras }) {
+      const group = groups.findIndex((tools) => tools.some(({ id }) => id === tool.id));
+      const index = groups[group]!.findIndex(({ id }) => id === tool.id);
+      Object.assign(groups[group]![index]!, tool);
+      if (rgb) controls.pickColor(...rgb);
+      if (extras) {
+        ({ mask, maskColor } = extras);
+        textureWindow.set(extras.texture);
+        fontWindow.set(extras.font);
+      }
+      selectTool(group, index);
+      filling = extras?.filling ?? false;
       render();
-      controls.onToolChange?.();
     },
-  );
+  }));
   attachColorMenu(colorButton, [
     { label: messages().color, open: colorWindow.open },
     { label: messages().texture.title, open: textureWindow.open },
     { label: messages().font.title, open: fontWindow.open },
-    { label: messages().storedPen.title, open: storedPenWindow.open },
   ]);
 
   // ボタンを押すと一覧を開く。押したまま選んで離すか、ボタンの上で離してから項目を押す
@@ -341,13 +372,6 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
     }, options);
   };
 
-  const selectTool = (group: number, index: number) => {
-    selected = group;
-    shown[group] = index;
-    filling = false;
-    render();
-    controls.onToolChange?.();
-  };
   toolButtons.forEach((button, group) => {
     button.classList.add("neo-has-list");
     // 未選択なら表示中のツールをすぐ選び、選択中なら一覧を開く
@@ -364,16 +388,11 @@ export function createToolbar(container: HTMLElement, config: Record<string, str
   });
   drawButton.addEventListener("pointerdown", (event) => {
     const tool = currentTool();
-    const { maxSize } = TOOL_GROUPS[selected]![shown[selected]!]!;
     if (tool.draw === null) return;
     openList(event, drawButton, button2Color, messages().draws, DRAW_ICONS, (index) => {
       tool.draw = index;
-      // ABC のサイズは文字の大きさで、描画方法によらない
-      if (tool.id !== TEXT) {
-        const shape = index >= RECT && index <= OVAL_OUTLINE;
-        tool.maxSize = shape ? SHAPE_MAX_SIZE : maxSize === SHAPE_MAX_SIZE ? BRUSH_MAX_SIZE : maxSize;
-        tool.size = Math.min(tool.size, tool.maxSize);
-      }
+      tool.maxSize = maxSizeFor(baseTool(tool.id)!, index);
+      tool.size = Math.min(tool.size, tool.maxSize);
       filling = false;
     });
   });

@@ -9,12 +9,12 @@ This guide is for people who draw pictures on the drawing screen. ShiPainterNEO 
 - **Top bar:** Contains the "Upload", "Window", "Redo", "Undo", and "Fill" buttons.
 - **Canvas:** The area in the center where you draw.
 - **Bottom left:** Shows the ShiPainterNEO name and version.
-- **Toolbar:** Contains the tool, draw method, and mask buttons, along with the palette, RGBA sliders, size row, and layer row. Drag its title to move it. It does not leave the drawing screen.
+- **Toolbar:** Contains the tool, draw method, and mask buttons, along with the palette, RGBA sliders, size row, stored pens, and layer row. Drag its title to move it. It does not leave the drawing screen.
 - **Layer window:** Lets you select layers and control their opacity and visibility. It opens the first time you click the layer row.
 
 ## Right-clicking with a finger
 
-On touch devices, a "Right" button floats at the right edge of the screen. If it is in the way, you can drag it up or down. After you press "Right", the next place you press is treated as a right click, one time only. You can use it to pick a color from the canvas, register a color in the palette, set the mask color, switch the sliders to H, S, and B, and toggle visibility in the layer row. Press "Right" again to cancel.
+On touch devices, a "Right" button floats at the right edge of the screen. If it is in the way, you can drag it up or down. After you press "Right", the next place you press is treated as a right click, one time only. You can use it to pick a color from the canvas, register a color in the palette, set the mask color, store a pen, switch the sliders to H, S, and B, and toggle visibility in the layer row. Press "Right" again to cancel.
 
 ## Drawing
 
@@ -116,15 +116,26 @@ Select "Clear All" with the same button as "Eraser", click the canvas, and accep
 - **RGBA sliders:** Press a position or drag to set the value, and use the buttons at both ends to increase or decrease it by 1. R, G, and B are the current color, and A is the opacity. A is remembered for each tool. Right-click any of the sliders to switch the top three to H, S, and B (hue, saturation, and brightness, 0–255); right-click again to return to R, G, and B.
 - **Color window:** Opens with the "Color" button on the toolbar. Choose the hue in the band on the right, and the saturation (more vivid toward the left) and brightness (brighter toward the bottom) in the square on the left. The box at the bottom shows the selected color on the left and the color just before the selection on the right.
 
-Long-press or right-click **Color** to choose Color, Texture, Font, or Stored Pens.
+Long-press or right-click **Color** to choose Color, Texture, or Font.
 
 - **Texture:** Choose a tone, diagonal lines, a crosshatch, dots, or vertical or horizontal stripes to apply it to lines and fills. The pattern stays aligned to the canvas. It also applies when erasing and to effects such as Mosaic, but not to copying, merging, flipping, rotating, or Clear All. Choose None to turn it off. The patterns are original to ShiPainterNEO.
 - **Font:** Choose the typeface, bold, italic, or vertical layout for the Text tool. You can also enter the name of a font installed on your device. Glyphs depend on the fonts available on your device.
-- **Stored Pens:** There are 8 slots. Right-click a slot, or press Save and choose a slot, to store the current tool, draw method, color, A, size, mask, texture, and font. Press the slot to recall it. Slots are kept while the drawing page is open.
 
 ## Size
 
 In the size row, press at a height or drag to set the value, and use the ↑ and ↓ buttons to increase or decrease it by 1. The size is remembered for each tool, and the maximum differs by tool. Choosing "Rect", "Rect Line", "Oval", or "Oval Line" as the draw method raises the maximum to 254. Changing to another draw method lowers the size to the tool's usual maximum.
+
+## Stored pens
+
+The three slots below the size row hold the pens and erasers you use often. They start with Pencil (size 0), Eraser (size 4), and Eraser (size 9). The number in a slot is the size, and the background is the pen color. Tools in the Eraser group are shown in white.
+
+- **Recall:** Press the slot.
+- **Store:** Right-click the slot. With a finger, long-press it, or press "Right" and then the slot.
+- **More slots:** Press "▼" at the right end to open 12 more slots. An empty slot shows "＋"; press it to store the current settings. Filled slots work like the first three. The list closes when you recall a slot or press outside it.
+
+A slot stores the tool, draw method, color, A, size, mask, texture, and font. For tools in the Eraser group the color is not stored, so recalling them leaves the current color unchanged. The three initial entries do not change the mask, texture, or font.
+
+Stored pens are saved in your browser and are still there the next time you open the page. Boards on the same site share them. Clearing the site's data deletes them. Shift+click a slot to return it to its initial state.
 
 ## Layers
 

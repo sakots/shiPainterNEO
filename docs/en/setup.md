@@ -57,7 +57,7 @@ All values are treated as strings. Colors written as `#` and 5 hexadecimal digit
 | `color_bk` | Background color of the drawing screen | `#ccccff` |
 | `color_bk2` | Color of the background grid on the drawing screen | `#bbbbff` |
 | `tool_color_button` | Background color of the tool buttons | `#e8dfae` |
-| `tool_color_button2` | Background color of the draw method and mask buttons, the buttons at both ends of the sliders, and the size row | `#f8daaa` |
+| `tool_color_button2` | Background color of the draw method and mask buttons, the buttons at both ends of the sliders, the size row, and the empty slots and "▼" of the stored pens | `#f8daaa` |
 | `tool_color_text` | Color of the toolbar text, the line art on buttons, and the size arrows | `#773333` |
 | `tool_color_frame` | Color of the toolbar frame | `#000000` |
 | `tool_color_bar` | Base color of the sliders and the layer row | `#ddddff` |

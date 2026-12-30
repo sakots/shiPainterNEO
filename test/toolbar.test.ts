@@ -10,6 +10,7 @@ const boot = (params: Record<string, string> = {}) => {
 };
 
 beforeEach(() => {
+  localStorage.clear();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   boot();
 });
@@ -46,7 +47,7 @@ describe("カラーメニュー", () => {
       touch("pointerdown");
       vi.advanceTimersByTime(550);
       touch("pointerup");
-      expect(menuItems().map((item) => item.textContent)).toEqual(["カラー", "テクスチャ", "フォント", "保管ペン"]);
+      expect(menuItems().map((item) => item.textContent)).toEqual(["カラー", "テクスチャ", "フォント"]);
       expect(document.getElementById("neo-color-window")).toBeNull();
       menuItems()[1]!.click();
       expect(document.getElementById("neo-texture-window")).not.toBeNull();
@@ -78,28 +79,203 @@ describe("カラーメニュー", () => {
     expect(menuItems()).toHaveLength(0);
     expect(document.activeElement).toBe(color());
   });
+});
 
-  it("保管ペンの登録で、別のツールから色・描画方法・A・サイズを戻せる", () => {
-    nextTool(tool(0));
+describe("保管ペン", () => {
+  const slots = () => [...document.querySelectorAll<HTMLElement>("#neo-size + #neo-stored-pens > .neo-pen-slot")];
+  const store = (slot: HTMLElement) => slot.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+  const swatch = (n: number) => document.querySelectorAll<HTMLElement>("#neo-palette .neo-color-tip")[n]!.click();
+  const bar = (name: string) => document.querySelector(`#neo-slider-${name} .neo-slider-bar`)!.textContent;
+  const size = () => document.querySelector(".neo-size-view")!.textContent;
+
+  it("初めから鉛筆と 2 つの消しゴムがあり、消しゴムでは色とマスクを変えない", () => {
+    expect(slots().map((slot) => slot.textContent)).toEqual(["0", "4", "9"]);
+    expect(document.querySelector("#neo-stored-pens")!.nextElementSibling!.id).toBe("neo-layer");
+    swatch(4);
+    choose(mask(), "マスク");
+    for (const [index, value] of [[1, "4"], [2, "9"]] as const) {
+      slots()[index]!.click();
+      expect(tool(3).textContent).toBe("消しゴム");
+      expect(selectedTools()).toEqual([3]);
+      expect(size()).toBe(value);
+      expect(bar("r")).toBe("R250");
+    }
+    slots()[0]!.click();
+    expect(selectedTools()).toEqual([0]);
+    expect([tool(0).textContent, size(), bar("r"), mask().textContent]).toEqual(["鉛筆", "0", "R0", "マスク"]);
+  });
+
+  it("右クリックで登録し、押すとツール・色・描画方法・A・サイズ・マスクを戻す", () => {
+    choose(tool(0), "水彩");
     choose(draw(), "直線");
-    document.querySelectorAll<HTMLElement>("#neo-palette .neo-color-tip")[4]!.click();
+    choose(mask(), "逆マスク");
+    swatch(4);
     document.querySelector<HTMLElement>(".neo-size-up")!.click();
-    const size = document.querySelector(".neo-size-view")!.textContent;
-    const alpha = document.querySelector("#neo-slider-a .neo-slider-bar")!.textContent;
-    open();
-    menuItems()[3]!.click();
-    const slot = document.querySelector<HTMLButtonElement>("#neo-stored-pen-window .neo-pen-slot")!;
-    byId("neo-store-pen").click();
-    slot.click();
-    nextTool(tool(1));
-    document.querySelectorAll<HTMLElement>("#neo-palette .neo-color-tip")[0]!.click();
+    const before = [size(), bar("a")];
+    const slot = slots()[2]!;
+    store(slot);
+    expect(slot.textContent).toBe(before[0]);
+    expect(slot.style.backgroundColor).toBe("#fa9696");
+    expect(selectedTools()).toEqual([0]);
+    choose(tool(0), "鉛筆");
+    choose(mask(), "通常");
+    tool(1).click();
+    swatch(0);
     slot.click();
     expect(toolLabels()[0]).toBe("水彩");
     expect(selectedTools()).toEqual([0]);
-    expect(draw().textContent).toBe("直線");
-    expect(document.querySelector("#neo-slider-r .neo-slider-bar")!.textContent).toBe("R250");
-    expect(document.querySelector("#neo-slider-a .neo-slider-bar")!.textContent).toBe(alpha);
-    expect(document.querySelector(".neo-size-view")!.textContent).toBe(size);
+    expect([draw().textContent, mask().textContent, bar("r"), size(), bar("a")]).toEqual(["直線", "逆マスク", "R250", ...before]);
+  });
+
+  it("指で長押しすると登録し、短いタップや動かした指では登録しない", () => {
+    vi.useFakeTimers();
+    try {
+      const slot = slots()[2]!;
+      const touch = (type: string, clientX = 0) =>
+        slot.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX }));
+      swatch(4);
+      touch("pointerdown");
+      vi.advanceTimersByTime(300);
+      touch("pointerup");
+      vi.advanceTimersByTime(500);
+      expect(tool(3).classList.contains("neo-selected")).toBe(true);
+      tool(0).click();
+      touch("pointerdown");
+      touch("pointermove", 30);
+      vi.advanceTimersByTime(600);
+      touch("pointerup", 30);
+      expect(slot.textContent).toBe("9");
+      touch("pointerdown");
+      vi.advanceTimersByTime(600);
+      expect(slot.style.backgroundColor).toBe("#fa9696");
+      touch("pointerup");
+      expect(selectedTools()).toEqual([0]);
+      expect([slot.textContent, size(), bar("r")]).toEqual(["0", "0", "R250"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("▼で追加の枠を開き、＋を押して登録し、呼び出すと閉じる", () => {
+    const more = byId("neo-pen-more");
+    const extra = () => [...document.querySelectorAll<HTMLElement>(".neo-pen-list > .neo-pen-slot")];
+    pointer(more, "pointerdown");
+    pointer(more, "pointerup");
+    expect(extra().map((slot) => slot.textContent)).toEqual(Array(12).fill("＋"));
+    choose(tool(0), "ペン");
+    // 別の一覧を開くと閉じる
+    expect(extra()).toHaveLength(0);
+    swatch(4);
+    pointer(more, "pointerdown");
+    pointer(more, "pointerup");
+    extra()[7]!.click();
+    expect(extra()[7]!.textContent).toBe("1");
+    store(extra()[8]!);
+    expect(extra()[8]!.textContent).toBe("1");
+    pointer(more, "pointerdown");
+    expect(extra()).toHaveLength(0);
+    slots()[0]!.click();
+    // 押したまま選んで離す
+    pointer(more, "pointerdown");
+    pointer(extra()[7]!, "pointerup");
+    expect(extra()).toHaveLength(0);
+    expect([tool(0).textContent, size(), bar("r")]).toEqual(["ペン", "1", "R250"]);
+  });
+
+  describe("保存", () => {
+    const KEY = "shi-painter-neo-pens-1";
+    const openMore = () => pointer(byId("neo-pen-more"), "pointerdown");
+    const extra = (index: number) => document.querySelectorAll<HTMLElement>(".neo-pen-list > .neo-pen-slot")[index]!;
+
+    it("開き直しても登録が残り、Shift+クリックで最初の状態に戻る", () => {
+      choose(tool(0), "ペン");
+      choose(draw(), "線四角");
+      swatch(4);
+      store(slots()[1]!);
+      openMore();
+      extra(11).click();
+      boot();
+      expect(slots().map((slot) => slot.textContent)).toEqual(["0", "1", "9"]);
+      openMore();
+      expect(extra(10).textContent).toBe("＋");
+      extra(11).click();
+      expect([tool(0).textContent, draw().textContent, bar("r")]).toEqual(["ペン", "線四角", "R250"]);
+      slots()[1]!.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
+      expect(slots()[1]!.textContent).toBe("4");
+      boot();
+      expect(slots()[1]!.textContent).toBe("4");
+      openMore();
+      expect(extra(11).textContent).toBe("1");
+    });
+
+    it("ほかのタブで登録した枠を消さない", () => {
+      store(slots()[0]!);
+      const mine = localStorage.getItem(KEY)!;
+      const other = JSON.parse(mine)[0];
+      localStorage.setItem(KEY, JSON.stringify([null, null, { ...other, tool: { ...other.tool, size: 7 } }]));
+      store(slots()[0]!);
+      boot();
+      expect(slots()[2]!.textContent).toBe("7");
+    });
+
+    it("使えない値の枠だけを最初の状態にする", () => {
+      choose(tool(0), "水彩");
+      store(slots()[0]!);
+      const good = JSON.parse(localStorage.getItem(KEY)!)[0];
+      const bad = [
+        { ...good, tool: { ...good.tool, id: 99 } }, { ...good, tool: { ...good.tool, size: 200, maxSize: 254 } },
+        { ...good, tool: { ...good.tool, alpha: "1" } }, { ...good, rgb: [1, 2] }, { ...good, extras: { ...good.extras, maskColor: "red" } },
+        { ...good, extras: { ...good.extras, font: null } }, 3, "x", [],
+      ];
+      localStorage.setItem(KEY, JSON.stringify([good, null, null, ...bad, good]));
+      boot();
+      expect(slots()[0]!.textContent).toBe("12");
+      openMore();
+      expect(bad.map((_, index) => extra(index).textContent)).toEqual(bad.map(() => "＋"));
+      expect(extra(bad.length).textContent).toBe("12");
+      for (const broken of ["{", "null", "5"]) {
+        localStorage.setItem(KEY, broken);
+        boot();
+        expect(slots().map((slot) => slot.textContent)).toEqual(["0", "4", "9"]);
+      }
+    });
+
+    it("保存を禁じたブラウザでも起動し、開いている間は使える", () => {
+      const deny = () => {
+        throw new DOMException("denied", "SecurityError");
+      };
+      vi.spyOn(window, "localStorage", "get").mockImplementation(deny);
+      try {
+        boot();
+        choose(tool(0), "水彩");
+        store(slots()[0]!);
+        expect(slots()[0]!.textContent).toBe("12");
+      } finally {
+        vi.mocked(Object.getOwnPropertyDescriptor(window, "localStorage")!.get!).mockRestore();
+      }
+    });
+  });
+
+  it("追加の枠は、キャンバスを押すと描かずに閉じる", () => {
+    const pressed = vi.fn();
+    const canvas = byId("neo-canvas");
+    canvas.addEventListener("pointerdown", pressed);
+    pointer(byId("neo-pen-more"), "pointerdown");
+    pointer(byId("neo-pen-more"), "pointerup");
+    pointer(canvas, "pointerdown");
+    expect(list()).toBeNull();
+    expect(pressed).not.toHaveBeenCalled();
+  });
+
+  it("消しゴム系を登録すると白で示し、後でサイズを変えても登録した値に戻る", () => {
+    tool(3).click();
+    choose(tool(3), "薄消し");
+    store(slots()[0]!);
+    expect(slots()[0]!.style.backgroundColor).toBe("#ffffff");
+    document.querySelector<HTMLElement>(".neo-size-up")!.click();
+    expect(size()).toBe("12");
+    slots()[0]!.click();
+    expect([tool(3).textContent, size()]).toEqual(["薄消し", "13"]);
   });
 });
 
