@@ -119,8 +119,8 @@ Los parámetros que no aparecen aquí se leen, pero todavía no se usan.
 - `Neo` (`window.Neo`, `document.neo`): contiene `version`, `config` (los parámetros de inicio leídos), `params`, `init()` y `start()`. `init()` devuelve `true` si encuentra el elemento de inicio y `start()` lo sustituye por la pantalla de dibujo. Se llaman automáticamente al cargar la página, así que normalmente no hace falta llamarlos.
 - `Neo.getColors()`, `Neo.setColors(colors)`, `Neo.setColor(color)`: leen y cambian los colores, por ejemplo desde un panel de paletas del tablón. Se pueden usar cuando la pantalla de dibujo está abierta.
   - `getColors()` devuelve los 14 colores de la paleta como `#rrggbb`, separados por saltos de línea. El orden es izquierda y derecha, desde la fila superior.
-  - `setColors()` sustituye la paleta por una cadena con el mismo formato. También cambian los colores que se restauran con Shift+clic; el color actual no cambia. Los colores que falten y los valores que no sean `#rrggbb` se dejan como están.
-  - `setColor()` cambia el color actual. Si hay un color de la paleta seleccionado, también cambia.
+  - `setColors()` sustituye la paleta por una cadena con el mismo formato. También cambian los colores que se restauran con Shift+clic; el color actual no cambia. Los colores que falten y los valores que no sean `#rrggbb` se dejan como están. Después, ningún color de la paleta queda seleccionado.
+  - `setColor()` cambia el color actual. Si hay un color de la paleta seleccionado, también cambia. Indique el color como `#rrggbb`; los demás formatos se ignoran.
 - `Neo.resizeCanvas()`: llámelo después de cambiar el tamaño de la pantalla de dibujo (`#neo-container`), por ejemplo con el CSS de la página. El marco del lienzo y las ventanas se recolocan según el nuevo tamaño. El dibujo y el zoom no cambian.
 - `paintBBSCallback`: si en la página hay una función con este nombre, se llama a `paintBBSCallback("start")` al iniciarse la pantalla de dibujo. Después del inicio, `document.paintbbs` también pasa a ser `Neo`. Al enviar, se llama de la siguiente manera.
   - `paintBBSCallback("check")`: al pulsar «Enviar». Si devuelve `false` o `0`, no se envía; si devuelve `true` o `1`, se envía sin pedir confirmación.
@@ -185,6 +185,7 @@ En la pantalla de reproducción, cargue `s-neo.css` y `s-neo.js` y coloque un el
 | `pch_file` | URL del npch | Ninguno |
 | `speed` | Velocidad inicial. Si es negativo, máxima; si es 10 o más, lenta; en los demás casos, normal | Normal |
 | `image_bkcolor` | Color de fondo del dibujo | `#ffffff` |
+| `window_color_bk`, `window_color_text` | Colores de fondo y de texto de los controles situados bajo el dibujo | `#cfcfff`, `#505078` |
 
 La pantalla se ajusta a la anchura del dibujo y se reduce si el lugar donde se coloca es más estrecho.
 

@@ -119,8 +119,8 @@ Parameters not listed here are read but not used yet.
 - `Neo` (`window.Neo`, `document.neo`): Has `version`, `config` (the startup parameters that were read), `params`, `init()`, and `start()`. `init()` returns `true` if a launch target is found, and `start()` replaces it with the drawing screen. They are called automatically when the page loads, so you normally do not need to call them.
 - `Neo.getColors()`, `Neo.setColors(colors)`, `Neo.setColor(color)`: Read and write colors, for example from a palette panel on the board. Available once the drawing screen is open.
   - `getColors()` returns the 14 palette colors as `#rrggbb`, separated by line breaks. The order is left then right, from the top row.
-  - `setColors()` replaces the palette with a string in the same format. The colors restored by Shift+click change too, and the current color does not. Missing colors and values that are not `#rrggbb` are left as they are.
-  - `setColor()` changes the current color. If a palette color is selected, that color changes too.
+  - `setColors()` replaces the palette with a string in the same format. The colors restored by Shift+click change too, and the current color does not. Missing colors and values that are not `#rrggbb` are left as they are. Afterwards, no palette color is selected.
+  - `setColor()` changes the current color. If a palette color is selected, that color changes too. Specify the color as `#rrggbb`; other formats are ignored.
 - `Neo.resizeCanvas()`: Call this after changing the size of the drawing screen (`#neo-container`), for example with the page's CSS. The canvas frame and windows are rearranged to fit the new size. The picture and zoom do not change.
 - `paintBBSCallback`: If the page has a function with this name, `paintBBSCallback("start")` is called when the drawing screen starts. After the start, `document.paintbbs` is also `Neo`. When submitting, it is called as follows.
   - `paintBBSCallback("check")`: When "Upload" is pressed. Returning `false` or `0` stops the submission; returning `true` or `1` submits without showing the confirmation.
@@ -185,6 +185,7 @@ On the playback screen, load `s-neo.css` and `s-neo.js` and place a launch targe
 | `pch_file` | URL of the npch | None |
 | `speed` | Initial speed. Negative is Fastest, 10 or more is Slow, and anything else is Normal | Normal |
 | `image_bkcolor` | Background color of the picture | `#ffffff` |
+| `window_color_bk`, `window_color_text` | Background and text colors of the controls below the picture | `#cfcfff`, `#505078` |
 
 The screen matches the width of the picture and shrinks if the place it is put in is narrower.
 
