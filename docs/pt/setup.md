@@ -119,8 +119,8 @@ Os parâmetros que não estão aqui são lidos, mas ainda não são usados.
 - `Neo` (`window.Neo`, `document.neo`): contém `version`, `config` (os parâmetros de inicialização lidos), `params`, `init()` e `start()`. `init()` retorna `true` se encontrar o elemento de inicialização, e `start()` o substitui pela tela do programa. Como são chamados automaticamente quando a página carrega, normalmente não é preciso chamá-los.
 - `Neo.getColors()`, `Neo.setColors(colors)`, `Neo.setColor(color)`: leem e alteram as cores, por exemplo a partir de um painel de paletas do BBS. Podem ser usados depois que a tela do programa é aberta.
   - `getColors()` retorna as 14 cores da paleta como `#rrggbb`, separadas por quebras de linha. A ordem é esquerda e direita, a partir da linha superior.
-  - `setColors()` substitui a paleta por um texto no mesmo formato. As cores restauradas com Shift+clique também mudam; a cor atual não muda. As cores ausentes e os valores que não sejam `#rrggbb` ficam como estão.
-  - `setColor()` altera a cor atual. Se houver uma cor da paleta selecionada, ela também muda.
+  - `setColors()` substitui a paleta por um texto no mesmo formato. As cores restauradas com Shift+clique também mudam; a cor atual não muda. As cores ausentes e os valores que não sejam `#rrggbb` ficam como estão. Depois disso, nenhuma cor da paleta fica selecionada.
+  - `setColor()` altera a cor atual. Se houver uma cor da paleta selecionada, ela também muda. Informe a cor como `#rrggbb`; outros formatos são ignorados.
 - `Neo.resizeCanvas()`: chame depois de alterar o tamanho da tela do programa (`#neo-container`), por exemplo com o CSS da página. A moldura da tela de desenho e as janelas são reposicionadas de acordo com o novo tamanho. O desenho e o zoom não mudam.
 - `paintBBSCallback`: se houver na página uma função com este nome, `paintBBSCallback("start")` é chamado quando a tela do programa inicia. Depois do início, `document.paintbbs` também passa a ser `Neo`. No envio, as chamadas são as seguintes.
   - `paintBBSCallback("check")`: quando "Enviar" é pressionado. Se retornar `false` ou `0`, nada é enviado; se retornar `true` ou `1`, o envio é feito sem mostrar a confirmação.
@@ -185,6 +185,7 @@ Na tela de reprodução, carregue `s-neo.css` e `s-neo.js` e coloque um elemento
 | `pch_file` | URL do npch | Nenhum |
 | `speed` | Velocidade inicial. Negativo: Máxima; 10 ou mais: Lenta; outros valores: Normal | Normal |
 | `image_bkcolor` | Cor de fundo do desenho | `#ffffff` |
+| `window_color_bk`, `window_color_text` | Cores de fundo e de texto dos controles abaixo do desenho | `#cfcfff`, `#505078` |
 
 A tela se ajusta à largura do desenho e encolhe se o espaço em que foi colocada for estreito.
 
